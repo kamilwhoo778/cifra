@@ -9,6 +9,8 @@ work/*
 !work/vendor-qrcode.js
 !work/vystav-finance.js
 !work/vystav-ui.css
+!work/nacas-identity.css
+!work/nacas-fonts.css
 *.log
 node_modules/
 .env

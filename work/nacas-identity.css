@@ -1,0 +1,186 @@
+/* Načas · jednotná identita aplikácie (posledná vrstva).
+   Farby a písmo podľa BRAND.md: Načas Blue #3157D5, Deep Ink #172033, App Background #F7F8FA,
+   Instrument Sans na nadpisy a čísla, Inter na rozhranie. Prepisuje staré témy (tmavá „ops“, „light“, „ui“),
+   aby celá aplikácia vyzerala rovnako na každom zariadení. */
+
+:root, .app {
+  --n-blue: #3157d5;
+  --n-blue-hover: #2446b8;
+  --n-blue-soft: #edf1fd;
+  --n-ink: #172033;
+  --n-ink-2: #344054;
+  --n-muted: #667085;
+  --n-faint: #98a2b3;
+  --n-canvas: #f7f8fa;
+  --n-surface: #ffffff;
+  --n-surface-2: #f2f4f7;
+  --n-rule: #e4e8ef;
+  --n-rule-strong: #d0d7e2;
+  --n-paid: #087a55;  --n-paid-soft: #e8f6ef;
+  --n-wait: #a65c00;  --n-wait-soft: #fdf3e1;
+  --n-late: #c43d36;  --n-late-soft: #fdeeed;
+  --n-radius: 14px;
+  --n-radius-lg: 20px;
+
+  /* všetky staršie sady premenných smerujú na jednu paletu */
+  --color-paper: var(--n-surface); --color-paper-2: var(--n-canvas); --color-ink: var(--n-ink); --color-ink-2: var(--n-ink-2);
+  --color-muted: var(--n-muted); --color-rule: var(--n-rule); --color-rule-strong: var(--n-rule-strong);
+  --color-accent: var(--n-blue); --color-accent-hover: var(--n-blue-hover); --color-accent-soft: var(--n-blue-soft);
+  --color-signature: var(--n-blue); --color-focus: var(--n-blue);
+  --color-success: var(--n-paid); --color-success-soft: var(--n-paid-soft);
+  --color-warning: var(--n-wait); --color-warning-soft: var(--n-wait-soft);
+  --color-danger: var(--n-late); --color-danger-soft: var(--n-late-soft);
+  --light-blue: var(--n-blue); --light-blue-dark: var(--n-blue-hover); --light-blue-soft: var(--n-blue-soft);
+  --light-canvas: var(--n-canvas); --light-surface: var(--n-surface); --light-surface-subtle: var(--n-surface-2);
+  --light-ink: var(--n-ink); --light-ink-soft: var(--n-ink-2); --light-muted: var(--n-muted);
+  --light-rule: var(--n-rule); --light-rule-strong: var(--n-rule-strong);
+  --light-green: var(--n-paid); --light-green-soft: var(--n-paid-soft);
+  --light-amber: var(--n-wait); --light-amber-soft: var(--n-wait-soft);
+  --light-red: var(--n-late); --light-red-soft: var(--n-late-soft);
+  --ops-bg: var(--n-canvas); --ops-surface: var(--n-surface); --ops-surface-2: var(--n-blue-soft);
+  --ops-text: var(--n-ink); --ops-muted: var(--n-muted); --ops-border: var(--n-rule);
+  --ops-blue: var(--n-blue); --ops-blue-soft: var(--n-blue-soft);
+  --ops-green: var(--n-paid); --ops-amber: var(--n-wait);
+  --ui-blue: var(--n-blue); --ui-blue-dark: var(--n-blue-hover); --ui-blue-soft: var(--n-blue-soft);
+  --ui-canvas: var(--n-canvas); --ui-ink: var(--n-ink); --ui-ink-soft: var(--n-ink-2); --ui-muted: var(--n-muted);
+  --ui-rule: var(--n-rule); --ui-rule-strong: var(--n-rule-strong);
+}
+
+/* ---------- Písmo: všade rovnaké ---------- */
+.app, .app :is(button, input, select, textarea, label, table, dialog),
+.dialog, .dialog :is(button, input, select, textarea, label),
+.toast, .profile-menu, .notification-menu, .mobile-nav-sheet {
+  font-family: var(--font-body);
+  font-feature-settings: "cv11", "ss01";
+  -webkit-font-smoothing: antialiased;
+  -moz-osx-font-smoothing: grayscale;
+}
+.app :is(h1, h2, h3), .dialog :is(h1, h2, h3),
+.app :is(.metric strong, .finance-summary dd, .finance-amount, .invoice-table .amount, .tx-big, .tx-mid, .rp-stats strong) {
+  font-family: var(--font-display);
+}
+.app :is(.amount, .finance-amount, .finance-summary dd, .invoice-table td, .metric strong), .dialog :is(input, .total, .totals) {
+  font-variant-numeric: tabular-nums;
+}
+.app .page-intro h1 { font-weight: 600; letter-spacing: -0.03em; color: var(--n-ink); }
+.app .page-intro p, .app .panel-head p { color: var(--n-muted); }
+.app :is(.panel-head h2, .settings-section h2) { font-weight: 600; letter-spacing: -0.015em; color: var(--n-ink); }
+
+/* ---------- Plochy ---------- */
+.app, .app .page, .app .main { background: var(--n-canvas); color: var(--n-ink); }
+.app :is(.panel, .finance-summary, .data-card) {
+  background: var(--n-surface);
+  border: 1px solid var(--n-rule);
+  border-radius: var(--n-radius-lg);
+  box-shadow: none;
+}
+.app .finance-summary dt { color: var(--n-muted); font-weight: 500; }
+.app .finance-summary dd { color: var(--n-ink); font-weight: 600; letter-spacing: -0.02em; }
+.app .finance-summary > div + div { border-color: var(--n-rule); }
+.app .topbar { background: rgb(255 255 255 / 92%); border-bottom: 1px solid var(--n-rule); box-shadow: none; }
+.app .breadcrumb strong { color: var(--n-ink); font-weight: 600; }
+
+/* ---------- Ovládacie prvky ---------- */
+.app .btn, .dialog .btn { font-family: var(--font-body); font-weight: 600; letter-spacing: -0.005em; border-radius: 12px; box-shadow: none; }
+.app .btn-primary, .dialog .btn-primary { background: var(--n-blue); border-color: var(--n-blue); color: #fff; }
+.app .btn-primary:hover, .dialog .btn-primary:hover { background: var(--n-blue-hover); border-color: var(--n-blue-hover); }
+.app .btn-light, .dialog .btn-light { background: var(--n-surface); border: 1px solid var(--n-rule-strong); color: var(--n-ink); }
+.app .text-button, .app .overview-finance-link, .app .table-link { color: var(--n-blue); font-weight: 600; }
+.app :focus-visible, .dialog :focus-visible { outline: 2px solid var(--n-blue); outline-offset: 2px; }
+
+/* Rýchle akcie: jedna úroveň dôrazu, bez plného modrého bloku */
+.app :is(.quick-action, .quick-actions > button, .quick-actions > a) { background: var(--n-surface); color: var(--n-ink); border-color: var(--n-rule); }
+.app :is(.quick-action, .quick-actions > button, .quick-actions > a):first-child { background: var(--n-blue); border-color: var(--n-blue); color: #fff; }
+.app :is(.quick-action, .quick-actions > button, .quick-actions > a):first-child :is(span, small, p) { color: rgb(255 255 255 / 82%); }
+.app .quick-icon { background: var(--n-blue-soft); color: var(--n-blue); border: 0; }
+
+/* Stavy faktúr */
+.app .status { border-radius: 999px; font-weight: 600; }
+.app .status.paid, .app .status-paid { background: var(--n-paid-soft); color: var(--n-paid); }
+.app .status.waiting, .app .status-waiting { background: var(--n-wait-soft); color: var(--n-wait); }
+.app .status.late, .app .status-late { background: var(--n-late-soft); color: var(--n-late); }
+
+/* Prepínač jazyka a meny: rovnaký segment */
+.app .top-actions { gap: 8px; }
+.app .locale {
+  display: inline-flex; gap: 2px; padding: 3px;
+  background: var(--n-surface-2); border: 0; border-radius: 10px;
+}
+.app .locale button {
+  min-width: 38px; min-height: 32px; padding: 0 10px;
+  border: 0; border-radius: 8px; background: transparent;
+  color: var(--n-muted); font: 600 13px/1 var(--font-body); cursor: pointer;
+}
+.app .locale button.active { background: var(--n-surface); color: var(--n-ink); box-shadow: 0 1px 2px rgb(23 32 51 / 12%), 0 0 0 1px rgb(23 32 51 / 4%); }
+.app .locale button:not(.active):hover { color: var(--n-ink); }
+
+/* ---------- Bočný panel (desktop) ---------- */
+@media (min-width: 60rem) {
+  .app .sidebar { background: var(--n-surface); border-right: 1px solid var(--n-rule); }
+  .app .sidebar .side-nav button { display: flex; align-items: center; gap: 12px; color: var(--n-ink-2); font: 500 15px/1.2 var(--font-body); border-radius: 10px; }
+  .app .sidebar .side-nav button .ui-icon { display: inline-grid !important; width: 20px; height: 20px; flex: 0 0 20px; color: var(--n-muted); }
+  .app .sidebar .side-nav button:hover:not(.active) { background: var(--n-surface-2); color: var(--n-ink); }
+  .app .sidebar .side-nav button.active { background: var(--n-blue-soft); color: var(--n-blue); font-weight: 600; }
+  .app .sidebar .side-nav button.active .ui-icon { color: var(--n-blue); }
+  .app .sidebar .side-nav .mobile-finance-tab { display: none !important; }
+  .app .sidebar .side-nav button .count { margin-left: auto; color: var(--n-muted); font-variant-numeric: tabular-nums; }
+}
+.app .user-row { border-top: 1px solid var(--n-rule); color: var(--n-ink); }
+.app .user-row strong { color: var(--n-ink) !important; font-weight: 600; }
+.app .user-row span { color: var(--n-muted) !important; }
+.app .user-row .avatar { background: var(--n-blue-soft); color: var(--n-blue); }
+.app .user-row button, .app .help-row { color: var(--n-muted); }
+
+/* ---------- Tabuľky ---------- */
+.app .invoice-table th { text-transform: none !important; letter-spacing: 0 !important; font: 500 13px/1.2 var(--font-body); color: var(--n-muted); background: var(--n-surface-2); }
+.app .invoice-table td { border-color: var(--n-rule); color: var(--n-ink); }
+.app .invoice-table .amount, .app .invoice-card .amount, .app .mobile-invoice .amount { color: var(--n-ink) !important; font-weight: 600; }
+
+/* Súbory v nastaveniach */
+.app input[type="file"] { padding: 6px; font: 400 14px var(--font-body); color: var(--n-muted); }
+.app input[type="file"]::file-selector-button { margin-right: 12px; padding: 8px 14px; border: 1px solid var(--n-rule-strong); border-radius: 10px; background: var(--n-surface); color: var(--n-ink); font: 600 14px var(--font-body); cursor: pointer; }
+
+/* Sumy nezalamovať */
+.app :is(.finance-summary dd, .finance-amount, .invoice-table .amount) { white-space: nowrap; }
+
+/* ---------- Spodná lišta na mobile (štýl iOS tab bar) ---------- */
+@media (max-width: 59.99rem) {
+  .app .sidebar {
+    background: rgb(255 255 255 / 94%);
+    -webkit-backdrop-filter: saturate(180%) blur(20px);
+    backdrop-filter: saturate(180%) blur(20px);
+    border-top: 1px solid var(--n-rule);
+    box-shadow: none;
+    color: var(--n-muted);
+  }
+  .app .sidebar :is(.side-nav button, .mobile-nav-more) {
+    display: flex; flex-direction: column; align-items: center; justify-content: center;
+    gap: 3px; min-height: 54px; padding: 6px 2px 4px; margin: 0;
+    background: transparent !important; border: 0 !important; box-shadow: none !important;
+    color: var(--n-muted) !important;
+    font: 500 11px/1.15 var(--font-body); letter-spacing: 0;
+    -webkit-tap-highlight-color: transparent;
+  }
+  .app .sidebar :is(.side-nav button, .mobile-nav-more) .ui-icon {
+    display: inline-grid !important; width: 24px; height: 24px; flex: 0 0 24px; color: inherit;
+  }
+  .app .sidebar .side-nav button .count { display: none; }
+  .app .sidebar .side-nav .desktop-items-tab { display: none !important; }
+  .app .sidebar .side-nav button.active,
+  .app .sidebar .side-nav button[aria-current="page"],
+  .app .sidebar .mobile-nav-more[aria-expanded="true"] {
+    color: var(--n-blue) !important; font-weight: 600;
+  }
+  .app .sidebar .side-nav button:active, .app .sidebar .mobile-nav-more:active { opacity: .6; }
+  .app .mobile-nav-sheet { background: var(--n-surface); border: 1px solid var(--n-rule); border-radius: 16px; box-shadow: 0 12px 32px rgb(23 32 51 / 14%); }
+  .app .mobile-nav-sheet button { color: var(--n-ink); background: transparent; border-radius: 10px; font: 500 15px/1.2 var(--font-body); }
+  .app .mobile-nav-sheet button.active { background: var(--n-blue-soft); color: var(--n-blue); }
+  .app .top-actions { gap: 6px; margin-left: auto; }
+  .app .locale button { min-width: 34px; padding: 0 8px; }
+}
+@media (max-width: 40rem) {
+  .app .topbar .breadcrumb { display: none; }
+  .app .finance-summary > div { gap: 16px; }
+  .app .finance-summary dt { min-width: 0; }
+}
+@media (prefers-reduced-motion: reduce) { .app .sidebar :is(.side-nav button, .mobile-nav-more) { transition: none; } }
