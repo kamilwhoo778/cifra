@@ -48,8 +48,8 @@
 .app .invoice-paper-v2 .invoice-sums{min-width:0;gap:8px;color:#68758a;font-size:12px}
 .app .invoice-paper-v2 .invoice-sums b{margin-top:2px;padding-top:12px;border-top:1px solid #dce3ed;color:#182337;font-size:13px}
 .app .invoice-paper-v2 .invoice-sums b strong{color:#3157d5;font-size:19px;letter-spacing:-.02em}
-.app .invoice-paper-v2 .invoice-qr{grid-column:1/-1;justify-self:start;display:grid;grid-template-columns:88px auto;align-items:center;gap:12px;margin-top:2px;color:#68758a;font-size:10px}
-.app .invoice-paper-v2 .invoice-qr img{grid-row:1;width:88px;height:88px}.app .invoice-paper-v2 .invoice-qr span{grid-column:2;max-width:16ch;line-height:1.35}
+.app .invoice-paper-v2 .invoice-qr{grid-column:1/-1;justify-self:start;display:grid;grid-template-columns:144px minmax(0,1fr);align-items:center;gap:12px;margin-top:2px;color:#68758a;font-size:12px}
+.app .invoice-paper-v2 .invoice-qr img{grid-row:1;width:144px;height:144px;image-rendering:pixelated}.app .invoice-paper-v2 .invoice-qr span{grid-column:2;max-width:16ch;line-height:1.35}
 
 /* Template: Moderná — bolder accent presence on the status badge and total, no new colors. */
 .app .invoice-paper-v2.tpl-modern .invoice-status{background:#3157d5;color:#fff}
