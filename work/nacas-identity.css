@@ -80,12 +80,66 @@
 .app .topbar { background: rgb(255 255 255 / 92%); border-bottom: 1px solid var(--n-rule); box-shadow: none; }
 .app .breadcrumb strong { color: var(--n-ink); font-weight: 600; }
 
-/* ---------- Ovládacie prvky ---------- */
-.app .btn, .dialog .btn { font-family: var(--font-body); font-weight: 600; letter-spacing: -0.005em; border-radius: 12px; box-shadow: none; }
-.app .btn-primary, .dialog .btn-primary { background: var(--n-blue); border-color: var(--n-blue); color: #fff; }
-.app .btn-primary:hover, .dialog .btn-primary:hover { background: var(--n-blue-hover); border-color: var(--n-blue-hover); }
-.app .btn-light, .dialog .btn-light { background: var(--n-surface); border: 1px solid var(--n-rule-strong); color: var(--n-ink); }
-.app .text-button, .app .overview-finance-link, .app .table-link { color: var(--n-blue); font-weight: 600; }
+/* ---------- Systém tlačidiel ----------
+   Hierarchia:   primárne (1 na plochu) → sekundárne → terciárne (text) → ikonové.
+   Nebezpečné akcie (odstrániť) nikdy nie sú plné tlačidlo na ploche: sú v ponuke alebo ako tichý text.
+   Veľkosti:     malé 32 px (v riadkoch a nástrojoch), štandard 40 px, na mobile 44 px (dotyk). */
+.app, .dialog, .mobile-nav-sheet, .profile-menu, .notification-menu {
+  --btn-h: 40px; --btn-h-sm: 32px; --btn-r: 10px; --btn-px: 16px;
+}
+@media (max-width: 40rem) { .app, .dialog { --btn-h: 44px; --btn-h-sm: 36px; } }
+
+:is(.app, .dialog) .btn {
+  display: inline-flex; align-items: center; justify-content: center; gap: 8px;
+  min-height: var(--btn-h); height: auto; padding: 0 var(--btn-px);
+  border: 1px solid transparent; border-radius: var(--btn-r);
+  font: 600 15px/1 var(--font-body); letter-spacing: -0.005em; white-space: nowrap;
+  box-shadow: none; transform: none; cursor: pointer;
+  transition: background-color .15s ease, border-color .15s ease, color .15s ease;
+}
+:is(.app, .dialog) .btn .ui-icon, :is(.app, .dialog) .btn svg { width: 18px; height: 18px; flex: 0 0 18px; }
+:is(.app, .dialog) .btn:disabled { opacity: .5; cursor: default; }
+:is(.app, .dialog) .btn:active:not(:disabled) { transform: translateY(1px); }
+
+/* primárne */
+:is(.app, .dialog) .btn-primary { background: var(--n-blue); border-color: var(--n-blue); color: #fff; }
+:is(.app, .dialog) .btn-primary:hover:not(:disabled) { background: var(--n-blue-hover); border-color: var(--n-blue-hover); }
+/* sekundárne */
+:is(.app, .dialog) .btn-light { background: var(--n-surface); border-color: var(--n-rule-strong); color: var(--n-ink); }
+:is(.app, .dialog) .btn-light:hover:not(:disabled) { background: var(--n-surface-2); }
+:is(.app, .dialog) .btn-light .ui-icon { color: var(--n-muted); }
+/* nebezpečné na ploche = tichý text */
+:is(.app, .dialog) .btn-danger { background: transparent; border-color: transparent; color: var(--n-late); }
+:is(.app, .dialog) .btn-danger:hover:not(:disabled) { background: var(--n-late-soft); }
+/* malé */
+:is(.app, .dialog) .btn-small { --btn-px: 12px; min-height: var(--btn-h-sm); font-size: 14px; }
+:is(.app, .dialog) .btn-small .ui-icon { width: 16px; height: 16px; flex-basis: 16px; }
+
+/* terciárne: textové akcie */
+:is(.app, .dialog) .text-button, .app .overview-finance-link {
+  display: inline-flex; align-items: center; gap: 6px; min-height: var(--btn-h-sm); padding: 0 8px; margin: 0 -8px;
+  border: 0; border-radius: 8px; background: transparent; color: var(--n-blue);
+  font: 600 14px/1 var(--font-body); cursor: pointer;
+}
+:is(.app, .dialog) .text-button:hover, .app .overview-finance-link:hover { background: var(--n-blue-soft); }
+:is(.app, .dialog) .text-button.danger { color: var(--n-muted); }
+:is(.app, .dialog) .text-button.danger:hover { color: var(--n-late); background: var(--n-late-soft); }
+.app .table-link { color: var(--n-blue); font-weight: 600; text-decoration: none; }
+.app .table-link:hover { text-decoration: underline; }
+
+/* ikonové */
+.app .row-menu, .app .top-actions .icon-button, :is(.app, .dialog) .close-button {
+  display: inline-grid; place-items: center; width: 36px; height: 36px; padding: 0;
+  border: 0; border-radius: 10px; background: transparent; color: var(--n-muted); cursor: pointer;
+}
+.app .row-menu:hover, .app .top-actions .icon-button:hover, :is(.app, .dialog) .close-button:hover { background: var(--n-surface-2); color: var(--n-ink); }
+.app .row-menu .ui-icon, .app .row-menu svg { width: 18px; height: 18px; }
+.app .row-actions { gap: 2px; }
+
+/* zoznamy klientov a položiek: akcie ako tichý text, nie dve rôzne tlačidlá */
+.app .data-card .btn, .app .data-list .btn, .app article .btn-light.btn-small { background: transparent; border-color: transparent; color: var(--n-blue); }
+.app .data-card .btn:hover, .app .data-list .btn:hover { background: var(--n-blue-soft); }
+
 .app :focus-visible, .dialog :focus-visible { outline: 2px solid var(--n-blue); outline-offset: 2px; }
 
 /* Rýchle akcie: jedna úroveň dôrazu, bez plného modrého bloku */
@@ -241,3 +295,27 @@
   .app .action-menu { inset-inline: 0; min-width: 0; }
   .app .status-filter { padding-inline: 16px; }
 }
+
+/* Karty klientov a položiek */
+.app .card-actions { display: flex; gap: 4px; align-items: center; }
+.app .card-actions .text-button { width: auto !important; min-height: var(--btn-h-sm) !important; padding: 0 10px !important; margin: 0 !important; border: 0 !important; box-shadow: none !important; background: transparent !important; }
+.app .card-actions .text-button:hover { background: var(--n-blue-soft) !important; }
+.app .card-actions .text-button.danger:hover { background: var(--n-late-soft) !important; }
+
+/* ---------- Jazyk a mena: jedno tlačidlo s ponukou ---------- */
+.app .prefs { position: relative; }
+.app .prefs-toggle { display: inline-flex; align-items: center; gap: 6px; height: 36px; padding: 0 12px; border: 1px solid var(--n-rule-strong); border-radius: 10px; background: var(--n-surface); color: var(--n-ink); font: 600 14px/1 var(--font-body); cursor: pointer; font-variant-numeric: tabular-nums; }
+.app .prefs-toggle:hover { background: var(--n-surface-2); }
+.app .prefs-toggle .sep { color: var(--n-faint); font-weight: 400; }
+.app .prefs-pop { position: absolute; z-index: 80; inset-block-start: calc(100% + 8px); inset-inline-end: 0; width: 240px; padding: 14px; display: grid; gap: 8px; background: var(--n-surface); border: 1px solid var(--n-rule); border-radius: 14px; box-shadow: 0 16px 40px rgb(23 32 51 / 14%); }
+.app .prefs-pop[hidden] { display: none; }
+.app .prefs-pop > span { color: var(--n-muted); font: 500 13px var(--font-body); }
+.app .prefs-pop .locale { display: grid; grid-template-columns: 1fr 1fr; }
+.app .prefs-pop .locale + span { margin-top: 6px; }
+.app .card-actions { justify-content: flex-start; }
+.app .card-actions .text-button.danger, .app .card-actions .text-button.danger .ui-icon, .app .card-actions .text-button.danger svg { color: var(--n-muted) !important; }
+.app .card-actions .text-button.danger:hover, .app .card-actions .text-button.danger:hover .ui-icon { color: var(--n-late) !important; }
+html body .app :is(.card-actions, .client-row-actions) { display: flex !important; justify-content: flex-start !important; gap: 4px !important; grid-template-columns: none !important; }
+html body .app :is(.card-actions, .client-row-actions) .text-button { flex: 0 0 auto !important; width: auto !important; justify-content: flex-start; }
+html body .app :is(.card-actions, .client-row-actions) .text-button.danger, html body .app :is(.card-actions, .client-row-actions) .text-button.danger * { color: var(--n-muted) !important; }
+html body .app :is(.card-actions, .client-row-actions) .text-button.danger:hover, html body .app :is(.card-actions, .client-row-actions) .text-button.danger:hover * { color: var(--n-late) !important; }

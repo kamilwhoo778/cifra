@@ -1010,9 +1010,7 @@ const ux=(sk,cz)=>state.locale==="CZ"?cz:sk;
 function closeActionMenus(except){$$(".action-menu:not([hidden])").forEach(menu=>{if(menu===except)return;menu.hidden=true;menu.previousElementSibling?.setAttribute("aria-expanded","false")})}
 document.addEventListener("click",event=>{if(!event.target.closest(".action-more"))closeActionMenus()});
 document.addEventListener("keydown",event=>{if(event.key==="Escape"){const open=$(".action-menu:not([hidden])");if(open){closeActionMenus();open.previousElementSibling?.focus()}}});
-const baseOpenInvoiceDetailUx=openInvoiceDetail;
-openInvoiceDetail=async function(id){
-  await baseOpenInvoiceDetailUx(id);
+function enhanceInvoiceDetailUx(id){
   const inv=state.invoices.find(x=>String(x.id)===String(id)),page=$(".page"),intro=$(".page-intro",page);
   if(!inv||!intro||!$(".invoice-detail-grid",page))return;
   const pick=sel=>{const el=$(sel,intro);if(el)el.classList.remove("btn","btn-light","btn-primary","btn-danger","btn-small");return el};
@@ -1038,7 +1036,8 @@ openInvoiceDetail=async function(id){
   toggle.addEventListener("click",event=>{event.stopPropagation();const open=menu.hidden;closeActionMenus(menu);menu.hidden=!open;toggle.setAttribute("aria-expanded",String(open));if(open)$(".action-item",menu)?.focus()});
   menu.addEventListener("keydown",event=>{const items=$$(".action-item",menu),i=items.indexOf(document.activeElement);if(event.key==="ArrowDown"){event.preventDefault();items[(i+1)%items.length]?.focus()}if(event.key==="ArrowUp"){event.preventDefault();items[(i-1+items.length)%items.length]?.focus()}});
   $("[data-toggle-paid]",intro).addEventListener("click",event=>{event.currentTarget.disabled=true;updateInvoiceStatus(inv.id,inv.status==="paid"?(late?"late":"waiting"):"paid")});
-};
+}
+openInvoiceDetail=(base=>async id=>{await base(id);enhanceInvoiceDetailUx(id)})(openInvoiceDetail);
 
 /* ---------- Zoznam faktúr: filtre podľa stavu s počtami ---------- */
 let invoiceFilterUx="all";
@@ -1067,5 +1066,30 @@ function enhanceInvoiceList(page){
   if(search){const fresh=search.cloneNode(true);search.replaceWith(fresh);fresh.addEventListener("input",()=>applyInvoiceFilters(page))}
   applyInvoiceFilters(page);
 }
+
+/* ---------- Horná lišta: jazyk a mena v jednej ponuke ---------- */
+function setupPrefsMenu(){
+  const actions=$(".app .top-actions");if(!actions||$(".prefs",actions))return;
+  const lang=$(".locale:not(.currency-toggle)",actions),cur=$(".currency-toggle",actions);if(!lang||!cur)return;
+  const wrap=document.createElement("div");wrap.className="prefs";
+  wrap.innerHTML=`<button type="button" class="prefs-toggle" aria-haspopup="dialog" aria-expanded="false"></button><div class="prefs-pop" role="dialog" hidden><span data-prefs-lang></span></div>`;
+  actions.prepend(wrap);
+  const pop=$(".prefs-pop",wrap),toggle=$(".prefs-toggle",wrap);
+  pop.append(lang);const label=document.createElement("span");label.dataset.prefsCur="";pop.append(label,cur);
+  const close=()=>{pop.hidden=true;toggle.setAttribute("aria-expanded","false")};
+  toggle.addEventListener("click",event=>{event.stopPropagation();pop.hidden=!pop.hidden;toggle.setAttribute("aria-expanded",String(!pop.hidden))});
+  document.addEventListener("click",event=>{if(!event.target.closest(".prefs"))close()});
+  document.addEventListener("keydown",event=>{if(event.key==="Escape"&&!pop.hidden){close();toggle.focus()}});
+  syncPrefsMenu();
+}
+function syncPrefsMenu(){
+  const toggle=$(".app .prefs-toggle");if(!toggle)return;
+  toggle.innerHTML=`${esc(state.locale)}<span class="sep">·</span>${state.currency==="CZK"?"Kč":"€"}`;
+  toggle.setAttribute("aria-label",ux(`Jazyk a mena: ${state.locale==="CZ"?"čeština":"slovenčina"}, ${state.currency}`,`Jazyk a měna: ${state.locale==="CZ"?"čeština":"slovenština"}, ${state.currency}`));
+  const l=$("[data-prefs-lang]"),c=$("[data-prefs-cur]");if(l)l.textContent=ux("Jazyk","Jazyk");if(c)c.textContent=ux("Mena","Měna");
+}
+const baseSyncCurrencyToggleUx=syncCurrencyToggle;
+syncCurrencyToggle=function(){baseSyncCurrencyToggleUx();syncPrefsMenu()};
+setupPrefsMenu();
 syncCurrencyToggle();
 })();
