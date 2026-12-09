@@ -975,4 +975,13 @@ var baseToggleProfileMenuV4=toggleProfileMenu;toggleProfileMenu=function(){baseT
 function syncDashboardEmpty(){const page=$(".page");if(!page)return;page.toggleAttribute("data-empty",!state.invoices.length&&Boolean($("#newInvoice",page)))}
 {const baseMetricsEmpty=renderMetrics;renderMetrics=function(){baseMetricsEmpty.apply(this,arguments);syncDashboardEmpty()}}
 {const baseViewEmpty=renderView;renderView=function(){$(".page")?.removeAttribute("data-empty");return baseViewEmpty.apply(this,arguments)}}
+/* landing declutter: slim cookie notice fades on its own; privacy details open when linked */
+function autoHideCookieNotice(){const n=$("#cookieNotice");if(!n)return;setTimeout(()=>{if(!n.hidden&&n.classList.contains("is-visible")){n.classList.remove("is-visible");setTimeout(()=>{n.hidden=true},280)}},12000)}
+function openPrivacyDetails(){const d=$("#ochrana-udajov");if(d&&location.hash==="#ochrana-udajov")d.open=true}
+autoHideCookieNotice();openPrivacyDetails();window.addEventListener("hashchange",openPrivacyDetails);$("a[href=\"#ochrana-udajov\"]")&&document.addEventListener("click",e=>{if(e.target.closest?.("a[href=\"#ochrana-udajov\"]")){const d=$("#ochrana-udajov");if(d)d.open=true}});
+/* landing declutter: cookie notice fades on its own; privacy details open when linked */
+function openPrivacyDetails(){const d=$("#ochrana-udajov");if(d&&location.hash==="#ochrana-udajov")d.open=true}
+setTimeout(()=>{const n=$("#cookieNotice");if(n&&!n.hidden&&n.classList.contains("is-visible")){n.classList.remove("is-visible");setTimeout(()=>{n.hidden=true},280)}},12000);
+openPrivacyDetails();window.addEventListener("hashchange",openPrivacyDetails);
+document.addEventListener("click",e=>{if(e.target.closest?.('a[href="#ochrana-udajov"]')){const d=$("#ochrana-udajov");if(d)d.open=true}});
 })();
