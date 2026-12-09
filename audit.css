@@ -248,3 +248,11 @@ body .toast {
   .cookie-notice-actions { grid-column: auto; }
   .cookie-notice-actions > * { flex: none; }
 }
+
+/* ---- Landing: no ghost numerals, sticky copy clears the sticky nav, uniform footer links ---- */
+.v6-step-ghost { display: none !important; }
+@media (min-width: 60rem) {
+  .v6-showcase-copy { top: 7rem; }
+}
+.v6-showcase, .v6-cloud, .v6-security, .v6-faq, .v6-final { scroll-margin-top: 6rem; }
+.v6-footer > div:last-child :is(a, button) { color: var(--color-ink-2); }
