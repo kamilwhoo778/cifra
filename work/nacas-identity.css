@@ -319,3 +319,7 @@ html body .app :is(.card-actions, .client-row-actions) { display: flex !importan
 html body .app :is(.card-actions, .client-row-actions) .text-button { flex: 0 0 auto !important; width: auto !important; justify-content: flex-start; }
 html body .app :is(.card-actions, .client-row-actions) .text-button.danger, html body .app :is(.card-actions, .client-row-actions) .text-button.danger * { color: var(--n-muted) !important; }
 html body .app :is(.card-actions, .client-row-actions) .text-button.danger:hover, html body .app :is(.card-actions, .client-row-actions) .text-button.danger:hover * { color: var(--n-late) !important; }
+html body .app :is(.card-actions, .client-row-actions) .btn { flex: 0 0 auto !important; width: auto !important; min-height: var(--btn-h-sm); padding: 0 10px; background: transparent !important; border-color: transparent !important; color: var(--n-blue) !important; }
+html body .app :is(.card-actions, .client-row-actions) .btn:hover { background: var(--n-blue-soft) !important; }
+/* Detail: stav sa mení tlačidlom v hlavičke, bočný panel ukazuje len údaje */
+.app .detail-side.has-paid-toggle .field:has(#detailStatus), .app .detail-side.has-paid-toggle .detail-note { display: none; }

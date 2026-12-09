@@ -1035,6 +1035,7 @@ function enhanceInvoiceDetailUx(id){
   const toggle=$(".action-more > button",intro);
   toggle.addEventListener("click",event=>{event.stopPropagation();const open=menu.hidden;closeActionMenus(menu);menu.hidden=!open;toggle.setAttribute("aria-expanded",String(open));if(open)$(".action-item",menu)?.focus()});
   menu.addEventListener("keydown",event=>{const items=$$(".action-item",menu),i=items.indexOf(document.activeElement);if(event.key==="ArrowDown"){event.preventDefault();items[(i+1)%items.length]?.focus()}if(event.key==="ArrowUp"){event.preventDefault();items[(i-1+items.length)%items.length]?.focus()}});
+  $(".detail-side",page)?.classList.add("has-paid-toggle");const sideTitle=$(".detail-side h2",page);if(sideTitle)sideTitle.textContent=ux("Údaje faktúry","Údaje faktury");
   $("[data-toggle-paid]",intro).addEventListener("click",event=>{event.currentTarget.disabled=true;updateInvoiceStatus(inv.id,inv.status==="paid"?(late?"late":"waiting"):"paid")});
 }
 openInvoiceDetail=(base=>async id=>{await base(id);enhanceInvoiceDetailUx(id)})(openInvoiceDetail);
