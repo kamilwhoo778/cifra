@@ -528,7 +528,7 @@ function syncRuntimeCopyV4(){
     var metricNames=[c.income,c.pending,c.late,c.success],metricNotes=[c.noInvoices,c.noPending,c.noLate,c.successHint];$$('.metric',app).forEach((metric,index)=>{setTextV4('.metric-top > span:first-child',metricNames[index],metric);setTextV4('.metric-foot',metricNotes[index],metric)});
     var workPanels=$$('.workspace-grid > .panel',app),chartPanel=workPanels[0],quickPanel=workPanels[1];if(chartPanel){setTextV4('.panel-head h2',c.incomeTitle,chartPanel);setTextV4('.panel-head p',c.incomeIntro,chartPanel)}if(quickPanel){setTextV4('.panel-head h2',c.start,quickPanel);setTextV4('.panel-head p',c.startIntro,quickPanel);var quickCopy=[[c.quickInvoice,c.quickInvoiceCopy],[c.quickClient,c.quickClientCopy],[c.quickItem,c.quickItemCopy]];$$('.quick-item',quickPanel).forEach((item,index)=>{setTextV4('strong',quickCopy[index]?.[0],item);setTextV4('p',quickCopy[index]?.[1],item);var action=$('[data-quick]',item);if(action)action.setAttribute('aria-label',quickCopy[index]?.[0]||'')})}
     var invoicePanel=$('.invoice-panel',app);if(invoicePanel){setTextV4('.panel-head h2',c.recent,invoicePanel);setTextV4('.panel-head p',c.recentIntro,invoicePanel);var search=$('#search',invoicePanel);if(search)search.placeholder=c.search;setTextV4('#showAll',c.showAll+' →',invoicePanel);var headers=[c.number,c.client,c.due,c.amount,c.status,''];$$('th',invoicePanel).forEach((th,index)=>th.textContent=headers[index]||'')}
-  }else if(active==='invoices'){
+  }else if(active==='invoices'&&!$('.invoice-detail-grid',app)){
     setTextV4('.page-intro h1',c.invoices,app);setTextV4('.page-intro p',c.invoiceIntro,app);setTextV4('[data-create="invoice"]',c.newInvoice,app);setTextV4('.app-data-panel .panel-head h2',c.allDocs,app);var invoiceSearch=$('#invoiceSearch',app);if(invoiceSearch)invoiceSearch.placeholder=state.locale==='CZ'?'Hledat podle čísla nebo odběratele':'Hľadať podľa čísla alebo klienta';var invoiceHeaders=[c.number,c.client,c.due,c.amount,c.status,''];$$('.invoice-table th',app).forEach((th,index)=>th.textContent=invoiceHeaders[index]||'')
   }else if(active==='items'){
     setTextV4('.page-intro h1',c.items,app);setTextV4('.page-intro p',c.itemIntro,app);setTextV4('[data-create="item"]',state.locale==='CZ'?'Nová položka':'Nová položka',app);var emptyItem=$('.data-empty',app);if(emptyItem&&!state.items.length)emptyItem.textContent=state.locale==='CZ'?'Zatím nemáš žádné položky. Přidej první položku.':'Zatiaľ nemáš žiadne položky. Pridaj prvú položku.'
@@ -1004,5 +1004,68 @@ function openPrivacyDetails(){const d=$("#ochrana-udajov");if(d&&location.hash==
 setTimeout(()=>{const n=$("#cookieNotice");if(n&&!n.hidden&&n.classList.contains("is-visible")){n.classList.remove("is-visible");setTimeout(()=>{n.hidden=true},280)}},12000);
 openPrivacyDetails();window.addEventListener("hashchange",openPrivacyDetails);
 document.addEventListener("click",e=>{if(e.target.closest?.('a[href="#ochrana-udajov"]')){const d=$("#ochrana-udajov");if(d)d.open=true}});
+
+/* ---------- Detail faktúry: hlavné akcie navrchu, zvyšok v ponuke „Viac“ (štandard Fakturoid / iDoklad) ---------- */
+const ux=(sk,cz)=>state.locale==="CZ"?cz:sk;
+function closeActionMenus(except){$$(".action-menu:not([hidden])").forEach(menu=>{if(menu===except)return;menu.hidden=true;menu.previousElementSibling?.setAttribute("aria-expanded","false")})}
+document.addEventListener("click",event=>{if(!event.target.closest(".action-more"))closeActionMenus()});
+document.addEventListener("keydown",event=>{if(event.key==="Escape"){const open=$(".action-menu:not([hidden])");if(open){closeActionMenus();open.previousElementSibling?.focus()}}});
+const baseOpenInvoiceDetailUx=openInvoiceDetail;
+openInvoiceDetail=async function(id){
+  await baseOpenInvoiceDetailUx(id);
+  const inv=state.invoices.find(x=>String(x.id)===String(id)),page=$(".page"),intro=$(".page-intro",page);
+  if(!inv||!intro||!$(".invoice-detail-grid",page))return;
+  const pick=sel=>{const el=$(sel,intro);if(el)el.classList.remove("btn","btn-light","btn-primary","btn-danger","btn-small");return el};
+  const back=pick("[data-back-invoices]"),pdf=pick("[data-pdf-detail]"),email=pick("[data-email-detail]"),edit=pick("[data-edit-detail]"),dup=pick("[data-duplicate-detail]"),link=pick("[data-copy-link-detail]"),remind=pick("[data-remind-detail]"),del=pick("[data-delete-detail]");
+  const late=inv.status==="late"||(inv.status!=="paid"&&inv.due_on&&new Date(`${inv.due_on}T12:00:00`)<new Date(`${today()}T12:00:00`));
+  const statusClass=inv.status==="paid"?"paid":late?"late":"waiting",statusText=inv.status==="paid"?ux("Uhradená","Uhrazená"):late?"Po splatnosti":inv.status==="draft"?ux("Koncept","Koncept"):ux("Čaká na úhradu","Čeká na úhradu");
+  intro.classList.add("detail-intro");
+  intro.innerHTML=`<div class="detail-title">
+      <div class="detail-back"></div>
+      <h1>${esc(ux("Faktúra","Faktura"))} ${esc(inv.number||"")}</h1>
+      <p><span class="status status-${statusClass}">${esc(statusText)}</span><span>${esc(inv.customer||"")}</span><span class="detail-sum">${esc(money(inv.amount,inv.currency))}</span><span>${esc(ux("splatnosť","splatnost"))} ${esc(displayDate(inv.due_on))}</span></p>
+    </div>
+    <div class="page-actions detail-actions">
+      <button type="button" class="btn ${inv.status==="paid"?"btn-light":"btn-primary"} detail-paid" data-toggle-paid>${vIcon("check")}<span>${inv.status==="paid"?ux("Označiť ako neuhradenú","Označit jako neuhrazenou"):ux("Označiť ako uhradenú","Označit jako uhrazenou")}</span></button>
+      <span class="detail-slot-pdf"></span><span class="detail-slot-email"></span>
+      <div class="action-more"><button type="button" class="btn btn-light" aria-haspopup="menu" aria-expanded="false">${vIcon("more")}<span>${esc(ux("Viac","Více"))}</span></button><div class="action-menu" role="menu" hidden></div></div>
+    </div>`;
+  if(back){back.className="back-link";back.innerHTML=`<span aria-hidden="true">←</span> ${esc(ux("Faktúry","Faktury"))}`;$(".detail-back",intro).append(back)}
+  [[pdf,".detail-slot-pdf","download",ux("Stiahnuť PDF","Stáhnout PDF")],[email,".detail-slot-email","mail",ux("Poslať e-mailom","Odeslat e-mailem"),"E-mail"]].forEach(([el,slot,icon,label,short])=>{if(!el)return $(slot,intro).remove();el.className="btn btn-light";el.innerHTML=`${vIcon(icon)}<span class="lbl-long">${esc(label)}</span>${short?`<span class="lbl-short">${esc(short)}</span>`:""}`;$(slot,intro).replaceWith(el)});
+  const menu=$(".action-menu",intro);
+  [[edit,"edit",ux("Upraviť","Upravit")],[dup,"copy",ux("Duplikovať","Duplikovat")],[link,"arrow",ux("Kopírovať verejný odkaz","Kopírovat veřejný odkaz")],[remind,"clock",ux("Poslať pripomienku","Poslat připomínku")],[del,"trash",ux("Odstrániť faktúru","Odstranit fakturu")]].forEach(([el,icon,label])=>{if(!el)return;el.className="action-item"+(icon==="trash"?" danger":"");el.setAttribute("role","menuitem");el.innerHTML=`${vIcon(icon)}<span>${esc(label)}</span>`;el.addEventListener("click",()=>closeActionMenus());menu.append(el)});
+  const toggle=$(".action-more > button",intro);
+  toggle.addEventListener("click",event=>{event.stopPropagation();const open=menu.hidden;closeActionMenus(menu);menu.hidden=!open;toggle.setAttribute("aria-expanded",String(open));if(open)$(".action-item",menu)?.focus()});
+  menu.addEventListener("keydown",event=>{const items=$$(".action-item",menu),i=items.indexOf(document.activeElement);if(event.key==="ArrowDown"){event.preventDefault();items[(i+1)%items.length]?.focus()}if(event.key==="ArrowUp"){event.preventDefault();items[(i-1+items.length)%items.length]?.focus()}});
+  $("[data-toggle-paid]",intro).addEventListener("click",event=>{event.currentTarget.disabled=true;updateInvoiceStatus(inv.id,inv.status==="paid"?(late?"late":"waiting"):"paid")});
+};
+
+/* ---------- Zoznam faktúr: filtre podľa stavu s počtami ---------- */
+let invoiceFilterUx="all";
+function invoiceRowStatus(row){const badge=$(".status",row);return badge?.classList.contains("status-paid")?"paid":badge?.classList.contains("status-late")?"late":"waiting"}
+function applyInvoiceFilters(page){
+  const query=($("#invoiceSearch",page)?.value||"").trim().toLowerCase();
+  let visible=0;
+  $$(".invoice-table tbody tr",page).forEach(row=>{if(!$(".status",row))return;const show=(invoiceFilterUx==="all"||invoiceRowStatus(row)===invoiceFilterUx)&&(!query||row.innerText.toLowerCase().includes(query));row.hidden=!show;row.classList.toggle("is-filtered",!show);if(show)visible++});
+  const empty=$(".filter-empty",page);if(empty)empty.hidden=visible>0;
+}
+const baseRenderViewUx=renderView;
+renderView=function(kind){
+  const result=baseRenderViewUx(kind);
+  if(kind==="invoices"){const page=$(".page");if(page&&!$(".invoice-detail-grid",page))enhanceInvoiceList(page)}
+  return result;
+};
+function enhanceInvoiceList(page){
+  const table=$(".invoice-table",page),head=$(".app-data-panel .panel-head",page)||table?.closest(".panel")?.querySelector(".panel-head");
+  if(!table||!head||$(".status-filter",page))return;
+  const rows=$$("tbody tr",table).filter(row=>$(".status",row)),count=key=>key==="all"?rows.length:rows.filter(row=>invoiceRowStatus(row)===key).length;
+  const filters=[["all",ux("Všetky","Všechny")],["waiting",ux("Čaká na úhradu","Čeká na úhradu")],["late","Po splatnosti"],["paid",ux("Uhradené","Uhrazené")]];
+  head.insertAdjacentHTML("afterend",`<div class="status-filter" role="tablist" aria-label="${esc(ux("Filtrovať podľa stavu","Filtrovat podle stavu"))}">${filters.map(([key,label])=>`<button type="button" role="tab" data-filter="${key}" aria-selected="${key===invoiceFilterUx}">${esc(label)}<span>${count(key)}</span></button>`).join("")}</div>`);
+  table.insertAdjacentHTML("afterend",`<p class="filter-empty" hidden>${esc(ux("Žiadne faktúry nezodpovedajú filtru.","Žádné faktury neodpovídají filtru."))}</p>`);
+  $$(".status-filter [data-filter]",page).forEach(button=>button.addEventListener("click",()=>{invoiceFilterUx=button.dataset.filter;$$(".status-filter [data-filter]",page).forEach(b=>b.setAttribute("aria-selected",String(b===button)));applyInvoiceFilters(page)}));
+  const search=$("#invoiceSearch",page);
+  if(search){const fresh=search.cloneNode(true);search.replaceWith(fresh);fresh.addEventListener("input",()=>applyInvoiceFilters(page))}
+  applyInvoiceFilters(page);
+}
 syncCurrencyToggle();
 })();

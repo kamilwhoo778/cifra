@@ -184,3 +184,60 @@
   .app .finance-summary dt { min-width: 0; }
 }
 @media (prefers-reduced-motion: reduce) { .app .sidebar :is(.side-nav button, .mobile-nav-more) { transition: none; } }
+
+/* ---------- Detail faktúry ---------- */
+.app .lbl-short { display: none; }
+.app .page-intro.detail-intro { position: relative; z-index: 20; display: flex; flex-wrap: wrap; align-items: flex-end; justify-content: space-between; gap: 20px 24px; }
+.app .detail-title { min-width: 0; flex: 1 1 360px; }
+.app .detail-title h1 { margin: 6px 0 10px; font-size: clamp(1.75rem, 3vw, 2.5rem); line-height: 1.1; word-break: normal; overflow-wrap: anywhere; }
+.app .detail-title p { display: flex; flex-wrap: wrap; align-items: center; gap: 6px 14px; margin: 0; color: var(--n-muted); font-size: 15px; }
+.app .detail-title .detail-sum { color: var(--n-ink); font-weight: 600; font-variant-numeric: tabular-nums; }
+.app .back-link { display: inline-flex; align-items: center; gap: 6px; min-height: 32px; padding: 0; border: 0; background: none; color: var(--n-blue); font: 600 14px var(--font-body); cursor: pointer; }
+.app .back-link:hover { text-decoration: underline; }
+.app .detail-actions { display: flex; flex-wrap: wrap; gap: 8px; align-items: center; flex: 0 1 auto; }
+.app .detail-actions .btn { min-height: 44px; display: inline-flex; align-items: center; gap: 8px; white-space: nowrap; }
+.app .detail-actions .btn .ui-icon { width: 18px; height: 18px; flex-basis: 18px; }
+.app .action-more { position: relative; }
+.app .action-menu {
+  position: absolute; z-index: 60; inset-block-start: calc(100% + 6px); inset-inline-end: 0;
+  min-width: 240px; padding: 6px; display: grid; gap: 2px;
+  background: var(--n-surface); border: 1px solid var(--n-rule); border-radius: 14px;
+  box-shadow: 0 16px 40px rgb(23 32 51 / 14%), 0 2px 6px rgb(23 32 51 / 6%);
+}
+.app .action-menu[hidden] { display: none; }
+.app .action-item { display: flex; align-items: center; gap: 10px; width: 100%; min-height: 42px; padding: 0 12px; border: 0; border-radius: 9px; background: none; color: var(--n-ink); font: 500 15px var(--font-body); text-align: left; cursor: pointer; }
+.app .action-item .ui-icon { width: 18px; height: 18px; flex-basis: 18px; color: var(--n-muted); }
+.app .action-item:hover, .app .action-item:focus-visible { background: var(--n-surface-2); outline: none; }
+.app .action-item.danger, .app .action-item.danger .ui-icon { color: var(--n-late); }
+.app .action-item.danger { margin-top: 4px; border-top: 1px solid var(--n-rule); border-radius: 0 0 9px 9px; padding-top: 2px; }
+
+/* ---------- Filtre stavov ---------- */
+.app .status-filter { display: flex; gap: 6px; padding: 0 20px 14px; overflow-x: auto; scrollbar-width: none; }
+.app .status-filter::-webkit-scrollbar { display: none; }
+.app .status-filter button { flex: none; display: inline-flex; align-items: center; gap: 8px; min-height: 36px; padding: 0 14px; border: 1px solid var(--n-rule); border-radius: 999px; background: var(--n-surface); color: var(--n-ink-2); font: 500 14px var(--font-body); cursor: pointer; }
+.app .status-filter button span { min-width: 20px; padding: 1px 7px; border-radius: 999px; background: var(--n-surface-2); color: var(--n-muted); font-size: 12px; font-weight: 600; font-variant-numeric: tabular-nums; }
+.app .status-filter button[aria-selected="true"] { background: var(--n-ink); border-color: var(--n-ink); color: #fff; }
+.app .status-filter button[aria-selected="true"] span { background: rgb(255 255 255 / 18%); color: #fff; }
+.app .filter-empty { margin: 0; padding: 28px 20px; color: var(--n-muted); text-align: center; }
+
+@media (max-width: 59.99rem) {
+  .app .invoice-detail-grid { display: flex; flex-direction: column; gap: 16px; }
+  .app .invoice-detail-grid > .detail-side { order: -1; }
+}
+.app .invoice-table tr.is-filtered { display: none !important; }
+@media (max-width: 40rem) {
+  .app .page-intro.detail-intro { display: grid; grid-template-columns: minmax(0, 1fr); gap: 16px; align-items: start; }
+  .app .detail-title { flex: none; }
+  .app .detail-actions { min-width: 0; margin: 0; }
+  .app .detail-actions .btn { min-width: 0; padding-inline: 12px; }
+  .app .detail-actions .btn span { overflow: hidden; text-overflow: ellipsis; }
+  .app .detail-actions .lbl-long { display: none; }
+  .app .detail-actions .lbl-short { display: inline; }
+  .app .detail-actions { display: grid; grid-template-columns: 1fr 1fr; width: 100%; }
+  .app .detail-actions .detail-paid { grid-column: 1 / -1; }
+  .app .detail-actions .btn { justify-content: center; width: 100%; }
+  .app .detail-actions .action-more { grid-column: 1 / -1; }
+  .app .detail-actions .action-more > .btn { width: 100%; }
+  .app .action-menu { inset-inline: 0; min-width: 0; }
+  .app .status-filter { padding-inline: 16px; }
+}
