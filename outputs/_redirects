@@ -1,1 +1,5 @@
-/* /index.html 200
+# Aplikácia (SPA) je app.html, Cloudflare Pages ju servíruje na /app.
+# Podstránky aplikácie, verejné faktúry a kontakt idú do tej istej aplikácie.
+/app/*      /app  200
+/faktura/*  /app  200
+/kontakt    /app  200

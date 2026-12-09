@@ -12,8 +12,32 @@ npm run verify
 
 Príkaz skontroluje syntax, spustí regresné testy, vytvorí produkčný build a testy zopakuje nad výsledným zdrojom. Výstupom sú:
 
-- `index.html`
-- `outputs/faktury-dashboard.html`
+- `index.html` a `cz/index.html` – statická landing page (SK a CZ), ~64 kB, bez externých skriptov
+- `app.html` – aplikácia, na webe dostupná na `/app` (`noindex`)
+- `404.html`, `robots.txt`, `sitemap.xml`
+- `outputs/faktury-dashboard.html` – kópia aplikácie
+
+## Architektúra webu
+
+| URL | Súbor | Obsah |
+| --- | --- | --- |
+| `/` | `index.html` | landing page v slovenčine |
+| `/cz/` | `cz/index.html` | landing page v češtine |
+| `/app` | `app.html` | prihlásenie a aplikácia |
+| `/faktura/<id>` | `app.html` (rewrite) | verejný náhľad faktúry |
+| `/kontakt` | `app.html` (rewrite) | kontaktný formulár |
+
+Pravidlá sú v `_redirects` a `_headers` (Cloudflare Pages). Landing page presmeruje odkazy z e-mailov Supabase (`#access_token`, `?code=`) do `/app`, prihlásenému používateľovi ukáže „Otvoriť aplikáciu“.
+
+Zdroj landing page je v `work/landing/`: texty (`copy.js`), štýly (`landing.css`) a generátor (`build-landing.js`), ktorý vytvorí obe jazykové verzie so štruktúrovanými dátami (Organization, WebSite, SoftwareApplication, FAQPage), `hreflang` a Open Graph obrázkami (`assets/og-sk.png`, `assets/og-cs.png`).
+
+## Dizajnový systém
+
+- **Farby:** Načas Blue `#3157D5` (jediný akcent, aj v logu), Deep Ink `#172033`, App Background `#F7F8FA`, Rule `#E4E8EF`; stavové farby len pre stav faktúry.
+- **Písmo:** Instrument Sans (nadpisy, sumy), Inter (rozhranie). Obe self-hosted v `assets/fonts` vrátane latin-ext pre č, ř, ľ, ŕ.
+- **Tlačidlá:** primárne (jedno na plochu) → sekundárne → textové → ikonové; nebezpečné akcie sú tichý text alebo v ponuke. Výšky 32 / 40 / 44 px.
+- **Pohyb:** jediný orchestrovaný moment – časová os faktúry na úvode dobehne k úhrade pred splatnosťou („načas“). Rešpektuje `prefers-reduced-motion`.
+- Vrstva identity v aplikácii: `work/nacas-identity.css` (prepisuje staršie témy na jednu paletu).
 
 ## Supabase
 

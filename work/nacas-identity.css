@@ -323,3 +323,33 @@ html body .app :is(.card-actions, .client-row-actions) .btn { flex: 0 0 auto !im
 html body .app :is(.card-actions, .client-row-actions) .btn:hover { background: var(--n-blue-soft) !important; }
 /* Detail: stav sa mení tlačidlom v hlavičke, bočný panel ukazuje len údaje */
 .app .detail-side.has-paid-toggle .field:has(#detailStatus), .app .detail-side.has-paid-toggle .detail-note { display: none; }
+
+/* ---------- Prihlásenie a registrácia (rovnaká identita ako aplikácia) ---------- */
+.auth { background: var(--n-canvas); font-family: var(--font-body); color: var(--n-ink); }
+.auth :is(h1, h2) { font-family: var(--font-display); font-weight: 600; letter-spacing: -0.03em; color: var(--n-ink); }
+.auth .auth-card { background: var(--n-surface); border: 1px solid var(--n-rule); border-radius: 20px; box-shadow: 0 24px 48px -28px rgb(23 32 51 / 18%); }
+.auth :is(input, select) { font-family: var(--font-body); border: 1px solid var(--n-rule-strong); border-radius: 10px; background: var(--n-surface); color: var(--n-ink); }
+.auth :is(input, select):focus { border-color: var(--n-blue); outline: 2px solid rgb(49 87 213 / 20%); outline-offset: 0; }
+.auth label { color: var(--n-ink); font-weight: 500; }
+.auth .btn { font: 600 16px/1 var(--font-body); border-radius: 12px; box-shadow: none; }
+.auth .btn-primary { background: var(--n-blue); border-color: var(--n-blue); color: #fff; }
+.auth .btn-primary:hover { background: var(--n-blue-hover); transform: none; }
+.auth .btn-google { background: var(--n-surface); border: 1px solid var(--n-rule-strong); color: var(--n-ink); }
+.auth .btn-google:hover { background: var(--n-surface-2); }
+.auth .auth-tabs { background: var(--n-surface-2); border: 0; border-radius: 12px; padding: 3px; }
+.auth .auth-tabs button { border: 0; border-radius: 9px; color: var(--n-muted); font-weight: 600; background: transparent; }
+.auth .auth-tabs button.active { background: var(--n-surface); color: var(--n-ink); box-shadow: 0 1px 2px rgb(23 32 51 / 12%), 0 0 0 1px rgb(23 32 51 / 4%); }
+.auth .locale { background: var(--n-surface-2); border: 0; border-radius: 10px; padding: 3px; gap: 2px; }
+.auth .locale button { min-width: 38px; min-height: 32px; border: 0; border-radius: 8px; background: transparent; color: var(--n-muted); font: 600 13px/1 var(--font-body); }
+.auth .locale button.active { background: var(--n-surface); color: var(--n-ink); box-shadow: 0 1px 2px rgb(23 32 51 / 12%); }
+.auth :is(.auth-reset, .auth-back) { color: var(--n-blue); font: 600 14px var(--font-body); background: none; border: 0; }
+.auth .auth-divider { color: var(--n-faint); }
+.auth .brand { color: var(--n-ink); font-family: var(--font-display); letter-spacing: -0.02em; }
+
+/* Oznámenie o úložisku: svetlé, v identite */
+.cookie-notice { background: var(--n-surface) !important; color: var(--n-ink) !important; border: 1px solid var(--n-rule) !important; border-radius: 16px !important; box-shadow: 0 16px 40px rgb(23 32 51 / 14%) !important; font-family: var(--font-body); }
+.cookie-notice :is(p, span) { color: var(--n-ink-2) !important; }
+.cookie-notice strong { color: var(--n-ink) !important; font-family: var(--font-display); }
+.cookie-notice .cookie-notice-icon { background: var(--n-blue-soft) !important; color: var(--n-blue) !important; border: 0 !important; }
+.cookie-notice a, .cookie-notice .btn-light { background: transparent !important; color: var(--n-ink) !important; border-color: var(--n-rule-strong) !important; }
+.cookie-notice .btn-primary, .cookie-notice button:last-child { background: var(--n-blue) !important; color: #fff !important; border-color: var(--n-blue) !important; }

@@ -1,0 +1,6 @@
+User-agent: *
+Allow: /
+Disallow: /app
+Disallow: /faktura/
+
+Sitemap: https://nacas.pages.dev/sitemap.xml

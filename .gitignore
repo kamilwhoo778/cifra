@@ -11,6 +11,7 @@ work/*
 !work/vystav-ui.css
 !work/nacas-identity.css
 !work/nacas-fonts.css
+!work/landing/
 *.log
 node_modules/
 .env
