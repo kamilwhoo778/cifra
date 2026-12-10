@@ -162,7 +162,7 @@ function invoiceDoc(t) {
 
 function hero(t) {
   const d = t.demo;
-  const h1 = esc(t.hero.h1).replace(/^(.+?\.)\s(.+)$/, '$1<br><span class="stop">$2</span>');
+  const h1 = esc(t.hero.h1).replace(/Načas\.$/, '<span class="stop">Načas.</span>');
   return `<section class="hero" aria-labelledby="hero-title">
   <div class="wrap hero-grid">
     <div>

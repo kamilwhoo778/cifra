@@ -7,7 +7,7 @@ module.exports = {
     skip: "Preskočiť na obsah",
     nav: { features: "Funkcie", start: "Ako začať", faq: "Otázky", login: "Prihlásiť sa", signup: "Vytvoriť účet", open: "Otvoriť aplikáciu", menu: "Menu", close: "Zavrieť menu" },
     hero: {
-      h1: "Fakturácia pre živnostníkov. Bez zbytočností.",
+      h1: "Od práce k platbe. Načas.",
       lead: "Faktúra s QR platbou za pár minút. Klient naskenuje kód v banke a ty vidíš, kedy prišli peniaze. Pre živnostníkov a malé firmy na Slovensku aj v Česku.",
       cta: "Vystaviť prvú faktúru", secondary: "Ako to funguje",
       note: "Zadarmo, bez platobnej karty."
@@ -76,7 +76,7 @@ module.exports = {
     skip: "Přeskočit na obsah",
     nav: { features: "Funkce", start: "Jak začít", faq: "Otázky", login: "Přihlásit se", signup: "Vytvořit účet", open: "Otevřít aplikaci", menu: "Menu", close: "Zavřít menu" },
     hero: {
-      h1: "Fakturace pro OSVČ. Bez zbytečností.",
+      h1: "Od práce k platbě. Načas.",
       lead: "Faktura s QR platbou za pár minut. Klient naskenuje kód v bance a ty vidíš, kdy přišly peníze. Pro OSVČ a malé firmy v Česku i na Slovensku.",
       cta: "Vystavit první fakturu", secondary: "Jak to funguje",
       note: "Zdarma, bez platební karty."
