@@ -52,3 +52,26 @@ fs.rmSync(dist,{recursive:true,force:true});
 const keep=['index.html','app.html','404.html','robots.txt','sitemap.xml','_headers','_redirects','tokens.css','favicon.svg','sk','assets','qr-platba','vzor-faktury'];
 for(const f of keep){if(!fs.existsSync(f))continue;fs.cpSync(f,dist+'/'+f,{recursive:true,filter:src=>!/\.ttf$/i.test(src)});}
 console.log('dist ready:',fs.readdirSync(dist).join(', '));
+
+// Nasadzovaná verzia: inline JS a CSS zhustené (bez komentárov, skrátené názvy) + upozornenie na autorské práva.
+// Repozitár (app.html, index.html…) ostáva čitateľný; testy kontrolujú jeho obsah.
+{
+  const esbuild=require('esbuild');
+  const BANNER='/*! © '+new Date().getFullYear()+' Načas · nacas.pages.dev · Všetky práva vyhradené. Kopírovanie a použitie kódu bez písomného súhlasu je zakázané. */';
+  const walk=d=>fs.readdirSync(d,{withFileTypes:true}).flatMap(e=>e.isDirectory()?walk(d+'/'+e.name):e.name.endsWith('.html')?[d+'/'+e.name]:[]);
+  let before=0,after=0;
+  for(const file of walk(dist)){
+    const html=fs.readFileSync(file,'utf8');before+=Buffer.byteLength(html);
+    let out=html.replace(/<script(\s[^>]*)?>([\s\S]*?)<\/script>/g,(m,attrs='',code)=>{
+      if(/\bsrc=|type="application\/(ld\+)?json"/.test(attrs)||!code.trim())return m;
+      const min=esbuild.transformSync(code,{loader:'js',minify:true,target:'es2020',legalComments:'none',charset:'utf8'}).code.trim();
+      return `<script${attrs}>${BANNER}\n${min.replace(/<\/script/gi,'<\\/script')}</script>`;
+    });
+    out=out.replace(/<style(\s[^>]*)?>([\s\S]*?)<\/style>/g,(m,attrs='',css)=>{
+      if(!css.trim())return m;
+      return `<style${attrs}>${esbuild.transformSync(css,{loader:'css',minify:true,legalComments:'none',charset:'utf8'}).code.trim()}</style>`;
+    });
+    fs.writeFileSync(file,out,'utf8');after+=Buffer.byteLength(out);
+  }
+  console.log('minified dist html:',before,'→',after,'bytes');
+}

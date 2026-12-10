@@ -51,3 +51,16 @@ test("invoice numbers use one format everywhere", () => {
     assert.doesNotMatch(read(f), /2026-0142|"2026-0001"/, f);
   }
 });
+
+test("deployed HTML is minified and carries a copyright notice; the repo copy stays readable", () => {
+  const pkg = JSON.parse(read("package.json"));
+  assert.ok(pkg.devDependencies && pkg.devDependencies.esbuild, "esbuild is a pinned dev dependency");
+  assert.match(read("work/build.js"), /esbuild\.transformSync/);
+  const distApp = path.join(ROOT, "dist/app.html");
+  if (fs.existsSync(distApp)) {
+    const html = fs.readFileSync(distApp, "utf8");
+    assert.match(html, /Všetky práva vyhradené/);
+    assert.doesNotMatch(html, /Načas billing runtime|function syncRuntimeCopyV4/);
+  }
+  assert.match(read("app.html"), /function syncRuntimeCopyV4/);
+});
