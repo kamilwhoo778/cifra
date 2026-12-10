@@ -10,7 +10,7 @@ const ui=fs.readFileSync('work/vystav-ui.css','utf8');
 const brand=fs.readFileSync('brand.css','utf8');
 const landingCss=fs.readFileSync('landing.css','utf8');
 const font=file=>'/assets/fonts/'+file;
-const fontsCss=fs.readFileSync('work/nacas-fonts.css','utf8').replaceAll('__FONT_IS_LATIN__',font('instrument-sans-latin-wght-normal.woff2')).replaceAll('__FONT_IS_EXT__',font('instrument-sans-latin-ext-wght-normal.woff2')).replaceAll('__FONT_INTER_LATIN__',font('inter-latin-wght-normal.woff2')).replaceAll('__FONT_INTER_EXT__',font('inter-latin-ext-wght-normal.woff2'));
+const fontsCss=fs.readFileSync('work/nacas-fonts.css','utf8').replaceAll('__FONT_IS_LATIN__',font('instrument-sans-latin-wght-normal.woff2')).replaceAll('__FONT_INTER_SKCZ__',font('inter-skcz-wght-normal.woff2')).replaceAll('__FONT_IS_EXT__',font('instrument-sans-latin-ext-wght-normal.woff2')).replaceAll('__FONT_INTER_LATIN__',font('inter-latin-wght-normal.woff2')).replaceAll('__FONT_INTER_EXT__',font('inter-latin-ext-wght-normal.woff2'));
 const landingJs=fs.readFileSync('work/landing-v6.js','utf8');
 const appCss=['app.css','enhancements.css','compliance-theme.css','light-polish.css','audit.css','work/nacas-identity.css'].map(file=>fs.readFileSync(file,'utf8')).join(String.fromCharCode(10));
 const logoSrc=fs.readFileSync('assets/brand/nacas-logo.svg','utf8');

@@ -42,6 +42,7 @@ module.exports = {
       amount: "Suma", vs: "Variabilný symbol", vsHint: "Najviac 10 číslic",
       msg: "Správa pre príjemcu", msgHint: "Nepovinné",
       download: "Stiahnuť PNG", copy: "Kopírovať údaje", copied: "Skopírované",
+      copyAmount: "Suma", copyMsg: "Správa", defaultName: "Príjemca", qrAria: "QR kód platby", ibanPlaceholder: "SK31 1200 0000 1987 4263 7541",
       empty: "Vyplň IBAN a sumu. Kód sa zobrazí tu.",
       scan: "Naskenuj v aplikácii banky",
       errIban: "IBAN nie je platný. Skontroluj číslice a kód krajiny.",
@@ -139,6 +140,52 @@ module.exports = {
         { href: "/vzor-faktury/", h3: "Vzor faktury", p: "Co musí faktura obsahovat v Česku a na Slovensku, pro plátce DPH i neplátce." }
       ]
     },
-    footer: { tools: "Nástroje" }
+    footer: { tools: "Nástroje" },
+    qrPage: {
+      path: "/cz/qr-platba/",
+      title: "Generátor QR platby — QR Platba i PAY by square | Načas",
+      description: "Zdarma vytvoř QR kód pro platbu: českou QR Platbu v korunách nebo slovenský PAY by square v eurech. Bez registrace, přímo v prohlížeči.",
+      h1: "Generátor QR platby",
+      lead: "QR Platba pro Česko, PAY by square pro Slovensko. Vyplň účet a částku, kód se vytvoří přímo v tvém prohlížeči. Nikam ho neposíláme.",
+      country: "Země účtu", sk: "Slovensko · EUR", cz: "Česko · CZK",
+      iban: "IBAN příjemce", ibanHint: "Například CZ65 0800 0000 1920 0014 5399",
+      ibanPlaceholder: "CZ65 0800 0000 1920 0014 5399",
+      name: "Jméno příjemce", nameHint: "Nepovinné",
+      amount: "Částka", vs: "Variabilní symbol", vsHint: "Nejvýše 10 číslic",
+      msg: "Zpráva pro příjemce", msgHint: "Nepovinné",
+      download: "Stáhnout PNG", copy: "Kopírovat údaje", copied: "Zkopírováno",
+      copyAmount: "Částka", copyMsg: "Zpráva", defaultName: "Příjemce", qrAria: "QR kód platby",
+      empty: "Vyplň IBAN a částku. Kód se zobrazí tady.",
+      scan: "Naskenuj v aplikaci banky",
+      errIban: "IBAN není platný. Zkontroluj číslice a kód země.",
+      errCountry: "Pro českou platbu zadej český IBAN (CZ…), pro slovenskou slovenský (SK…).",
+      errAmount: "Zadej částku větší než 0.",
+      errVs: "Variabilní symbol může mít nejvýše 10 číslic.",
+      errEncoder: "PAY by square se nepodařilo vytvořit. Obnov stránku a zkus to znovu.",
+      how: "Jak to funguje",
+      howItems: [
+        ["QR Platba", "Formát SPAYD (Short Payment Descriptor) České bankovní asociace. Kód obsahuje IBAN, částku, měnu a variabilní symbol jako čitelný text."],
+        ["PAY by square", "Standard Slovenské bankovní asociace. Údaje jsou zkomprimované a zakódované, aplikace slovenských bank je načtou do platebního příkazu."],
+        ["Soukromí", "Všechno se počítá v prohlížeči. Formulář se neodesílá a nic neukládáme."]
+      ],
+      ctaTitle: "QR kód na každé faktuře automaticky",
+      ctaText: "V Načas se QR platba přidá na fakturu sama, i s číslem faktury jako variabilním symbolem.",
+      cta: "Vytvořit účet zdarma"
+    },
+    templatePage: {
+      path: "/cz/vzor-faktury/",
+      title: "Vzor faktury 2026 — co musí faktura obsahovat | Načas",
+      description: "Povinné údaje na faktuře v Česku a na Slovensku pro plátce DPH i neplátce. Přehledný vzor se všemi náležitostmi a QR platbou.",
+      h1: "Vzor faktury a její povinné údaje",
+      lead: "Co musí obsahovat faktura OSVČ nebo firmy v Česku a na Slovensku. Přehled podle zákona, bez zbytečností.",
+      sampleTitle: "Ukázka faktury",
+      sampleNote: "Ukázka s vymyšlenými údaji. Čísla nejsou skutečná.",
+      sectionOrder: [2, 3, 0, 1],
+      sectionTitles: ["Slovensko: plátce DPH", "Slovensko: neplátce DPH", "Česko: plátce DPH", "Česko: neplátce DPH"],
+      disclaimer: "Přehled je informativní a vychází z uvedených zákonů. V neobvyklých situacích (přenesení daňové povinnosti, dodání do zahraničí) se poraď s účetním.",
+      ctaTitle: "Všechny povinné údaje vyplní Načas za tebe",
+      ctaText: "Firemní údaje zadáš jednou. Každá další faktura je má automaticky, i s QR platbou.",
+      cta: "Vystavit fakturu zdarma"
+    }
   }
 };

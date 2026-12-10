@@ -13,6 +13,22 @@ for (const k of Object.keys(BASE)) {
   const b = BASE[k], e = EXTRA[k];
   COPY[k] = { ...b, ...e, nav: { ...b.nav, ...e.nav }, footer: { ...b.footer, ...e.footer } };
 }
+/* Menej je viac: krátky hero, dve funkcie + QR, 4 body v cene, 4 otázky. */
+const LEAD = {
+  sk: "Faktúra s QR kódom za pár minút. Klient ho naskenuje v banke a zaplatí bez prepisovania čísel.",
+  cs: "Faktura s QR kódem za pár minut. Klient ho naskenuje v bance a zaplatí bez přepisování čísel."
+};
+for (const k of Object.keys(COPY)) {
+  const c = COPY[k];
+  c.hero = { ...c.hero, lead: LEAD[k] || c.hero.lead };
+  c.features = { ...c.features, items: c.features.items.filter((it) => it.id !== "financie") };
+  c.pricing = { ...c.pricing, items: c.pricing.items.slice(0, 4) };
+  c.faq = { ...c.faq, items: [0, 1, 3, 4].map((i) => c.faq.items[i]).filter(Boolean) };
+}
+/* CZ vzor faktúry: rovnaké zákonné body, české poradie a nadpisy. */
+{ const sk = COPY.sk.templatePage, cz = COPY.cs.templatePage;
+  if (cz && !cz.sections) cz.sections = cz.sectionOrder.map((i) => ({ ...sk.sections[i], h2: cz.sectionTitles[i] })); }
+const TOOL_ALT = { qr: { sk: "/qr-platba/", cs: "/cz/qr-platba/" }, tpl: { sk: "/vzor-faktury/", cs: "/cz/vzor-faktury/" } };
 const css = fs.readFileSync(path.join(__dirname, "landing.css"), "utf8").replace(/\/\*[\s\S]*?\*\//g, "").replace(/\s*\n\s*/g, "").trim();
 /* Slovenská a česká typografia: jednopísmenové predložky a spojky nenechávame na konci riadka. */
 const typo = (v) => String(v).replace(/(^|[\s(])([kKsSvVzZaAiIoOuU])\s+/g, "$1$2\u00a0");
@@ -72,7 +88,10 @@ function head(t, { title, description, canonical, noindex = false, alternates = 
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>${esc(title)}</title>
 <meta name="description" content="${esc(description)}">
-${noindex ? '<meta name="robots" content="noindex">' : `<link rel="canonical" href="${canonical}">${alternates ? `
+${noindex ? '<meta name="robots" content="noindex">' : `<link rel="canonical" href="${canonical}">${alternates && typeof alternates === "object" ? `
+<link rel="alternate" hreflang="sk" href="${SITE}${alternates.sk}">
+<link rel="alternate" hreflang="cs" href="${SITE}${alternates.cs}">
+<link rel="alternate" hreflang="x-default" href="${SITE}${alternates.sk}">` : alternates ? `
 <link rel="alternate" hreflang="sk" href="${SITE}/">
 <link rel="alternate" hreflang="cs" href="${SITE}/cz/">
 <link rel="alternate" hreflang="x-default" href="${SITE}/">` : ""}`}
@@ -94,6 +113,7 @@ ${noindex ? '<meta name="robots" content="noindex">' : `<link rel="canonical" hr
 <link rel="preload" href="/assets/fonts/instrument-sans-latin-wght-normal.woff2" as="font" type="font/woff2" crossorigin>
 <link rel="preload" href="/assets/fonts/instrument-sans-latin-ext-wght-normal.woff2" as="font" type="font/woff2" crossorigin>
 <link rel="preload" href="/assets/fonts/inter-latin-wght-normal.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="preload" href="/assets/fonts/inter-skcz-wght-normal.woff2" as="font" type="font/woff2" crossorigin>
 <style>${css}</style>
 ${schema}
 </head>`;
@@ -101,7 +121,7 @@ ${schema}
 
 function nav(t) {
   const n = t.nav, home = t.path, other = t.lang === "sk" ? "cs" : "sk";
-  const links = [[home + "#funkcie", n.features], [home + "#cena", n.pricing], [home + "#nastroje", n.tools], [home + "#otazky", n.faq]];
+  const links = [[home + "#funkcie", n.features], [home + "#cena", n.pricing], [home + "#otazky", n.faq]];
   return `<a class="skip" href="#obsah">${esc(t.skip)}</a>
 <header class="nav" data-nav>
   <div class="wrap nav-inner">
@@ -146,7 +166,6 @@ function hero(t) {
   return `<section class="hero" aria-labelledby="hero-title">
   <div class="wrap hero-grid">
     <div>
-      <p class="kicker">${esc(t.heroKicker)}</p>
       <h1 id="hero-title">${h1}</h1>
       <p class="lead">${esc(t.hero.lead)}</p>
       <div class="hero-cta">
@@ -158,17 +177,16 @@ function hero(t) {
     <figure class="demo" data-demo style="--hit:61.5%">
       ${invoiceDoc(t)}
       <div class="track" aria-hidden="true">
-        <span class="track-base"></span><span class="track-fill" data-fill></span>
+        <span class="track-base"></span><span class="track-fill"></span>
         <span class="track-early">${esc(d.early)}</span>
         <span class="track-stop is-hit" style="left:0"><i></i><span><b>${esc(d.issued)}</b><br><span class="num">${esc(d.issuedDate)}</span></span></span>
         <span class="track-stop" data-hit style="left:var(--hit)"><i></i><span><b>${esc(d.paidLabel)}</b><br><span class="num">${esc(d.paidDate)}</span></span></span>
         <span class="track-stop is-due" style="left:100%"><i></i><span><b>${esc(d.due)}</b><br><span class="num">${esc(d.dueDate.replace(/\s?\d{4}$/, ""))}</span></span></span>
-        <span class="track-dot" data-dot></span>
+        <span class="track-rail"><span class="track-dot"></span></span>
       </div>
     </figure>
   </div>
-</section>
-<section class="facts" aria-label="${t.lang === "cs" ? "V kostce" : "V skratke"}"><div class="wrap"><ul>${t.facts.map(([b, s]) => `<li><b>${esc(b)}</b>${esc(s)}</li>`).join("")}</ul></div></section>`;
+</section>`;
 }
 
 function featurePanels(t) {
@@ -194,16 +212,16 @@ function qrBand(t) {
   const data = (k, seed) => attr(JSON.stringify({ ...q(k), svg: qrSvg(seed, f.qrSample + ": " + q(k).name) }));
   return `<section class="band-dark" id="qr-platba" aria-labelledby="qr-title">
   <div class="wrap band-grid">
-    <div class="reveal">
+    <div>
       <h2 id="qr-title">${esc(b.h2)}</h2>
       <p>${esc(b.p)}</p>
       <div class="seg" role="group" aria-label="${attr(f.qrToggle)}">
         <button type="button" data-qr="sk" aria-pressed="${first === "sk"}">${esc(f.sk)}</button>
         <button type="button" data-qr="cz" aria-pressed="${first === "cz"}">${esc(f.cz)}</button>
       </div>
-      <div><a class="link" href="/qr-platba/">${esc(b.link)}${ICON.arrow}</a></div>
+      <div><a class="link" href="${t.qrPage.path}">${esc(b.link)}${ICON.arrow}</a></div>
     </div>
-    <div class="qr-card reveal" data-qr-demo data-sk="${data("sk", 42)}" data-cz="${data("cz", 77)}">
+    <div class="qr-card" data-qr-demo data-sk="${data("sk", 42)}" data-cz="${data("cz", 77)}">
       <div data-swap data-qr-svg>${qrSvg(first === "cz" ? 77 : 42, f.qrSample + ": " + q(first).name)}</div>
       <dl data-swap>
         <div><dt>${cz ? "Formát" : "Formát"}</dt><dd data-k="name">${esc(q(first).name)}</dd></div>
@@ -227,32 +245,26 @@ ${nav(t)}
 ${hero(t)}
 <section class="section" id="funkcie" aria-labelledby="funkcie-title">
   <div class="wrap">
-    <h2 id="funkcie-title" class="reveal">${esc(f.h2)}</h2>
+    <h2 id="funkcie-title">${esc(f.h2)}</h2>
     <div class="feature-list">
-      ${items.map((it) => `<article class="feature reveal" id="${it.id}"><div class="feature-copy"><h3>${esc(it.h3)}</h3><p>${esc(it.p)}</p></div>${panels[it.id]}</article>`).join("\n      ")}
+      ${items.map((it) => `<article class="feature" id="${it.id}"><div class="feature-copy"><h3>${esc(it.h3)}</h3><p>${esc(it.p)}</p></div>${panels[it.id]}</article>`).join("\n      ")}
     </div>
   </div>
 </section>
 ${qrBand(t)}
-<section class="section" id="zaciatok" aria-labelledby="zaciatok-title">
-  <div class="wrap">
-    <h2 id="zaciatok-title" class="reveal">${esc(t.steps.h2)}</h2>
-    <ol class="steps reveal">${t.steps.items.map(([h, s]) => `<li><h3>${esc(h)}</h3><p>${esc(s)}</p></li>`).join("")}</ol>
-  </div>
-</section>
-<section class="section section-warm" id="cena" aria-labelledby="cena-title">
+<section class="section" id="cena" aria-labelledby="cena-title">
   <div class="wrap">
     <h2 id="cena-title">${esc(p.h2)}</h2>
     <div class="price-grid">
-      <div class="reveal"><p class="price num">${esc(p.price)}</p><p class="price-per">${esc(p.per)}</p><a class="btn btn-primary" href="/app?mode=signup" data-cta>${esc(p.cta)}${ICON.arrow}</a></div>
-      <div class="reveal"><p class="price-lead">${esc(p.lead)}</p><ul class="checks">${p.items.map((i) => `<li>${ICON.check}<span>${esc(i)}</span></li>`).join("")}</ul></div>
+      <div><p class="price num">${esc(p.price)}</p><p class="price-per">${esc(p.per)}</p><a class="btn btn-primary" href="/app?mode=signup" data-cta>${esc(p.cta)}${ICON.arrow}</a></div>
+      <div><p class="price-lead">${esc(p.lead)}</p><ul class="checks">${p.items.map((i) => `<li>${ICON.check}<span>${esc(i)}</span></li>`).join("")}</ul></div>
     </div>
   </div>
 </section>
-<section class="section" id="data" aria-labelledby="data-title">
+<section class="section section-warm" id="otazky" aria-labelledby="otazky-title">
   <div class="wrap">
-    <h2 id="data-title" class="reveal">${esc(t.trust.h2)}</h2>
-    <dl class="trust reveal">${t.trust.items.map(([h, s]) => `<div><dt>${esc(h)}</dt><dd>${esc(s)}</dd></div>`).join("")}</dl>
+    <h2 id="otazky-title">${esc(t.faq.h2)}</h2>
+    <div class="faq">${t.faq.items.map(([q, a]) => `<details><summary>${esc(q)}</summary><p>${esc(a)}</p></details>`).join("")}</div>
     <details class="privacy" id="ochrana-udajov">
       <summary>${esc(t.trust.privacyTitle)}</summary>
       ${t.trust.privacy.map((s) => `<p>${esc(s)}</p>`).join("")}
@@ -260,25 +272,14 @@ ${qrBand(t)}
     </details>
   </div>
 </section>
-<section class="section section-warm" id="nastroje" aria-labelledby="nastroje-title">
-  <div class="wrap">
-    <h2 id="nastroje-title" class="reveal">${esc(t.tools.h2)}</h2>
-    <div class="tools">${t.tools.items.map((it, i) => `<a class="tool reveal" href="${it.href}"><span class="tool-icon">${i === 0 ? ICON.qr : ICON.doc}</span><span><h3>${esc(it.h3)}</h3><p>${esc(it.p)}</p></span>${ICON.arrow}</a>`).join("")}</div>
-  </div>
-</section>
-<section class="section" id="otazky" aria-labelledby="otazky-title">
-  <div class="wrap">
-    <h2 id="otazky-title">${esc(t.faq.h2)}</h2>
-    <div class="faq">${t.faq.items.map(([q, a]) => `<details><summary>${esc(q)}</summary><p>${esc(a)}</p></details>`).join("")}</div>
-  </div>
-</section>
 <section class="final" aria-labelledby="final-title">
   <div class="wrap">
-    <h2 id="final-title" class="reveal">${esc(t.final.h2).replace(/načas\.$/, '<span style="color:var(--blue)">načas.</span>')}</h2>
+    <h2 id="final-title">${esc(t.final.h2).replace(/načas\.$/, '<span style="color:var(--blue)">načas.</span>')}</h2>
     <div class="hero-cta"><a class="btn btn-primary" href="/app?mode=signup" data-cta>${esc(t.final.cta)}${ICON.arrow}</a><a class="link" href="/app?mode=login" data-guest>${esc(t.final.login)}</a></div>
   </div>
 </section>
 </main>
+<div class="cta-bar" data-cta-bar aria-hidden="true"><a class="btn btn-primary" href="/app?mode=signup" data-cta tabindex="-1">${esc(t.hero.cta)}${ICON.arrow}</a></div>
 ${footer(t)}
 ${script(t)}
 </body>
@@ -294,7 +295,7 @@ function footer(t) {
     <div class="footer-grid">
       <div><a class="logo" href="${home}" aria-label="Načas">${logoSvg()}</a><p>${esc(f.tagline)}</p></div>
       ${col(f.product, [[home + "#funkcie", n.features], [home + "#cena", n.pricing], [home + "#otazky", n.faq], ["/app?mode=login", n.login]])}
-      ${col(f.tools, [["/qr-platba/", n.qr], ["/vzor-faktury/", n.template]])}
+      ${col(f.tools, [[t.qrPage.path, n.qr], [t.templatePage.path, n.template]])}
       ${col(f.contact, [["mailto:kamil.hortik@gmail.com", "E-mail"], [home + "#ochrana-udajov", f.privacy, " data-open-privacy"], [t.other, t.lang === "sk" ? "Česky" : "Slovensky", ` lang="${other}"`]])}
     </div>
     <p class="footer-base">© ${new Date().getFullYear()} ${esc(f.rights)}</p>
@@ -318,14 +319,12 @@ matchMedia("(min-width:1041px)").addEventListener("change",e=>{if(e.matches)setM
 const pv=d.getElementById("ochrana-udajov");
 if(pv){const openPrivacy=()=>{if(location.hash==="#ochrana-udajov")pv.open=true};openPrivacy();addEventListener("hashchange",openPrivacy);
 d.querySelectorAll("[data-open-privacy]").forEach(a=>a.addEventListener("click",()=>{pv.open=true}))}
-if(!reduce&&"IntersectionObserver"in window){d.documentElement.classList.add("js");const ro=new IntersectionObserver(es=>es.forEach(e=>{if(e.isIntersecting){e.target.classList.add("is-in");ro.unobserve(e.target)}}),{rootMargin:"0px 0px -8% 0px"});d.querySelectorAll(".reveal").forEach(el=>ro.observe(el))}
 const demo=d.querySelector("[data-demo]");
-if(demo){const fill=demo.querySelector("[data-fill]"),dot=demo.querySelector("[data-dot]"),hit=demo.querySelector("[data-hit]"),target=61.5;
-const done=()=>{fill.style.width=target+"%";dot.style.left=target+"%";hit.classList.add("is-hit");demo.classList.add("is-paid")};
-if(reduce)done();else{let start=null;const dur=1700,ease=x=>1-Math.pow(1-x,3);
-const step=ts=>{if(start===null)start=ts;const p=Math.min(1,(ts-start)/dur),v=ease(p)*target;fill.style.width=v+"%";dot.style.left=v+"%";if(p<1)requestAnimationFrame(step);else done()};
-const go=()=>setTimeout(()=>requestAnimationFrame(step),500);
-if("IntersectionObserver"in window){const io=new IntersectionObserver(es=>{if(es.some(e=>e.isIntersecting)){io.disconnect();go()}},{threshold:.4});io.observe(demo)}else go()}}
+if(demo){const fill=demo.querySelector(".track-fill");const paid=()=>demo.classList.add("is-paid");
+if(reduce||!("IntersectionObserver"in window)){demo.classList.add("is-run");paid()}else{fill.addEventListener("transitionend",paid,{once:true});const io=new IntersectionObserver(es=>{if(es.some(e=>e.isIntersecting)){io.disconnect();setTimeout(()=>demo.classList.add("is-run"),400)}},{threshold:.4});io.observe(demo)}}
+const bar=d.querySelector("[data-cta-bar]"),heroCta=d.querySelector(".hero .btn-primary"),fin=d.querySelector(".final");
+if(bar&&heroCta&&"IntersectionObserver"in window){const seen=new Set();const upd=()=>{const show=!seen.has("hero")&&!seen.has("final");bar.classList.toggle("is-on",show);bar.setAttribute("aria-hidden",!show);bar.querySelector("a").tabIndex=show?0:-1};
+const bo=new IntersectionObserver(es=>{es.forEach(e=>{const k=e.target===heroCta?"hero":"final";e.isIntersecting?seen.add(k):seen.delete(k)});upd()});bo.observe(heroCta);if(fin)bo.observe(fin)}
 const qd=d.querySelector("[data-qr-demo]");
 if(qd){const data={sk:JSON.parse(qd.dataset.sk),cz:JSON.parse(qd.dataset.cz)};
 d.querySelectorAll("[data-qr]").forEach(b=>b.addEventListener("click",()=>{const v=data[b.dataset.qr];d.querySelectorAll("[data-qr]").forEach(x=>x.setAttribute("aria-pressed",x===b));qd.classList.add("is-swapping");setTimeout(()=>{qd.querySelector("[data-qr-svg]").innerHTML=v.svg;["name","cur","acc"].forEach(k=>qd.querySelector('[data-k="'+k+'"]').textContent=v[k]);qd.classList.remove("is-swapping")},reduce?0:180)}))}
@@ -335,9 +334,10 @@ d.querySelectorAll("[data-qr]").forEach(b=>b.addEventListener("click",()=>{const
 
 /* ---------- Nástroj: generátor QR platby ---------- */
 function qrToolPage(t) {
+  t = { ...t, other: TOOL_ALT.qr[t.lang === "sk" ? "cs" : "sk"] };
   const c = t.qrPage, url = SITE + c.path;
-  const schema = ld([ORG, crumbs([["Načas", "/"], [c.h1, c.path]]), { "@context": "https://schema.org", "@type": "WebApplication", name: c.h1, url, applicationCategory: "FinanceApplication", operatingSystem: "Web", inLanguage: "sk", isAccessibleForFree: true, offers: { "@type": "Offer", price: "0", priceCurrency: "EUR" }, publisher: { "@id": SITE + "/#org" } }]);
-  const L = JSON.stringify({ errIban: c.errIban, errCountry: c.errCountry, errAmount: c.errAmount, errVs: c.errVs, errEncoder: c.errEncoder, empty: c.empty, copied: c.copied, copy: c.copy });
+  const schema = ld([ORG, crumbs([["Načas", t.path], [c.h1, c.path]]), { "@context": "https://schema.org", "@type": "WebApplication", name: c.h1, url, applicationCategory: "FinanceApplication", operatingSystem: "Web", inLanguage: t.lang, isAccessibleForFree: true, offers: { "@type": "Offer", price: "0", priceCurrency: t.lang === "cs" ? "CZK" : "EUR" }, publisher: { "@id": SITE + "/#org" } }]);
+  const L = JSON.stringify({ amt: c.copyAmount, msg: c.copyMsg, who: c.defaultName, errIban: c.errIban, errCountry: c.errCountry, errAmount: c.errAmount, errVs: c.errVs, errEncoder: c.errEncoder, empty: c.empty, copied: c.copied, copy: c.copy });
   const js = `(()=>{const d=document,L=${L},f=d.getElementById("qrf"),out=d.getElementById("qr-out"),cv=d.getElementById("qr-canvas"),ph=d.getElementById("qr-ph"),err=d.getElementById("qr-err"),scan=d.getElementById("qr-scan"),acts=d.getElementById("qr-acts");
 const clean=s=>String(s||"").replace(/\\s+/g,"").toUpperCase();
 const ibanOk=s=>{if(!/^[A-Z]{2}\\d{2}[A-Z0-9]{10,30}$/.test(s))return false;const r=(s.slice(4)+s.slice(0,4)).replace(/[A-Z]/g,c=>c.charCodeAt(0)-55);let m=0;for(const ch of r)m=(m*10+ +ch)%97;return m===1};
@@ -355,19 +355,19 @@ if(!(amt>0)){mark("amount",true);return show(L.errAmount)}
 if(String(v.vs||"").replace(/\\D/g,"").length>10){mark("vs",true);return show(L.errVs)}
 let text="";
 if(cc==="CZ"){const safe=s=>String(s||"").replace(/\\*/g," ").trim();text=["SPD","1.0","ACC:"+iban,"AM:"+amt.toFixed(2),"CC:CZK",vs&&"X-VS:"+vs,v.name&&"RN:"+safe(v.name).slice(0,35),v.msg&&"MSG:"+safe(v.msg).slice(0,60)].filter(Boolean).join("*")}
-else{try{bs=bs||await import("/assets/vendor/bysquare-pay-4.1.4.mjs");text=bs.encode({payments:[{type:bs.PaymentOptions.PaymentOrder,amount:amt,currencyCode:bs.CurrencyCode.EUR,variableSymbol:vs||undefined,paymentNote:String(v.msg||"").slice(0,140)||undefined,beneficiary:{name:String(v.name||"").trim().slice(0,70)||"Príjemca"},bankAccounts:[{iban}]}]})}catch(e){return show(L.errEncoder)}}
+else{try{bs=bs||await import("/assets/vendor/bysquare-pay-4.1.4.mjs");text=bs.encode({payments:[{type:bs.PaymentOptions.PaymentOrder,amount:amt,currencyCode:bs.CurrencyCode.EUR,variableSymbol:vs||undefined,paymentNote:String(v.msg||"").slice(0,140)||undefined,beneficiary:{name:String(v.name||"").trim().slice(0,70)||L.who},bankAccounts:[{iban}]}]})}catch(e){return show(L.errEncoder)}}
 if(my!==seq)return;last=text;draw(text);show("")}
 let tm;f.addEventListener("input",()=>{clearTimeout(tm);tm=setTimeout(run,180)});f.addEventListener("submit",e=>{e.preventDefault();run()});
 d.getElementById("qr-dl").addEventListener("click",()=>{cv.toBlob(b=>{const a=d.createElement("a");a.href=URL.createObjectURL(b);a.download="qr-platba.png";d.body.appendChild(a);a.click();a.remove();setTimeout(()=>URL.revokeObjectURL(a.href),1000)})});
-const cp=d.getElementById("qr-copy");cp.addEventListener("click",async()=>{const v=Object.fromEntries(new FormData(f));const txt=["IBAN: "+clean(v.iban),"Suma: "+v.amount+(v.country==="cz"?" CZK":" EUR"),v.vs&&"VS: "+v.vs,v.msg&&"Správa: "+v.msg].filter(Boolean).join("\\n");try{await navigator.clipboard.writeText(txt);cp.textContent=L.copied;setTimeout(()=>cp.textContent=L.copy,1600)}catch(e){}});
+const cp=d.getElementById("qr-copy");cp.addEventListener("click",async()=>{const v=Object.fromEntries(new FormData(f));const txt=["IBAN: "+clean(v.iban),L.amt+": "+v.amount+(v.country==="cz"?" CZK":" EUR"),v.vs&&"VS: "+v.vs,v.msg&&L.msg+": "+v.msg].filter(Boolean).join("\\n");try{await navigator.clipboard.writeText(txt);cp.textContent=L.copied;setTimeout(()=>cp.textContent=L.copy,1600)}catch(e){}});
 run()})();`;
-  return `${head(t, { title: c.title, description: c.description, canonical: url, alternates: false, schema })}
+  return `${head(t, { title: c.title, description: c.description, canonical: url, alternates: TOOL_ALT.qr, schema })}
 <body>
 ${nav(t)}
 <main id="obsah">
 <section class="page-hero">
   <div class="wrap">
-    <ol class="crumbs"><li><a href="/">Načas</a></li><li>${esc(c.h1)}</li></ol>
+    <ol class="crumbs"><li><a href="${t.path}">Načas</a></li><li>${esc(c.h1)}</li></ol>
     <h1>${esc(c.h1)}</h1>
     <p class="lead">${esc(c.lead)}</p>
   </div>
@@ -375,9 +375,9 @@ ${nav(t)}
 <div class="wrap tool-grid">
   <form class="form" id="qrf" novalidate autocomplete="off">
     <fieldset class="field"><legend>${esc(c.country)}</legend>
-      <div class="seg-light"><label><input type="radio" name="country" value="sk" checked><span>${esc(c.sk)}</span></label><label><input type="radio" name="country" value="cz"><span>${esc(c.cz)}</span></label></div>
+      <div class="seg-light">${t.lang === "cs" ? `<label><input type="radio" name="country" value="cz" checked><span>${esc(c.cz)}</span></label><label><input type="radio" name="country" value="sk"><span>${esc(c.sk)}</span></label>` : `<label><input type="radio" name="country" value="sk" checked><span>${esc(c.sk)}</span></label><label><input type="radio" name="country" value="cz"><span>${esc(c.cz)}</span></label>`}</div>
     </fieldset>
-    <div class="field"><label for="f-iban">${esc(c.iban)}</label><input id="f-iban" name="iban" inputmode="text" autocapitalize="characters" spellcheck="false" placeholder="SK31 1200 0000 1987 4263 7541" aria-describedby="h-iban"><small id="h-iban">${esc(c.ibanHint)}</small></div>
+    <div class="field"><label for="f-iban">${esc(c.iban)}</label><input id="f-iban" name="iban" inputmode="text" autocapitalize="characters" spellcheck="false" placeholder="${attr(c.ibanPlaceholder)}" aria-describedby="h-iban"><small id="h-iban">${esc(c.ibanHint)}</small></div>
     <div class="field-row">
       <div class="field"><label for="f-amount">${esc(c.amount)}</label><input id="f-amount" name="amount" inputmode="decimal" placeholder="120,00"></div>
       <div class="field"><label for="f-vs">${esc(c.vs)}</label><input id="f-vs" name="vs" inputmode="numeric" maxlength="10" placeholder="20260142" aria-describedby="h-vs"><small id="h-vs">${esc(c.vsHint)}</small></div>
@@ -387,7 +387,7 @@ ${nav(t)}
   </form>
   <div class="out" id="qr-out" aria-live="polite">
     <div class="placeholder" id="qr-ph">${esc(c.empty)}</div>
-    <canvas id="qr-canvas" width="280" height="280" hidden role="img" aria-label="QR kód platby"></canvas>
+    <canvas id="qr-canvas" width="280" height="280" hidden role="img" aria-label="${attr(c.qrAria)}"></canvas>
     <p class="scan" id="qr-scan" hidden>${esc(c.scan)}</p>
     <p class="err" id="qr-err"></p>
     <div class="out-actions" id="qr-acts" hidden><button class="btn btn-primary btn-small" type="button" id="qr-dl">${esc(c.download)}</button><button class="btn btn-secondary btn-small" type="button" id="qr-copy">${esc(c.copy)}</button></div>
@@ -412,8 +412,9 @@ ${script(t)}
 
 /* ---------- Obsah: vzor faktúry ---------- */
 function templatePageHtml(t) {
+  t = { ...t, other: TOOL_ALT.tpl[t.lang === "sk" ? "cs" : "sk"] };
   const c = t.templatePage, url = SITE + c.path;
-  const schema = ld([ORG, crumbs([["Načas", "/"], [c.h1, c.path]]), { "@context": "https://schema.org", "@type": "WebPage", name: c.h1, url, inLanguage: "sk", description: c.description, publisher: { "@id": SITE + "/#org" }, dateModified: new Date().toISOString().slice(0, 10) }]);
+  const schema = ld([ORG, crumbs([["Načas", t.path], [c.h1, c.path]]), { "@context": "https://schema.org", "@type": "WebPage", name: c.h1, url, inLanguage: t.lang, description: c.description, publisher: { "@id": SITE + "/#org" }, dateModified: new Date().toISOString().slice(0, 10) }]);
   const sample = `<div class="invoice-sample"><p class="muted" style="font-size:14px;margin-bottom:12px">${esc(c.sampleTitle)}</p><div class="sheet-doc">
     <div class="doc-head"><div><span class="doc-kicker">Faktúra</span><strong class="doc-no num">2026-0142</strong></div><span class="chip chip-waiting">Čaká na úhradu</span></div>
     <div class="inv-grid"><div><small>Dodávateľ</small><b>Tvoja firma s.r.o.</b><br>Hlavná 1, 811 01 Bratislava<br>IČO 12 345 678 · DIČ 2020123456<br>IČ DPH SK2020123456</div><div><small>Odberateľ</small><b>Ateliér Lipa s.r.o.</b><br>Lipová 7, 040 01 Košice<br>IČO 87 654 321<br>IČ DPH SK2020654321</div></div>
@@ -421,13 +422,20 @@ function templatePageHtml(t) {
     <table class="inv-table"><thead><tr><th>Položka</th><th class="r">Bez DPH</th><th class="r">DPH 23 %</th></tr></thead><tbody><tr><td>Návrh vizuálnej identity, 1 ks</td><td class="r num">1 000,00 €</td><td class="r num">230,00 €</td></tr></tbody></table>
     <div class="doc-foot"><div class="doc-meta"><span>Splatnosť 15. 12. 2026 · VS 20260142</span><span>Na úhradu<strong class="doc-total num">1 230,00 €</strong></span></div><div class="qr-wrap">${qrSvg(9, "Ukážka QR kódu")}<span class="qr-cap">PAY by square</span></div></div>
   </div><p class="muted" style="font-size:13px;margin-top:12px">${esc(c.sampleNote)}</p></div>`;
-  return `${head(t, { title: c.title, description: c.description, canonical: url, alternates: false, schema })}
+  const sampleCz = `<div class="invoice-sample"><p class="muted" style="font-size:14px;margin-bottom:12px">${esc(c.sampleTitle)}</p><div class="sheet-doc">
+    <div class="doc-head"><div><span class="doc-kicker">Faktura</span><strong class="doc-no num">2026-0142</strong></div><span class="chip chip-waiting">Čeká na úhradu</span></div>
+    <div class="inv-grid"><div><small>Dodavatel</small><b>Tvoje firma s.r.o.</b><br>Hlavní 1, 110 00 Praha 1<br>IČO 12345678<br>DIČ CZ12345678</div><div><small>Odběratel</small><b>Ateliér Lípa s.r.o.</b><br>Lipová 7, 602 00 Brno<br>IČO 87654321<br>DIČ CZ87654321</div></div>
+    <div class="inv-grid"><div><small>Datum vystavení</small>1. 12. 2026</div><div><small>Datum uskutečnění plnění</small>30. 11. 2026</div></div>
+    <table class="inv-table"><thead><tr><th>Položka</th><th class="r">Bez DPH</th><th class="r">DPH 21 %</th></tr></thead><tbody><tr><td>Návrh vizuální identity, 1 ks</td><td class="r num">25 000,00 Kč</td><td class="r num">5 250,00 Kč</td></tr></tbody></table>
+    <div class="doc-foot"><div class="doc-meta"><span>Splatnost 15. 12. 2026 · VS 20260142</span><span>K úhradě<strong class="doc-total num">30 250,00 Kč</strong></span></div><div class="qr-wrap">${qrSvg(9, "Ukázka QR kódu")}<span class="qr-cap">QR Platba</span></div></div>
+  </div><p class="muted" style="font-size:13px;margin-top:12px">${esc(c.sampleNote)}</p></div>`;
+  return `${head(t, { title: c.title, description: c.description, canonical: url, alternates: TOOL_ALT.tpl, schema })}
 <body>
 ${nav(t)}
 <main id="obsah">
 <section class="page-hero">
   <div class="wrap">
-    <ol class="crumbs"><li><a href="/">Načas</a></li><li>${esc(c.h1)}</li></ol>
+    <ol class="crumbs"><li><a href="${t.path}">Načas</a></li><li>${esc(c.h1)}</li></ol>
     <h1>${esc(c.h1)}</h1>
     <p class="lead">${esc(c.lead)}</p>
   </div>
@@ -436,7 +444,7 @@ ${nav(t)}
   <div class="prose">${c.sections.map((s) => `<section class="law"><h2>${esc(s.h2)}</h2><p class="source">${esc(s.source)}</p><ol>${s.items.map((i) => `<li><span>${esc(i)}</span></li>`).join("")}</ol></section>`).join("")}
     <p class="note">${esc(c.disclaimer)}</p>
   </div>
-  ${sample}
+  ${t.lang === "cs" ? sampleCz : sample}
 </div>
 <section class="section" style="padding-top:0"><div class="wrap"><div class="cta-box"><div><h2>${esc(c.ctaTitle)}</h2><p>${esc(c.ctaText)}</p></div><a class="btn btn-primary" href="/app?mode=signup" data-cta>${esc(c.cta)}${ICON.arrow}</a></div></div></section>
 </main>
@@ -469,6 +477,8 @@ function build() {
     "cz/index.html": page(COPY.cs),
     "qr-platba/index.html": qrToolPage(COPY.sk),
     "vzor-faktury/index.html": templatePageHtml(COPY.sk),
+    "cz/qr-platba/index.html": qrToolPage(COPY.cs),
+    "cz/vzor-faktury/index.html": templatePageHtml(COPY.cs),
     "404.html": notFound(COPY.sk)
   };
   for (const [f, html] of Object.entries(out)) {
@@ -479,7 +489,7 @@ function build() {
   const today = new Date().toISOString().slice(0, 10);
   const alt = `\n    <xhtml:link rel="alternate" hreflang="sk" href="${SITE}/"/>\n    <xhtml:link rel="alternate" hreflang="cs" href="${SITE}/cz/"/>\n    <xhtml:link rel="alternate" hreflang="x-default" href="${SITE}/"/>`;
   const url = (loc, withAlt) => `  <url>\n    <loc>${SITE}${loc}</loc>\n    <lastmod>${today}</lastmod>${withAlt ? alt : ""}\n  </url>`;
-  fs.writeFileSync(path.join(ROOT, "sitemap.xml"), `<?xml version="1.0" encoding="UTF-8"?>\n<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9" xmlns:xhtml="http://www.w3.org/1999/xhtml">\n${url("/", true)}\n${url("/cz/", true)}\n${url("/qr-platba/")}\n${url("/vzor-faktury/")}\n</urlset>\n`);
+  fs.writeFileSync(path.join(ROOT, "sitemap.xml"), `<?xml version="1.0" encoding="UTF-8"?>\n<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9" xmlns:xhtml="http://www.w3.org/1999/xhtml">\n${url("/", true)}\n${url("/cz/", true)}\n${url("/qr-platba/")}\n${url("/vzor-faktury/")}\n${url("/cz/qr-platba/")}\n${url("/cz/vzor-faktury/")}\n</urlset>\n`);
   return Object.fromEntries(Object.entries(out).map(([k, v]) => [k, Buffer.byteLength(v)]));
 }
 
