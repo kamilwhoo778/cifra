@@ -263,7 +263,7 @@ ${p.stamp_data ? `<img class="doc-stamp invoice-stamp" src="${esc(p.stamp_data)}
     const cz = state.currency === "CZK";
     const price = cz ? 31000 : 1240, due = new Date(Date.now() + 14 * 864e5).toISOString().slice(0, 10);
     const profile = profileData();
-    const sample = { id: "sample", number: "2026-0001", variable_symbol: "20260001", customer: txs(["Ukážkový odberateľ s.r.o.", "Ukázkový odběratel s.r.o."]), issued_on: today(), delivered_on: today(), due_on: due, currency: cz ? "CZK" : "EUR", subtotal: price, vat_rate: 0, vat_amount: 0, amount: price, iban: profile.iban || "", qr_enabled: true, status: "waiting" };
+    const sample = { id: "sample", number: "20260001", variable_symbol: "20260001", customer: txs(["Ukážkový odberateľ s.r.o.", "Ukázkový odběratel s.r.o."]), issued_on: today(), delivered_on: today(), due_on: due, currency: cz ? "CZK" : "EUR", subtotal: price, vat_rate: 0, vat_amount: 0, amount: price, iban: profile.iban || "", qr_enabled: true, status: "waiting" };
     const items = [{ description: txs(["Návrh vizuálnej identity", "Návrh vizuální identity"]), quantity: 1, unit: "ks", unit_price: price, total: price }];
     opts[0].parentElement.classList.add("tpl-strip");
     opts.forEach((label) => {

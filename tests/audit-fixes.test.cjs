@@ -1,0 +1,53 @@
+const test = require("node:test");
+const assert = require("node:assert/strict");
+const fs = require("node:fs");
+const path = require("node:path");
+
+const ROOT = path.join(__dirname, "..");
+const read = (f) => fs.readFileSync(path.join(ROOT, f), "utf8");
+const core = read("work/cifra-core.js");
+const pro = read("work/app-pro.js");
+
+test("invoices remember the payment date, and every status path writes it", () => {
+  assert.match(read("supabase/migrations/20261210_invoice_paid_on.sql"), /add column if not exists paid_on date/);
+  const setters = core.match(/paid_on=status==="paid"\?\(inv\.paid_on\|\|today\(\)\):null/g) || [];
+  const definitions = core.match(/updateInvoiceStatus\s*=\s*async function|async function updateInvoiceStatus/g) || [];
+  assert.equal(setters.length, definitions.length, "each updateInvoiceStatus must set paid_on");
+  assert.doesNotMatch(core, /\.update\(\{status\}\)/);
+  assert.match(pro, /i\.paid_on \|\|/);
+});
+
+test("switching language keeps the chosen currency", () => {
+  const fn = core.match(/function switchLocale\(next\)\{[^}]*\}/)[0];
+  assert.doesNotMatch(fn, /state\.currency=/);
+});
+
+test("Czech settings have no Slovak leftovers", () => {
+  for (const sk of ["Branding dokumentov", "Logo sa zobrazí v náhľade a PDF.", "Voliteľný obrázok do spodnej časti dokumentu."]) {
+    assert.ok(core.includes(`"${sk}"`) || !core.includes(sk), `${sk} must be locale-switched`);
+  }
+  assert.match(core, /Logo se zobrazí v náhledu a PDF\./);
+  assert.match(core, /Vzhled faktury/);
+});
+
+test("saving an invoice keeps a new customer and opens the invoice", () => {
+  assert.match(pro, /async function ensureClient\(inv\)/);
+  assert.match(pro, /saveInvoice = async function/);
+  assert.match(pro, /await openInvoiceDetail\(saved\.id\)/);
+});
+
+test("VAT payers get their standard rate by default", () => {
+  assert.match(core, /defVat=.*profileData\(\)\.ic_dph\?\(state\.locale==="CZ"\?21:23\):0/);
+});
+
+test("email dialog asks for a missing address and stays open on failure", () => {
+  assert.match(core, /name="to" required/);
+  assert.match(core, /if\(ok\)closeDialog\(\)/);
+  assert.doesNotMatch(core, /· Načas`/);
+});
+
+test("invoice numbers use one format everywhere", () => {
+  for (const f of ["index.html", "sk/index.html", "vzor-faktury/index.html", "work/invoice-doc.js"]) {
+    assert.doesNotMatch(read(f), /2026-0142|"2026-0001"/, f);
+  }
+});

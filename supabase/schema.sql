@@ -61,6 +61,7 @@ create table if not exists public.invoices (
   due_on date,
   amount numeric(12,2) not null default 0 check (amount >= 0),
   status text not null default 'waiting' check (status in ('draft','waiting','paid','late')),
+  paid_on date,
   iban text,
   note text,
   qr_enabled boolean not null default true,

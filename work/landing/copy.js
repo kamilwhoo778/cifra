@@ -13,7 +13,7 @@ module.exports = {
       note: "Zadarmo, bez platobnej karty."
     },
     demo: {
-      invoice: "Faktúra", number: "2026-0142", client: "Ateliér Lipa s.r.o.", item: "Návrh vizuálnej identity",
+      invoice: "Faktúra", number: "20260142", client: "Ateliér Lipa s.r.o.", item: "Návrh vizuálnej identity",
       due: "Splatnosť", dueDate: "14. 12. 2026", total: "Na úhradu", amount: "1 240,00 €", vs: "VS 20260142",
       waiting: "Čaká na úhradu", paid: "Uhradená", qr: "PAY by square",
       issued: "Vystavená", issuedDate: "1. 12.", sent: "Odoslaná e-mailom", sentDate: "1. 12.", paidLabel: "Uhradená", paidDate: "9. 12.",
@@ -31,7 +31,7 @@ module.exports = {
       qrSk: { name: "PAY by square", cur: "1 240,00 €", acc: "SK31 1100 0000 0029 4000 0007" },
       qrCz: { name: "QR Platba", cur: "31 000,00 Kč", acc: "123456789/0800" },
       qrSample: "Ukážka kódu",
-      statusRows: [["2026-0142", "Ateliér Lipa", "waiting", "Čaká na úhradu", "1 240,00 €"], ["2026-0141", "Studio Sever", "paid", "Uhradená", "860,00 €"], ["2026-0139", "Ján Horák", "late", "Po splatnosti", "640,00 €"]],
+      statusRows: [["20260142", "Ateliér Lipa", "waiting", "Čaká na úhradu", "1 240,00 €"], ["2026-0141", "Studio Sever", "paid", "Uhradená", "860,00 €"], ["2026-0139", "Ján Horák", "late", "Po splatnosti", "640,00 €"]],
       finance: [["Príjem z faktúr", "18 600,00 €"], ["Čaká na úhradu", "2 480,00 €"], ["Zapísané odvody", "4 950,00 €"]]
     },
     steps: {
@@ -82,7 +82,7 @@ module.exports = {
       note: "Zdarma, bez platební karty."
     },
     demo: {
-      invoice: "Faktura", number: "2026-0142", client: "Ateliér Lípa s.r.o.", item: "Návrh vizuální identity",
+      invoice: "Faktura", number: "20260142", client: "Ateliér Lípa s.r.o.", item: "Návrh vizuální identity",
       due: "Splatnost", dueDate: "14. 12. 2026", total: "K úhradě", amount: "31 000,00 Kč", vs: "VS 20260142",
       waiting: "Čeká na úhradu", paid: "Uhrazená", qr: "QR Platba",
       issued: "Vystavená", issuedDate: "1. 12.", sent: "Odeslaná e-mailem", sentDate: "1. 12.", paidLabel: "Uhrazená", paidDate: "9. 12.",
@@ -100,7 +100,7 @@ module.exports = {
       qrSk: { name: "PAY by square", cur: "1 240,00 €", acc: "SK31 1100 0000 0029 4000 0007" },
       qrCz: { name: "QR Platba", cur: "31 000,00 Kč", acc: "123456789/0800" },
       qrSample: "Ukázka kódu",
-      statusRows: [["2026-0142", "Ateliér Lípa", "waiting", "Čeká na úhradu", "31 000,00 Kč"], ["2026-0141", "Studio Sever", "paid", "Uhrazená", "21 500,00 Kč"], ["2026-0139", "Jan Horák", "late", "Po splatnosti", "16 000,00 Kč"]],
+      statusRows: [["20260142", "Ateliér Lípa", "waiting", "Čeká na úhradu", "31 000,00 Kč"], ["2026-0141", "Studio Sever", "paid", "Uhrazená", "21 500,00 Kč"], ["2026-0139", "Jan Horák", "late", "Po splatnosti", "16 000,00 Kč"]],
       finance: [["Příjem z faktur", "465 000,00 Kč"], ["Čeká na úhradu", "62 000,00 Kč"], ["Zapsané odvody", "99 300,00 Kč"]]
     },
     steps: {

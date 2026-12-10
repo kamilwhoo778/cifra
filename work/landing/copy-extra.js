@@ -80,7 +80,7 @@ module.exports = {
           "Výška dane spolu v eurách"
         ] },
         { h2: "Slovensko: neplatiteľ DPH", source: "§ 10 zákona č. 431/2002 Z. z. o účtovníctve a § 3a Obchodného zákonníka", items: [
-          "Označenie dokladu (napríklad Faktúra č. 2026-0142)",
+          "Označenie dokladu (napríklad Faktúra č. 20260142)",
           "Obchodné meno, sídlo alebo miesto podnikania a IČO dodávateľa",
           "Údaj o zápise v obchodnom alebo živnostenskom registri",
           "Odberateľ a obsah dodávky",

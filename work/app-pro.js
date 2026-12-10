@@ -10,7 +10,10 @@
     const t = {};
     list.forEach((i) => { const c = i.currency === "CZK" ? "CZK" : "EUR"; t[c] = (t[c] || 0) + Number(i.amount || 0); });
     const order = [state.currency, state.currency === "CZK" ? "EUR" : "CZK"].filter((c) => t[c]);
-    return order.length ? order.map((c) => money(t[c], c)).join(" · ") : money(0, state.currency);
+    if (order.length) return order.map((c) => money(t[c], c)).join(" · ");
+    const used = (state.invoices || []).map((i) => (i.currency === "CZK" ? "CZK" : "EUR"));
+    const main = used.length ? (used.filter((c) => c === "CZK").length > used.length / 2 ? "CZK" : "EUR") : state.currency;
+    return money(0, main);
   };
   const invoicesWord = (n) => cz() ? plural(n, "faktura", "faktury", "faktur") : plural(n, "faktúra", "faktúry", "faktúr");
 
@@ -96,7 +99,7 @@
       </button>
       <div class="pro-side">
         <button type="button" class="pro-stat${late.length ? " is-late" : ""}" data-pro-filter="late"><span>${tx("Po splatnosti", "Po splatnosti")}</span><strong>${esc(sum(late))}</strong><small>${late.length ? invoicesWord(late.length) : tx("Nič po splatnosti", "Nic po splatnosti")}</small></button>
-        <button type="button" class="pro-stat" data-pro-filter="paid"><span>${tx("Uhradené tento mesiac", "Uhrazeno tento měsíc")}</span><strong>${esc(sum(paid))}</strong><small>${paid.length ? invoicesWord(paid.length) : "—"}</small></button>
+        <button type="button" class="pro-stat" data-pro-filter="paid"><span>${tx("Uhradené tento mesiac", "Uhrazeno tento měsíc")}</span><strong>${esc(sum(paid))}</strong><small>${paid.length ? invoicesWord(paid.length) : tx("Zatiaľ nič", "Zatím nic")}</small></button>
       </div>
     </section>`;
     $(".pro-summary", page)?.remove();
@@ -140,7 +143,7 @@
     const dir = $(".client-directory", page);
     if (dir) {
       const n = dir.querySelectorAll(".client-row").length, ip = $(".page-intro p", page);
-      if (n && ip) ip.textContent = cz ? plural(n, "klient", "klienti", "klientů") : plural(n, "klient", "klienti", "klientov");
+      if (n && ip) ip.textContent = cz ? plural(n, "odběratel", "odběratelé", "odběratelů") : plural(n, "klient", "klienti", "klientov");
       dir.querySelectorAll(".client-row-actions [data-delete]").forEach((b) => {
         if (b.dataset.pro) return;
         b.dataset.pro = "1";
@@ -164,6 +167,38 @@
   }
   const proSync = syncRuntimeCopyV4;
   syncRuntimeCopyV4 = function () { const out = proSync.apply(this, arguments); const page = $(".page"); if (page) listPages(page); return out; };
+
+  async function ensureClient(inv) {
+    const name = String(inv.customer || "").trim();
+    if (!name) return null;
+    const key = name.toLocaleLowerCase();
+    const hit = (state.clients || []).find((c) => String(c.name || "").trim().toLocaleLowerCase() === key);
+    if (hit) return hit;
+    const payload = { name, email: inv.customer_email || null };
+    let item = { id: uuid(), ...payload, created_at: new Date().toISOString() };
+    try {
+      if (state.session && supabaseClient && navigator.onLine) { const saved = await saveRemote("clients", payload, null); if (saved) item = { ...item, ...saved }; }
+      else if (state.session) queueMutation({ table: "clients", id: item.id, kind: "upsert", mode: "upsert", payload });
+    } catch (e) { console.error("auto client", e); return null; }
+    upsertLocal("clients", item);
+    state.clients = [item, ...(state.clients || []).filter((c) => String(c.id) !== String(item.id))];
+    return item;
+  }
+  const baseSaveInvoice = saveInvoice;
+  saveInvoice = async function (inv, id = null) {
+    const duplicate = state.invoices.some((x) => String(x.number).trim() === String(inv.number).trim() && String(x.id) !== String(id));
+    if (!duplicate && !inv.client_id) { const c = await ensureClient(inv); if (c) inv.client_id = c.id; }
+    const out = await baseSaveInvoice.apply(this, [inv, id]);
+    if (duplicate || $("#invoiceForm")) return out;
+    const saved = id ? state.invoices.find((x) => String(x.id) === String(id)) : state.invoices.find((x) => String(x.number).trim() === String(inv.number).trim());
+    // Zatvorenie okna robí history.back(); detail otvoríme až po ňom, inak by ho späť prepísal predchádzajúci pohľad.
+    await new Promise((r) => { let done = false; const fin = () => { if (done) return; done = true; removeEventListener("popstate", fin); setTimeout(r, 0); }; addEventListener("popstate", fin); setTimeout(fin, 400); });
+    if (saved) {
+      await openInvoiceDetail(saved.id);
+      notify(cz() ? `Faktura ${saved.number} je uložená.` : `Faktúra ${saved.number} je uložená.`);
+    }
+    return out;
+  };
 
   const proRender = renderView;
   renderView = function (kind) {

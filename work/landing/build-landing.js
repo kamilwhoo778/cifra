@@ -403,14 +403,14 @@ function templatePageHtml(t) {
   const c = t.templatePage, url = SITE + c.path;
   const schema = ld([ORG, crumbs([["Načas", t.path], [c.h1, c.path]]), { "@context": "https://schema.org", "@type": "WebPage", name: c.h1, url, inLanguage: t.lang, description: c.description, publisher: { "@id": SITE + "/#org" }, dateModified: new Date().toISOString().slice(0, 10) }]);
   const sample = `<div class="invoice-sample"><p class="muted" style="font-size:14px;margin-bottom:12px">${esc(c.sampleTitle)}</p><div class="sheet-doc">
-    <div class="doc-head"><div><span class="doc-kicker">Faktúra</span><strong class="doc-no num">2026-0142</strong></div><span class="chip chip-waiting">Čaká na úhradu</span></div>
+    <div class="doc-head"><div><span class="doc-kicker">Faktúra</span><strong class="doc-no num">20260142</strong></div><span class="chip chip-waiting">Čaká na úhradu</span></div>
     <div class="inv-grid"><div><small>Dodávateľ</small><b>Tvoja firma s.r.o.</b><br>Hlavná 1, 811 01 Bratislava<br>IČO 12 345 678 · DIČ 2020123456<br>IČ DPH SK2020123456</div><div><small>Odberateľ</small><b>Ateliér Lipa s.r.o.</b><br>Lipová 7, 040 01 Košice<br>IČO 87 654 321<br>IČ DPH SK2020654321</div></div>
     <div class="inv-grid"><div><small>Dátum vyhotovenia</small>1. 12. 2026</div><div><small>Dátum dodania</small>30. 11. 2026</div></div>
     <table class="inv-table"><thead><tr><th>Položka</th><th class="r">Bez DPH</th><th class="r">DPH 23 %</th></tr></thead><tbody><tr><td>Návrh vizuálnej identity, 1 ks</td><td class="r num">1 000,00 €</td><td class="r num">230,00 €</td></tr></tbody></table>
     <div class="doc-foot"><div class="doc-meta"><span>Splatnosť 15. 12. 2026 · VS 20260142</span><span>Na úhradu<strong class="doc-total num">1 230,00 €</strong></span></div><div class="qr-wrap">${qrSvg(9, "Ukážka QR kódu")}<span class="qr-cap">PAY by square</span></div></div>
   </div><p class="muted" style="font-size:13px;margin-top:12px">${esc(c.sampleNote)}</p></div>`;
   const sampleCz = `<div class="invoice-sample"><p class="muted" style="font-size:14px;margin-bottom:12px">${esc(c.sampleTitle)}</p><div class="sheet-doc">
-    <div class="doc-head"><div><span class="doc-kicker">Faktura</span><strong class="doc-no num">2026-0142</strong></div><span class="chip chip-waiting">Čeká na úhradu</span></div>
+    <div class="doc-head"><div><span class="doc-kicker">Faktura</span><strong class="doc-no num">20260142</strong></div><span class="chip chip-waiting">Čeká na úhradu</span></div>
     <div class="inv-grid"><div><small>Dodavatel</small><b>Tvoje firma s.r.o.</b><br>Hlavní 1, 110 00 Praha 1<br>IČO 12345678<br>DIČ CZ12345678</div><div><small>Odběratel</small><b>Ateliér Lípa s.r.o.</b><br>Lipová 7, 602 00 Brno<br>IČO 87654321<br>DIČ CZ87654321</div></div>
     <div class="inv-grid"><div><small>Datum vystavení</small>1. 12. 2026</div><div><small>Datum uskutečnění plnění</small>30. 11. 2026</div></div>
     <table class="inv-table"><thead><tr><th>Položka</th><th class="r">Bez DPH</th><th class="r">DPH 21 %</th></tr></thead><tbody><tr><td>Návrh vizuální identity, 1 ks</td><td class="r num">25 000,00 Kč</td><td class="r num">5 250,00 Kč</td></tr></tbody></table>
