@@ -56,3 +56,12 @@ test("app: screens have addresses, Ctrl+K search and one design system", () => {
   assert.match(app, /--r-control:\s*10px/);
   assert.doesNotMatch(app, /ui-monospace/);
 });
+
+test("invoice document: no status pill or app mark, legal dates and supplier check", () => {
+  const doc = fs.readFileSync("work/invoice-doc.js", "utf8");
+  assert.match(doc, /Dátum dodania/);
+  assert.match(doc, /Dodávateľ nie je platiteľom DPH/);
+  assert.match(doc, /function profileReady/);
+  assert.doesNotMatch(doc, /invoice-status|brandMark|NACAS_BRAND_ICON/);
+  assert.match(fs.readFileSync("app.html", "utf8"), /doc-pay-info/);
+});
