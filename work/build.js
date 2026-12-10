@@ -1,7 +1,8 @@
 const fs=require('fs');
 const source=fs.readFileSync('work/cifra-premium-rebuild.html','utf8').replace(/<script[\s\S]*?<\/script>/gi,'');
-const landing=fs.readFileSync('work/landing-v6.html','utf8').trim();
-const base=source.replace(/<section class="screen landing[\s\S]*?(?=<section class="screen contact-page)/,landing+'\n');
+// Aplikácia už nenesie starú landing page (marketing je statický web). Prázdna sekcia drží odkazy v kóde.
+const landing='<section class="screen landing landing-v6" id="landing" hidden></section>';
+const base=source.replace(/<link rel="preconnect" href="https:\/\/fonts\.(googleapis|gstatic)\.com"[^>]*>\s*/g,'').replace(/<aside class="cookie-notice"[\s\S]*?<\/aside>/,'').replace(/<section class="screen landing[\s\S]*?(?=<section class="screen contact-page)/,landing+'\n');
 if(base===source) throw new Error('Landing section marker was not found.');
 const core=fs.readFileSync('work/cifra-core.js','utf8');
 const finance=fs.readFileSync('work/vystav-finance.js','utf8');
@@ -12,13 +13,19 @@ const font=file=>'/assets/fonts/'+file;
 const fontsCss=fs.readFileSync('work/nacas-fonts.css','utf8').replaceAll('__FONT_IS_LATIN__',font('instrument-sans-latin-wght-normal.woff2')).replaceAll('__FONT_IS_EXT__',font('instrument-sans-latin-ext-wght-normal.woff2')).replaceAll('__FONT_INTER_LATIN__',font('inter-latin-wght-normal.woff2')).replaceAll('__FONT_INTER_EXT__',font('inter-latin-ext-wght-normal.woff2'));
 const landingJs=fs.readFileSync('work/landing-v6.js','utf8');
 const appCss=['app.css','enhancements.css','compliance-theme.css','light-polish.css','audit.css','work/nacas-identity.css'].map(file=>fs.readFileSync(file,'utf8')).join(String.fromCharCode(10));
-const logoData='data:image/svg+xml;base64,'+fs.readFileSync('outputs/assets/nacas-logo.svg').toString('base64');
-const iconData='data:image/svg+xml;base64,'+fs.readFileSync('outputs/assets/nacas-icon.svg').toString('base64');
+const logoSrc=fs.readFileSync('assets/brand/nacas-logo.svg','utf8');
+const logoData='data:image/svg+xml;base64,'+Buffer.from(logoSrc).toString('base64');
+const iconData='data:image/svg+xml;base64,'+fs.readFileSync('assets/brand/nacas-icon.svg').toString('base64');
 const qr=fs.readFileSync('work/vendor-qrcode.js','utf8');
+// PDF písma idú do samostatného súboru a načítajú sa až pri prvom PDF (nie pri každom otvorení aplikácie).
 const pdfFonts={regular:fs.readFileSync('assets/fonts/LiberationSans-Regular.ttf').toString('base64'),bold:fs.readFileSync('assets/fonts/LiberationSans-Bold.ttf').toString('base64')};
-const libs='<script>window.NACAS_APP_CSS='+JSON.stringify(appCss.replaceAll('__NACAS_ICON__',iconData))+';window.NACAS_BRAND_ICON='+JSON.stringify(iconData)+';window.NACAS_PDF_FONTS='+JSON.stringify(pdfFonts)+'</script><script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script><script>'+qr+'</script><script src="https://cdn.jsdelivr.net/npm/jspdf@2.5.1/dist/jspdf.umd.min.js"></script><script src="https://cdn.jsdelivr.net/npm/xlsx@0.18.5/dist/xlsx.full.min.js"></script><script type="module">import { encode, PaymentOptions, CurrencyCode } from "https://esm.sh/bysquare@4/pay"; window.bySquare={encode,PaymentOptions,CurrencyCode}; window.dispatchEvent(new Event("bysquare-ready"));</script><script>'+finance+'</script><script>'+core+'</script><script>'+landingJs+'</script>';
+fs.writeFileSync('assets/vendor/pdf-fonts.js','window.NACAS_PDF_FONTS='+JSON.stringify(pdfFonts)+';\n');
+// Knižnice tretích strán sú pripnuté a hostované u nás (assets/vendor), žiadne CDN za behu.
+const V={supabase:'/assets/vendor/supabase-2.120.0.js',jspdf:'/assets/vendor/jspdf-2.5.1.umd.min.js',xlsx:'/assets/vendor/xlsx-0.18.5.full.min.js',bysquare:'/assets/vendor/bysquare-pay-4.1.4.mjs',pdfFonts:'/assets/vendor/pdf-fonts.js'};
+const loader='(()=>{const once={};const load=src=>once[src]||(once[src]=new Promise((ok,fail)=>{const s=document.createElement("script");s.src=src;s.onload=ok;s.onerror=()=>{delete once[src];fail(new Error(src))};document.head.appendChild(s)}));window.nacasLoadPdf=()=>Promise.all([load('+JSON.stringify(V.jspdf)+'),load('+JSON.stringify(V.pdfFonts)+')]);window.nacasLoadXlsx=()=>load('+JSON.stringify(V.xlsx)+')})();';
+const libs='<script>window.NACAS_APP_CSS='+JSON.stringify(appCss.replaceAll('__NACAS_ICON__',iconData))+';window.NACAS_BRAND_ICON='+JSON.stringify(iconData)+';'+loader+'</script><script src="'+V.supabase+'"></script><script>'+qr+'</script><script type="module">import { encode, PaymentOptions, CurrencyCode } from "'+V.bysquare+'"; window.bySquare={encode,PaymentOptions,CurrencyCode}; window.dispatchEvent(new Event("bysquare-ready"));</script><script>'+finance+'</script><script>'+core+'</script><script>'+landingJs+'</script>';
 const branded=base.replaceAll('__NACAS_LOGO__',logoData).replaceAll('__NACAS_ICON__',iconData);
-const styled=branded.replace('</head>',()=>'<style id="nacas-fonts">'+fontsCss+'</style><style id="nacas-product-ui">'+ui+'\n'+brand.replaceAll('__NACAS_ICON__',iconData)+'\n'+landingCss+'</style></head>');
+const styled=branded.replace('</head>',()=>'<style id="nacas-fonts">'+fontsCss+'</style><style id="nacas-product-ui">'+ui+'\n'+brand.replaceAll('__NACAS_ICON__',iconData)+'</style></head>');
 const out=styled.replace('</body>',()=>libs+'</body>');
 // Aplikácia beží na /app (app.html); úvodná stránka je samostatná statická landing page.
 const appOut=out.replace('<html lang="sk">','<html lang="sk" data-app-only="1">').replace('<meta charset="UTF-8" />','<meta charset="UTF-8" />\n  <meta name="robots" content="noindex" />').replace('href="tokens.css"','href="/tokens.css"').replace('</head>','<style>[data-app-only] #landing{display:none!important}</style></head>');
@@ -30,3 +37,9 @@ fs.copyFileSync('tokens.css','outputs/tokens.css');
 fs.copyFileSync('BRAND.md','outputs/NACAS-BRAND-MANUAL.md');
 fs.copyFileSync('_redirects','outputs/_redirects');
 fs.copyFileSync('_headers','outputs/_headers');
+// Na web ide iba dist/ (wrangler.toml: pages_build_output_dir). Zdrojáky, testy a SQL zostávajú v repozitári.
+const dist='dist';
+fs.rmSync(dist,{recursive:true,force:true});
+const keep=['index.html','app.html','404.html','robots.txt','sitemap.xml','_headers','_redirects','tokens.css','favicon.svg','cz','assets','qr-platba','vzor-faktury'];
+for(const f of keep){if(!fs.existsSync(f))continue;fs.cpSync(f,dist+'/'+f,{recursive:true,filter:src=>!/\.ttf$/i.test(src)});}
+console.log('dist ready:',fs.readdirSync(dist).join(', '));

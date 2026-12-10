@@ -26,14 +26,17 @@ Príkaz skontroluje syntax, spustí regresné testy, vytvorí produkčný build 
 | `/app` | `app.html` | prihlásenie a aplikácia |
 | `/faktura/<id>` | `app.html` (rewrite) | verejný náhľad faktúry |
 | `/kontakt` | `app.html` (rewrite) | kontaktný formulár |
+| `/qr-platba/` | `qr-platba/index.html` | bezplatný generátor PAY by square a QR Platby |
+| `/vzor-faktury/` | `vzor-faktury/index.html` | povinné údaje faktúry SK/CZ so vzorom |
 
 Pravidlá sú v `_redirects` a `_headers` (Cloudflare Pages). Landing page presmeruje odkazy z e-mailov Supabase (`#access_token`, `?code=`) do `/app`, prihlásenému používateľovi ukáže „Otvoriť aplikáciu“.
 
-Zdroj landing page je v `work/landing/`: texty (`copy.js`), štýly (`landing.css`) a generátor (`build-landing.js`), ktorý vytvorí obe jazykové verzie so štruktúrovanými dátami (Organization, WebSite, SoftwareApplication, FAQPage), `hreflang` a Open Graph obrázkami (`assets/og-sk.png`, `assets/og-cs.png`).
+Zdroj marketingového webu je v `work/landing/`: texty (`copy.js`, `copy-extra.js`), štýly (`landing.css`) a generátor (`build-landing.js`), ktorý vytvorí obe jazykové verzie so štruktúrovanými dátami (Organization, WebSite, SoftwareApplication, FAQPage), `hreflang` a Open Graph obrázkami (`assets/og-sk.png`, `assets/og-cs.png`).
 
 ## Dizajnový systém
 
-- **Farby:** Načas Blue `#3157D5` (jediný akcent, aj v logu), Deep Ink `#172033`, App Background `#F7F8FA`, Rule `#E4E8EF`; stavové farby len pre stav faktúry.
+- **Logo:** slovná značka NAČAS s ciferníkom v Č (`assets/brand/nacas-logo.svg`), symbol samostatne (`assets/brand/nacas-icon.svg`, `favicon.svg`). Rovnaké na webe, v aplikácii aj v OG obrázkoch.
+- **Farby:** Načas Blue `#3157D5` (jediný akcent, aj v logu), Deep Ink `#172033`, Warm Paper `#F6F5F1` (web), App Background `#F7F8FA`; stavové farby len pre stav faktúry.
 - **Písmo:** Instrument Sans (nadpisy, sumy), Inter (rozhranie). Obe self-hosted v `assets/fonts` vrátane latin-ext pre č, ř, ľ, ŕ.
 - **Tlačidlá:** primárne (jedno na plochu) → sekundárne → textové → ikonové; nebezpečné akcie sú tichý text alebo v ponuke. Výšky 32 / 40 / 44 px.
 - **Pohyb:** jediný orchestrovaný moment – časová os faktúry na úvode dobehne k úhrade pred splatnosťou („načas“). Rešpektuje `prefers-reduced-motion`.
@@ -56,11 +59,11 @@ Používaj iba verejný publishable kľúč v klientovi. Service-role kľúč an
 
 ## Cloudflare Pages
 
-- Framework preset: `None`
 - Build command: `npm run build`
-- Output directory: `/`
-
-Súbory `_headers` a `_redirects` sa kopírujú aj do priečinka `outputs`.
+- Výstup: `dist/` – určuje ho `wrangler.toml` (`pages_build_output_dir`). Na web ide iba verejný web; zdrojáky, testy, SQL a `outputs/` zostávajú len v repozitári.
+- Knižnice tretích strán sú pripnuté a hostované v `assets/vendor/` (Supabase 2.120.0, jsPDF 2.5.1, SheetJS 0.18.5, bysquare 4.1.4, qrcode-generator 1.4.4). Žiadne CDN za behu.
+- jsPDF, PDF písma (`assets/vendor/pdf-fonts.js`, generuje build) a SheetJS sa načítajú až pri prvom PDF alebo exporte.
+- Bezpečnostné hlavičky a CSP sú v `_headers`; aplikácia smie volať iba svoj Supabase projekt.
 
 ## Testy
 

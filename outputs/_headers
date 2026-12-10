@@ -1,16 +1,37 @@
+# Pravidlá sa sčítajú: /* nesie spoločný základ, konkrétne cesty pridávajú vlastnú CSP (prehliadač vynúti obe).
 /*
   X-Content-Type-Options: nosniff
   Referrer-Policy: strict-origin-when-cross-origin
   Permissions-Policy: camera=(), microphone=(), geolocation=()
   X-Frame-Options: DENY
+  Strict-Transport-Security: max-age=31536000; includeSubDomains
+  Cross-Origin-Opener-Policy: same-origin
   Content-Security-Policy: frame-ancestors 'none'; base-uri 'self'; object-src 'none'
+
+/
+  Content-Security-Policy: default-src 'self'; script-src 'self' 'unsafe-inline'; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob:; font-src 'self'; connect-src 'self'; form-action 'self'
+/cz/*
+  Content-Security-Policy: default-src 'self'; script-src 'self' 'unsafe-inline'; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob:; font-src 'self'; connect-src 'self'; form-action 'self'
+/qr-platba/*
+  Content-Security-Policy: default-src 'self'; script-src 'self' 'unsafe-inline'; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob:; font-src 'self'; connect-src 'self'; form-action 'self'
+/vzor-faktury/*
+  Content-Security-Policy: default-src 'self'; script-src 'self' 'unsafe-inline'; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob:; font-src 'self'; connect-src 'self'; form-action 'self'
+
+/app*
+  X-Robots-Tag: noindex
+  Content-Security-Policy: default-src 'self'; script-src 'self' 'unsafe-inline'; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob: https://*.supabase.co https://*.googleusercontent.com; font-src 'self' data:; connect-src 'self' https://qgmqnlanawwlhfnouofr.supabase.co wss://qgmqnlanawwlhfnouofr.supabase.co; worker-src 'self' blob:; frame-src 'self' blob:; form-action 'self' https://qgmqnlanawwlhfnouofr.supabase.co
+/faktura/*
+  X-Robots-Tag: noindex
+  Content-Security-Policy: default-src 'self'; script-src 'self' 'unsafe-inline'; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob: https://*.supabase.co https://*.googleusercontent.com; font-src 'self' data:; connect-src 'self' https://qgmqnlanawwlhfnouofr.supabase.co wss://qgmqnlanawwlhfnouofr.supabase.co; worker-src 'self' blob:; frame-src 'self' blob:; form-action 'self' https://qgmqnlanawwlhfnouofr.supabase.co
+/kontakt
+  Content-Security-Policy: default-src 'self'; script-src 'self' 'unsafe-inline'; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob: https://*.supabase.co https://*.googleusercontent.com; font-src 'self' data:; connect-src 'self' https://qgmqnlanawwlhfnouofr.supabase.co wss://qgmqnlanawwlhfnouofr.supabase.co; worker-src 'self' blob:; frame-src 'self' blob:; form-action 'self' https://qgmqnlanawwlhfnouofr.supabase.co
 
 /assets/fonts/*
   Cache-Control: public, max-age=31536000, immutable
   Access-Control-Allow-Origin: *
-
-/assets/*
+/assets/vendor/*
+  Cache-Control: public, max-age=31536000, immutable
+/assets/og-*
   Cache-Control: public, max-age=604800
-
-/app*
-  X-Robots-Tag: noindex
+/assets/brand/*
+  Cache-Control: public, max-age=604800

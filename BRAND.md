@@ -17,14 +17,13 @@ Hodnoty značky:
 
 ## 2. Logo a symbol
 
-Primárne logo je slovná značka `načas` s plynulým symbolom malého `n`. Modrý súvislý ťah predstavuje cestu od práce k platbe; samostatný tmavý bod nad koncom ťahu je presný termín — malý, ale nezameniteľný moment dokončenia.
+Primárne logo je slovná značka `NAČAS` z geometrických verzálok. Mäkčeň a písmeno Č tvorí modrý ciferník s ručičkami: presný termín, „načas“. Verzálky patria iba logu; v texte sa značka píše `Načas`.
 
-- Primárne logo: `outputs/assets/nacas-logo.svg`.
-- Samostatná značka: `outputs/assets/nacas-icon.svg`.
-- Minimálna šírka loga: 112 px.
-- Ochranná zóna: najmenej výška písmena `n` zo všetkých strán.
+- Primárne logo: `assets/brand/nacas-logo.svg` (písmená Deep Ink, ciferník Načas Blue).
+- Samostatný symbol (favicon, ikona aplikácie): `assets/brand/nacas-icon.svg`, `favicon.svg`.
+- To isté logo používa web, prihlásenie, bočný panel aplikácie, verejná faktúra aj OG obrázky.
+- Minimálna výška loga: 16 px. Ochranná zóna: aspoň výška písmena zo všetkých strán.
 - Logo nenaťahujeme, neotáčame, nevkladáme do farebného štvorca a nepridávame tieň.
-- Symbol faktúry, fajka ani hodiny nie sú súčasťou identity.
 
 ## 3. Farby
 
@@ -35,7 +34,7 @@ Primárne logo je slovná značka `načas` s plynulým symbolom malého `n`. Mod
 | Warm Paper | `#F6F5F1` | marketingové pozadie a dokumentový tón |
 | App Background | `#F7F8FA` | pracovná plocha aplikácie |
 | White | `#FFFFFF` | formuláre, tabuľky, PDF |
-| Rule | `#D8DEE8` | deliace čiary a hranice |
+| Rule | `#E3E4E8` (web) / `#E4E8EF` (aplikácia) | deliace čiary a hranice |
 | Muted | `#667085` | sekundárny text |
 | Paid | `#087A55` | uhradené |
 | Waiting | `#A65C00` | čaká na úhradu |

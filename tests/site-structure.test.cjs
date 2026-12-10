@@ -1,0 +1,50 @@
+const test = require("node:test");
+const assert = require("node:assert/strict");
+const fs = require("node:fs");
+const { qrToolPage, templatePageHtml, COPY } = require("../work/landing/build-landing.js");
+
+test("tool pages: one h1, own canonical, breadcrumb schema, app CTA", () => {
+  for (const [html, p] of [[qrToolPage(COPY.sk), "/qr-platba/"], [templatePageHtml(COPY.sk), "/vzor-faktury/"]]) {
+    assert.equal((html.match(/<h1[\s>]/g) || []).length, 1);
+    assert.match(html, new RegExp(`<link rel="canonical" href="https://nacas.pages.dev${p}">`));
+    assert.match(html, /"BreadcrumbList"/);
+    assert.match(html, /href="\/app\?mode=signup"/);
+  }
+});
+
+test("QR generator runs from self-hosted libraries only", () => {
+  const html = qrToolPage(COPY.sk);
+  assert.match(html, /src="\/assets\/vendor\/qrcode-generator-1\.4\.4\.js"/);
+  assert.match(html, /\/assets\/vendor\/bysquare-pay-4\.1\.4\.mjs/);
+  assert.doesNotMatch(html, /https:\/\/(cdn|esm|unpkg)/);
+});
+
+test("app loads pinned, self-hosted libraries and lazy-loads PDF and Excel", () => {
+  const app = fs.readFileSync("app.html", "utf8");
+  assert.doesNotMatch(app, /cdn\.jsdelivr\.net|esm\.sh|unpkg\.com/);
+  assert.match(app, /\/assets\/vendor\/supabase-2\.120\.0\.js/);
+  assert.doesNotMatch(app, /<script src="[^"]*(jspdf|xlsx)/, "PDF/Excel libraries are not loaded upfront");
+  assert.doesNotMatch(app, /NACAS_PDF_FONTS=\{/, "PDF fonts are not inlined in the app");
+  assert.doesNotMatch(app, /id="cookieNotice"/);
+  for (const f of ["supabase-2.120.0.js", "jspdf-2.5.1.umd.min.js", "xlsx-0.18.5.full.min.js", "bysquare-pay-4.1.4.mjs", "qrcode-generator-1.4.4.js", "pdf-fonts.js"]) assert.ok(fs.existsSync("assets/vendor/" + f), f);
+});
+
+test("only the public site is deployed: dist has no sources, tests or SQL", () => {
+  assert.match(fs.readFileSync("wrangler.toml", "utf8"), /pages_build_output_dir = "dist"/);
+  const build = fs.readFileSync("work/build.js", "utf8");
+  for (const f of ["supabase", "work", "tests", "scripts", "outputs", ".hallmark", "README.md", "package.json"]) assert.doesNotMatch(build.match(/const keep=\[[^\]]*\]/)[0], new RegExp(`'${f.replace(".", "\\.")}'`));
+});
+
+test("security headers: CSP lets the app reach only its Supabase project", () => {
+  const h = fs.readFileSync("_headers", "utf8");
+  assert.match(h, /Strict-Transport-Security/);
+  assert.match(h, /\/app\*\n[\s\S]*?connect-src 'self' https:\/\/qgmqnlanawwlhfnouofr\.supabase\.co/);
+  assert.match(fs.readFileSync("work/cifra-core.js", "utf8"), /qgmqnlanawwlhfnouofr\.supabase\.co/);
+});
+
+test("one brand mark everywhere", () => {
+  const app = fs.readFileSync("work/cifra-premium-rebuild.html", "utf8");
+  assert.match(app, /class="brand-logo" src="__NACAS_LOGO__"/);
+  assert.doesNotMatch(fs.readFileSync("brand.css", "utf8"), /\.brand::before/);
+  assert.ok(fs.existsSync("favicon.svg"));
+});

@@ -22,3 +22,4 @@ tmp/
 outputs/faktury-dashboard-remap.html
 outputs/assets/fonts/
 supabase/.temp/
+dist/
