@@ -92,7 +92,7 @@ test("deploy output keeps the Slovak pages", () => {
 test("landing: scroll reveal only on desktop with a mouse, touch feedback only on touch screens", () => {
   const home = fs.readFileSync("index.html", "utf8");
   assert.match(home, /\(hover: hover\) and \(pointer: fine\) and \(min-width: 961px\)/);
-  assert.match(home, /if\(reduce\|\|touch\|\|/);
+  assert.doesNotMatch(home, /class="track"|class="final"/);
   assert.match(home, /@media \(pointer:coarse\)/);
   assert.match(home, /class="split"/);
 });

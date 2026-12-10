@@ -50,6 +50,7 @@
       qr: inv.qr_enabled !== false,
       qrName: meta.format === "pay" ? "PAY by square" : "QR Platba",
       note: inv.note || "",
+      style: ["classic", "modern", "minimal"].includes(p.invoice_template) ? p.invoice_template : "classic",
       accent: p.invoice_template === "modern",
     };
   }
@@ -62,7 +63,7 @@
     const brand = p.logo_data
       ? `<img class="doc-logo" src="${esc(p.logo_data)}" alt="${esc(m.supplier.name)}">`
       : `<span class="doc-brand-name">${esc(m.supplier.name)}</span>`;
-    return `<article class="invoice-paper doc${m.accent ? " doc-accent" : ""}" id="invoiceDocument" data-document-locale="${invoiceLocale(inv)}">
+    return `<article class="invoice-paper doc doc-style-${m.style}${m.accent ? " doc-accent" : ""}" id="invoiceDocument" data-document-locale="${invoiceLocale(inv)}">
 <header class="doc-head"><div class="doc-brand">${brand}</div><div class="doc-title"><span>${t.invoice}</span><strong>${esc(inv.number)}</strong></div></header>
 <dl class="doc-dates">${m.dates.map(([k, v]) => `<div><dt>${k}</dt><dd>${esc(v)}</dd></div>`).join("")}</dl>
 <div class="doc-parties">${party(t.supplier, m.supplier)}${party(t.customer, m.customer)}</div>
@@ -119,6 +120,8 @@ ${p.stamp_data ? `<img class="doc-stamp invoice-stamp" src="${esc(p.stamp_data)}
     const head2 = () => { text(m.supplier.name, L, 16, 8, true, { color: muted }); text(`${t.invoice} ${inv.number}`, R, 16, 8, true, { align: "right", color: muted }); hr(20); return 30; };
     const ensure = (y, h) => { if (y + h <= BOTTOM) return y; pdf.addPage(); return head2(); };
 
+    // Štýl Moderná: modrý pás cez celú šírku hore.
+    if (m.style === "modern") { pdf.setFillColor(47, 85, 212); pdf.rect(0, 0, 210, 4, "F"); }
     // Hlavička: tvoje logo alebo názov firmy vľavo, „Faktúra“ a číslo vpravo.
     const logo = await imageToPng(p.logo_data, 1200, 500);
     if (!image(logo, L, 16, 48, 16)) text(m.supplier.name, L, 25, 14, true, { maxWidth: 100 });
@@ -127,10 +130,11 @@ ${p.stamp_data ? `<img class="doc-stamp invoice-stamp" src="${esc(p.stamp_data)}
 
     // Dátumy v jednom riadku.
     let y = 42;
-    hr(y);
+    const ruled = m.style !== "minimal";
+    if (ruled) hr(y);
     const colW = W / 4;
     m.dates.forEach(([k, v], i) => { text(k, L + i * colW, y + 7, 7.5, false, { color: muted }); text(v, L + i * colW, y + 13, 9.5, true); });
-    y += 19; hr(y);
+    y += 19; if (ruled) hr(y);
 
     // Dodávateľ a odberateľ.
     y += 10;
@@ -151,7 +155,7 @@ ${p.stamp_data ? `<img class="doc-stamp invoice-stamp" src="${esc(p.stamp_data)}
       text(t.quantity, cols.qty, y, 7.5, false, { color: muted, align: "right" });
       text(t.unitPrice, cols.unit, y, 7.5, false, { color: muted, align: "right" });
       text(t.lineTotal, cols.total, y, 7.5, false, { color: muted, align: "right" });
-      y += 3; hr(y, L, R, ink, 0.35); y += 6.5;
+      y += 3; hr(y, L, R, m.style === "modern" ? accent : m.style === "minimal" ? rule : ink, 0.35); y += 6.5;
     };
     y = ensure(y, 30); tableHead();
     m.items.forEach((it) => {
@@ -181,7 +185,8 @@ ${p.stamp_data ? `<img class="doc-stamp invoice-stamp" src="${esc(p.stamp_data)}
     const qrModel = m.qr ? await qrMatrix(inv) : null;
     const boxH = qrModel ? 44 : 34;
     y = ensure(y, boxH + 4);
-    pdf.setFillColor(...soft); pdf.setDrawColor(...rule); pdf.setLineWidth(0.25); pdf.roundedRect(L, y, W, boxH, 3, 3, "FD");
+    if (m.style === "minimal") hr(y);
+    else { pdf.setFillColor(...(m.style === "modern" ? [238, 242, 255] : soft)); pdf.setDrawColor(...(m.style === "modern" ? [199, 210, 254] : rule)); pdf.setLineWidth(0.25); pdf.roundedRect(L, y, W, boxH, 3, 3, "FD"); }
     let ix = L + 8;
     if (qrModel) {
       pdf.setFillColor(255, 255, 255); pdf.roundedRect(L + 5, y + 5, 31, 31, 1.5, 1.5, "F");
@@ -245,4 +250,45 @@ ${p.stamp_data ? `<img class="doc-stamp invoice-stamp" src="${esc(p.stamp_data)}
       return baseOpen.apply(this, arguments);
     };
   }
+/* ---------- Nastavenia: výber štýlu so skutočným náhľadom faktúry ---------- */
+  const STYLE_TEXT = {
+    classic: [["Klasická", "Klasická"], ["Neutrálna, platba v sivom rámčeku.", "Neutrální, platba v šedém rámečku."]],
+    modern: [["Moderná", "Moderní"], ["Modrý pás hore, modré číslo a suma.", "Modrý pruh nahoře, modré číslo a částka."]],
+    minimal: [["Minimalistická", "Minimalistická"], ["Bez farieb a rámčekov, iba linky.", "Bez barev a rámečků, jen linky."]]
+  };
+  const txs = ([sk, cs]) => (state.locale === "CZ" ? cs : sk);
+  async function templatePreviews() {
+    const opts = $$(".tpl-option");
+    if (!opts.length || opts[0].querySelector(".tpl-preview")) return;
+    const cz = state.currency === "CZK";
+    const price = cz ? 31000 : 1240, due = new Date(Date.now() + 14 * 864e5).toISOString().slice(0, 10);
+    const profile = profileData();
+    const sample = { id: "sample", number: "2026-0001", variable_symbol: "20260001", customer: txs(["Ukážkový odberateľ s.r.o.", "Ukázkový odběratel s.r.o."]), issued_on: today(), delivered_on: today(), due_on: due, currency: cz ? "CZK" : "EUR", subtotal: price, vat_rate: 0, vat_amount: 0, amount: price, iban: profile.iban || "", qr_enabled: true, status: "waiting" };
+    const items = [{ description: txs(["Návrh vizuálnej identity", "Návrh vizuální identity"]), quantity: 1, unit: "ks", unit_price: price, total: price }];
+    opts[0].parentElement.classList.add("tpl-strip");
+    opts.forEach((label) => {
+      const value = label.querySelector("input")?.value || "classic";
+      const [name, desc] = STYLE_TEXT[value] || STYLE_TEXT.classic;
+      const box = document.createElement("span");
+      box.className = "tpl-preview";
+      box.setAttribute("aria-hidden", "true");
+      box.innerHTML = invoiceDocument(sample, items, { ...profile, invoice_template: value })
+        .replace(' id="invoiceDocument"', "").replace(' id="invoiceQr"', "").replace('class="invoice-paper doc', 'class="invoice-paper doc doc-a4');
+      label.querySelector(".tpl-swatch")?.replaceWith(box);
+      const strong = label.querySelector(":scope > strong"), span = label.querySelector(":scope > strong + span");
+      if (strong) strong.textContent = txs(name);
+      if (span) span.textContent = txs(desc);
+    });
+    fitPreviews();
+    let src = "";
+    try { if (sample.iban) src = await qrData(sample); } catch (e) {}
+    $$(".tpl-preview .doc-qr").forEach((q) => {
+      if (src) { const img = document.createElement("img"); img.src = src; img.alt = ""; q.prepend(img); }
+      else { const ph = document.createElement("i"); ph.className = "doc-qr-ph"; q.prepend(ph); }
+    });
+  }
+  function fitPreviews() { $$(".tpl-preview").forEach((b) => { const doc = b.firstElementChild; if (doc && b.clientWidth) doc.style.zoom = String(b.clientWidth / 820); }); }
+  window.addEventListener("resize", fitPreviews, { passive: true });
+  const settingsRender = renderView;
+  renderView = function (kind) { const out = settingsRender.apply(this, arguments); if (kind === "settings") setTimeout(templatePreviews, 0); return out; };
 })();

@@ -16,6 +16,7 @@
 
   /* ---------- Adresy obrazoviek ---------- */
   let fromPop = false;
+  let shown = ""; // adresa obrazovky, ktorá je práve vykreslená
   let bootHash = location.hash;
   const setHash = (hash) => {
     if (fromPop || bootHash || !appVisible() || location.protocol === "file:") return;
@@ -25,14 +26,14 @@
   const viewRender = renderView;
   renderView = function (kind) {
     const out = viewRender.apply(this, arguments);
-    if (ROUTES[kind]) setHash(ROUTES[kind]);
+    if (ROUTES[kind]) { if (shown && shown !== "#" + ROUTES[kind]) window.scrollTo(0, 0); setHash(ROUTES[kind]); shown = "#" + ROUTES[kind]; }
     afterRender(kind);
     return out;
   };
   if (typeof openInvoiceDetail === "function") {
     const baseDetail = openInvoiceDetail;
     openInvoiceDetail = async function (id) {
-      setHash("faktura/" + id);
+      setHash("faktura/" + id); shown = "#faktura/" + id;
       const out = await baseDetail.apply(this, arguments);
       afterRender("detail");
       return out;
@@ -51,7 +52,8 @@
     return true;
   }
   // Späť pri otvorenom dialógu iba zatvorí dialóg (rieši jadro), inak prepne obrazovku.
-  window.addEventListener("popstate", () => { if (!dialogOpen()) applyHash(); }, true);
+  // Zatvorenie dialógu tiež volá Späť: vtedy sa adresa nemení a obrazovku znova nevykresľujeme (inak by stránka skočila hore).
+  window.addEventListener("popstate", () => { if (!dialogOpen() && location.hash !== shown) applyHash(); }, true);
   if (typeof loadData === "function") {
     const baseLoad = loadData;
     loadData = async function () {
@@ -243,9 +245,18 @@
     b.setAttribute("aria-label", tx("Hľadať (Ctrl+K)", "Hledat (Ctrl+K)"));
     b.innerHTML = `<svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><circle cx="11" cy="11" r="7"/><path d="m20 20-3.5-3.5"/></svg><span>${tx("Hľadať", "Hledat")}</span><kbd>${isMac ? "⌘" : "Ctrl"} K</kbd>`;
     b.onclick = () => openPalette();
-    const logo = $(".topbar-logo", bar);
-    logo ? logo.after(b) : bar.prepend(b);
+    place(b);
   }
+  // Mobil: lupa patrí k ostatným ikonám vpravo. Počítač: široké pole hneď za logom.
+  const narrow = matchMedia("(max-width: 639px)");
+  function place(b = $(".app .topbar .topbar-search")) {
+    const bar = $(".app .topbar");
+    if (!bar || !b) return;
+    const actions = $(".top-actions", bar), logo = $(".topbar-logo", bar);
+    if (narrow.matches && actions) actions.prepend(b);
+    else if (logo) logo.after(b); else bar.prepend(b);
+  }
+  narrow.addEventListener?.("change", () => place());
   const boot = () => { searchButton(); };
   if (document.readyState === "loading") document.addEventListener("DOMContentLoaded", boot); else boot();
   window.addEventListener("load", boot);

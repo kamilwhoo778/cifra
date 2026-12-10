@@ -171,19 +171,11 @@ function hero(t) {
       <p class="lead">${esc(t.hero.lead)}</p>
       <div class="hero-cta">
         <a class="btn btn-primary" href="/app?mode=signup" data-cta>${esc(t.hero.cta)}${ICON.arrow}</a>
-        <a class="link" href="#funkcie">${esc(t.hero.secondary)}</a>
       </div>
       <p class="hero-note">${ICON.check}${esc(t.hero.note)}</p>
     </div>
-    <figure class="demo" data-demo style="--hit:61.5%">
+    <figure class="demo">
       ${invoiceDoc(t)}
-      <div class="track" aria-hidden="true">
-        <span class="track-base"></span><span class="track-fill"></span>
-        <span class="track-stop is-hit" style="left:0"><i></i><span><b>${esc(d.issued)}</b><br><span class="num">${esc(d.issuedDate)}</span></span></span>
-        <span class="track-stop" data-hit style="left:var(--hit)"><i></i><span><b>${esc(d.paidLabel)}</b><br><span class="num">${esc(d.paidDate)}</span></span></span>
-        <span class="track-stop is-due" style="left:100%"><i></i><span><b>${esc(d.due)}</b><br><span class="num">${esc(d.dueDate.replace(/\s?\d{4}$/, ""))}</span></span></span>
-        <span class="track-rail"><span class="track-dot"></span></span>
-      </div>
     </figure>
   </div>
 </section>`;
@@ -236,7 +228,7 @@ function qrBand(t) {
 }
 
 function page(t) {
-  const panels = featurePanels(t), f = t.features, p = t.pricing;
+  const f = t.features, p = t.pricing;
   const items = f.items.filter((it) => it.id !== "qr-platba");
   return `${head(t, { title: t.title, description: t.description, canonical: SITE + t.path, schema: landingLd(t) })}
 <body>
@@ -246,9 +238,7 @@ ${hero(t)}
 <section class="section" id="funkcie" aria-labelledby="funkcie-title">
   <div class="wrap">
     <h2 id="funkcie-title">${esc(f.h2)}</h2>
-    <div class="feature-list">
-      ${items.map((it) => `<article class="feature" id="${it.id}"><div class="feature-copy"><h3>${esc(it.h3)}</h3><p>${esc(it.p)}</p></div>${panels[it.id]}</article>`).join("\n      ")}
-    </div>
+    <ol class="steps">${t.steps.items.map(([h, p]) => `<li><h3>${esc(h)}</h3><p>${esc(p)}</p></li>`).join("")}</ol>
   </div>
 </section>
 ${qrBand(t)}
@@ -271,12 +261,6 @@ ${qrBand(t)}
         <p>${esc(t.trust.contact)} <a href="mailto:kamil.hortik@gmail.com">kamil.hortik@gmail.com</a>.</p>
       </details></div>
     </div>
-  </div>
-</section>
-<section class="final" aria-labelledby="final-title">
-  <div class="wrap">
-    <h2 id="final-title">${esc(t.final.h2).replace(/načas\.$/, '<span style="color:var(--blue)">načas.</span>')}</h2>
-    <div class="hero-cta"><a class="btn btn-primary" href="/app?mode=signup" data-cta>${esc(t.final.cta)}${ICON.arrow}</a><a class="link" href="/app?mode=login" data-guest>${esc(t.final.login)}</a></div>
   </div>
 </section>
 </main>
@@ -311,7 +295,7 @@ if(/access_token|refresh_token|error_description|type=recovery|type=signup|type=
 const reduce=matchMedia("(prefers-reduced-motion: reduce)").matches;
 const desk=!reduce&&matchMedia("(hover: hover) and (pointer: fine) and (min-width: 961px)").matches,touch=matchMedia("(pointer: coarse)").matches;
 ${MOTION}
-if(desk){let left=[...d.querySelectorAll(".section>.wrap>h2,.band-grid>div,.feature,.split>div,.final .wrap>*")];const check=()=>{const lim=innerHeight*.92;left=left.filter(el=>{if(el.getBoundingClientRect().top<lim){el.classList.add("in");return false}return true});if(!left.length)removeEventListener("scroll",check)};left.forEach(el=>el.classList.add("rv-i"));d.documentElement.classList.add("rv");check();addEventListener("scroll",check,{passive:true});addEventListener("resize",check,{passive:true})}
+if(desk){let left=[...d.querySelectorAll(".section>.wrap>h2,.band-grid>div,.feature,.split>div,.steps li")];const check=()=>{const lim=innerHeight*.92;left=left.filter(el=>{if(el.getBoundingClientRect().top<lim){el.classList.add("in");return false}return true});if(!left.length)removeEventListener("scroll",check)};left.forEach(el=>el.classList.add("rv-i"));d.documentElement.classList.add("rv");check();addEventListener("scroll",check,{passive:true});addEventListener("resize",check,{passive:true})}
 try{if(Object.keys(localStorage).some(k=>/^sb-.*-auth-token$/.test(k))){d.querySelectorAll("[data-cta]").forEach(a=>{a.href="/app";a.firstChild.textContent=${JSON.stringify(t.nav.open)}});d.querySelectorAll("[data-guest]").forEach(a=>a.hidden=true)}}catch(e){}
 d.addEventListener("click",e=>{if(e.target.closest('a[href^="/app"]'))try{localStorage.setItem("cifra-locale",${JSON.stringify(t.lang === "cs" ? "CZ" : "SK")})}catch(x){}});
 const nav=d.querySelector("[data-nav]"),btn=d.querySelector(".menu-btn"),sheet=d.getElementById("menu");
@@ -324,9 +308,6 @@ matchMedia("(min-width:1041px)").addEventListener("change",e=>{if(e.matches)setM
 const pv=d.getElementById("ochrana-udajov");
 if(pv){const openPrivacy=()=>{if(location.hash==="#ochrana-udajov")pv.open=true};openPrivacy();addEventListener("hashchange",openPrivacy);
 d.querySelectorAll("[data-open-privacy]").forEach(a=>a.addEventListener("click",()=>{pv.open=true}))}
-const demo=d.querySelector("[data-demo]");
-if(demo){const fill=demo.querySelector(".track-fill");const paid=()=>demo.classList.add("is-paid");
-if(reduce||touch||!("IntersectionObserver"in window)){demo.classList.add("is-run");paid()}else{fill.addEventListener("transitionend",paid,{once:true});const io=new IntersectionObserver(es=>{if(es.some(e=>e.isIntersecting)){io.disconnect();setTimeout(()=>demo.classList.add("is-run"),400)}},{threshold:.4});io.observe(demo)}}
 const bar=d.querySelector("[data-cta-bar]"),heroCta=d.querySelector(".hero .btn-primary");
 if(bar&&heroCta&&"IntersectionObserver"in window){const seen=new Set();const upd=()=>{const show=!seen.size;bar.classList.toggle("is-on",show);bar.setAttribute("aria-hidden",!show);bar.querySelector("a").tabIndex=show?0:-1};
 const bo=new IntersectionObserver(es=>{es.forEach(e=>{e.isIntersecting?seen.add(e.target):seen.delete(e.target)});upd()});d.querySelectorAll("main [data-cta],.final,.footer").forEach(x=>bo.observe(x))}
