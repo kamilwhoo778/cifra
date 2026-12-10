@@ -38,7 +38,7 @@ test("only the public site is deployed: dist has no sources, tests or SQL", () =
 test("security headers: CSP lets the app reach only its Supabase project", () => {
   const h = fs.readFileSync("_headers", "utf8");
   assert.match(h, /Strict-Transport-Security/);
-  assert.match(h, /\/app\*\n[\s\S]*?connect-src 'self' https:\/\/qgmqnlanawwlhfnouofr\.supabase\.co/);
+  assert.match(h, /\/app\*\r?\n[\s\S]*?connect-src 'self' https:\/\/qgmqnlanawwlhfnouofr\.supabase\.co/);
   assert.match(fs.readFileSync("work/cifra-core.js", "utf8"), /qgmqnlanawwlhfnouofr\.supabase\.co/);
 });
 
