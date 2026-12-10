@@ -273,17 +273,16 @@ ${script(t)}
 }
 
 function footer(t) {
-  const n = t.nav, f = t.footer, home = t.path, other = t.lang === "sk" ? "cs" : "sk";
-  const col = (title, links) => `<div><p class="footer-title">${esc(title)}</p><ul>${links.map(([h, l, extra = ""]) => `<li><a href="${h}"${extra}>${esc(l)}</a></li>`).join("")}</ul></div>`;
+  const n = t.nav, f = t.footer, home = t.path, cs = t.lang === "cs";
+  const col = (title, links) => `<nav aria-label="${esc(title)}"><p class="footer-title">${esc(title)}</p><ul>${links.map(([h, l]) => `<li><a href="${h}">${esc(l)}</a></li>`).join("")}</ul></nav>`;
   return `<footer class="footer">
   <div class="wrap">
     <div class="footer-grid">
-      <div><a class="logo" href="${home}" aria-label="Načas">${logoSvg()}</a><p>${esc(f.tagline)}</p></div>
+      <div class="footer-brand"><a class="logo" href="${home}" aria-label="Načas">${logoSvg()}</a><p>${esc(f.tagline)}</p></div>
       ${col(f.product, [[home + "#funkcie", n.features], [home + "#cena", n.pricing], [home + "#otazky", n.faq], ["/app?mode=login", n.login]])}
       ${col(f.tools, [[t.qrPage.path, n.qr], [t.templatePage.path, n.template]])}
-      ${col(f.contact, [["mailto:kamil.hortik@gmail.com", "E-mail"], [home + "#ochrana-udajov", f.privacy, " data-open-privacy"], [t.other, t.lang === "sk" ? "Česky" : "Slovensky", ` lang="${other}"`]])}
     </div>
-    <p class="footer-base">© ${new Date().getFullYear()} ${esc(f.rights)}</p>
+    <div class="footer-base"><span>© ${new Date().getFullYear()} ${esc(f.rights)}</span><a href="${home}#ochrana-udajov" data-open-privacy>${esc(f.privacy)}</a><a href="mailto:kamil.hortik@gmail.com">${cs ? "Napiš nám" : "Napíš nám"}</a></div>
   </div>
 </footer>`;
 }
@@ -295,7 +294,7 @@ if(/access_token|refresh_token|error_description|type=recovery|type=signup|type=
 const reduce=matchMedia("(prefers-reduced-motion: reduce)").matches;
 const desk=!reduce&&matchMedia("(hover: hover) and (pointer: fine) and (min-width: 961px)").matches,touch=matchMedia("(pointer: coarse)").matches;
 ${MOTION}
-if(!reduce){let left=[...d.querySelectorAll(".section>.wrap>h2,.band-grid>div,.feature,.split>div,.steps li,.qr-card")];const check=()=>{const lim=innerHeight*.85;left.forEach(el=>el.classList.toggle("in",el.getBoundingClientRect().top<lim))};left.forEach(el=>el.classList.add("rv-i"));d.documentElement.classList.add("rv");check();addEventListener("scroll",check,{passive:true});addEventListener("resize",check,{passive:true})}
+if(!reduce){let left=[...d.querySelectorAll(".section>.wrap>h2,.band-grid>div,.feature,.split>div,.steps li,.qr-card")];let raf=0;const c=v=>v<0?0:v>1?1:v;const check=()=>{raf=0;const h=innerHeight,z=h*.4;left.forEach(el=>{const r=el.getBoundingClientRect();if(r.bottom<-h||r.top>2*h)return;const a=c((h*.95-r.top)/z),b=c((r.bottom-h*.05)/z);let p=Math.min(a,b);if(el.dataset.i)p=c(p*1.5-el.dataset.i*.25);el.style.setProperty("--p",p.toFixed(3));el.style.setProperty("--d",a<=b?"1":"-1")})};const req=()=>{if(!raf)raf=requestAnimationFrame(check)};left.forEach(el=>el.classList.add("rv-i"));d.documentElement.classList.add("rv");check();addEventListener("scroll",req,{passive:true});addEventListener("resize",req,{passive:true})}
 try{if(Object.keys(localStorage).some(k=>/^sb-.*-auth-token$/.test(k))){d.querySelectorAll("[data-cta]").forEach(a=>{a.href="/app";a.firstChild.textContent=${JSON.stringify(t.nav.open)}});d.querySelectorAll("[data-guest]").forEach(a=>a.hidden=true)}}catch(e){}
 d.addEventListener("click",e=>{if(e.target.closest('a[href^="/app"]'))try{localStorage.setItem("cifra-locale",${JSON.stringify(t.lang === "cs" ? "CZ" : "SK")})}catch(x){}});
 const nav=d.querySelector("[data-nav]"),btn=d.querySelector(".menu-btn"),sheet=d.getElementById("menu");

@@ -1,9 +1,9 @@
-/* Na počítači aj na mobile: scroll je natívny a tvrdý, animácia sa pri scrolle dole prehrá a pri scrolle hore sa okamžite pretočí späť (ako kazeta). */
+/* Na počítači aj na mobile: scroll je natívny a tvrdý, priebeh animácií ovláda priamo poloha scrollu (dole sa prehrajú, hore presne vrátia). */
 if(!reduce){
 /* Nadpisy sa odkryjú po slovách. Nezlomiteľné medzery (predložky) držia slová spolu. */
-d.querySelectorAll(".section h2,.band-dark h2").forEach(h=>{if(h.children.length)return;h.innerHTML=h.textContent.split(" ").map((w,i)=>'<span class="w"><span style="transition-delay:'+(i*40)+'ms">'+w.replace(/&/g,"&amp;").replace(/</g,"&lt;")+"</span></span>").join(" ")});
-/* Kroky „Ako to funguje“ naskočia jeden po druhom. */
-d.querySelectorAll(".steps li").forEach((li,i)=>li.style.transitionDelay=(i*90)+"ms");
+d.querySelectorAll(".section h2,.band-dark h2").forEach(h=>{if(h.children.length)return;h.innerHTML=h.textContent.split(" ").map((w,i)=>'<span class="w"><span style="--i:'+i+'">'+w.replace(/&/g,"&amp;").replace(/</g,"&lt;")+"</span></span>").join(" ")});
+/* Kroky „Ako to funguje“ idú jeden za druhým (posun v priebehu, nie v čase). */
+d.querySelectorAll(".steps li").forEach((li,i)=>li.dataset.i=i);
 }
 if(desk){
 d.documentElement.style.scrollBehavior="auto";

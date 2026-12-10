@@ -243,13 +243,15 @@ button,input,select,textarea{font:inherit;color:inherit}
 
 /* Pätička */
 .footer{padding:56px 0 40px;background:var(--paper);border-top:1px solid var(--rule);color:var(--muted);font-size:15px}
-.footer-grid{display:grid;grid-template-columns:minmax(0,1.5fr) repeat(3,minmax(0,.6fr));gap:32px}
+.footer-grid{display:grid;grid-template-columns:minmax(0,2fr) repeat(2,minmax(0,1fr));gap:32px}
 .footer-grid>div>p{margin-top:12px;max-width:34ch}
 .footer-title{margin:0 0 8px;color:var(--ink);font-weight:600;font-size:14px}
 .footer ul{list-style:none;margin:0;padding:0;display:grid}
 .footer li a{display:inline-flex;align-items:center;min-height:40px;text-decoration:none;color:var(--ink-2)}
 .footer li a:hover{color:var(--ink);text-decoration:underline;text-underline-offset:3px}
-.footer-base{margin-top:40px;padding-top:24px;border-top:1px solid var(--rule);font-size:14px}
+.footer-base{margin-top:40px;padding-top:24px;border-top:1px solid var(--rule);font-size:14px;display:flex;flex-wrap:wrap;align-items:center;gap:8px 24px}
+.footer-base a{color:var(--muted);text-decoration:none}
+.footer-base a:hover{color:var(--ink);text-decoration:underline;text-underline-offset:3px}
 
 /* Podstránky (nástroje) */
 .page-hero{background:var(--warm);padding:clamp(40px,6vw,80px) 0 clamp(40px,5vw,64px);border-bottom:1px solid var(--rule)}
@@ -332,8 +334,8 @@ fieldset.field{border:0;margin:0;padding:0}
   .facts ul{grid-template-columns:1fr 1fr}
   .facts li:nth-child(3){padding-left:0;border-left:0}
   .facts li:nth-child(n+3){border-top:1px solid var(--rule)}
-  .footer-grid{grid-template-columns:1fr 1fr 1fr}
-  .footer-grid>div:first-child{grid-column:1/-1}
+  .footer-grid{grid-template-columns:1fr 1fr}
+  .footer-grid>.footer-brand{grid-column:1/-1}
   .out,.invoice-sample{position:static}
   .how{grid-template-columns:1fr}
   .tools{grid-template-columns:1fr}
@@ -425,9 +427,6 @@ fieldset.field{border:0;margin:0;padding:0}
 }
 
 /* ---------- Počítač: jemné odhalenie obsahu pri scrollovaní (iba myš, široká obrazovka, bez obmedzenia pohybu) ---------- */
-.rv .rv-i{opacity:0;transform:translateY(40px);transition:opacity .45s cubic-bezier(.16,1,.3,1),transform .6s cubic-bezier(.16,1,.3,1)}
-.rv .rv-i.in{opacity:1;transform:none}
-.rv .split>.rv-i+.rv-i,.rv .band-grid>.rv-i+.rv-i,.rv .final .wrap>.rv-i+.rv-i{transition-delay:.1s}
 
 /* ---------- Dotyk: okamžitá odozva pod prstom, žiadne „prilepené“ hover stavy ---------- */
 @media (pointer:coarse){
@@ -451,12 +450,6 @@ fieldset.field{border:0;margin:0;padding:0}
 
 /* ---------- Počítač: scroll, ktorý žije ---------- */
 .scroll-progress{position:fixed;top:0;left:0;right:0;z-index:60;height:2px;background:var(--blue);transform:scaleX(0);transform-origin:0 50%;pointer-events:none}
-.rv .w{display:inline-block;overflow:hidden;vertical-align:top;padding-bottom:.1em;margin-bottom:-.1em}
-.rv .w>span{display:inline-block;transform:translateY(110%);transition:transform .6s cubic-bezier(.16,1,.3,1)}
-.rv .in .w>span,.rv .in.w>span,.rv h2.in .w>span{transform:none}
-.rv h2.rv-i{opacity:1;transform:none}
-.rv .qr-card.rv-i{opacity:1;transform:perspective(1200px) rotateX(16deg) scale(.9);transition:transform .7s cubic-bezier(.16,1,.3,1)}
-.rv .qr-card.rv-i.in{transform:none}
 
 /* ---------- Mobil: svižne a stručne ---------- */
 @media (max-width:640px){
@@ -480,6 +473,10 @@ fieldset.field{border:0;margin:0;padding:0}
   .footer{padding-top:40px}
 }
 
-/* Rewind: pri scrolle hore sa prvky skryjú takmer okamžite, bez oneskorení. */
-.rv .rv-i:not(.in){transition-duration:.12s!important;transition-delay:0s!important;transition-timing-function:cubic-bezier(.5,0,.75,0)!important}
-.rv .rv-i:not(.in) .w>span{transition-duration:.12s!important;transition-delay:0s!important;transition-timing-function:cubic-bezier(.5,0,.75,0)!important}
+
+/* Animácie ovláda scroll: --p (0–1) je poloha prvku v obraze, --d smer (1 zdola, -1 zhora). Bez časovania, takže scroll hore animáciu presne vráti. */
+.rv .rv-i{--p:0;--d:1;opacity:var(--p);transform:translate3d(0,calc((1 - var(--p)) * 48px * var(--d)),0);will-change:transform,opacity}
+.rv h2.rv-i{opacity:1;transform:none}
+.rv .w{display:inline-block;overflow:hidden;vertical-align:top;padding-bottom:.1em;margin-bottom:-.1em}
+.rv .w>span{--q:clamp(0,calc(var(--p) * 1.6 - var(--i,0) * .1),1);display:inline-block;transform:translate3d(0,calc((1 - var(--q)) * 110% * var(--d)),0)}
+.rv .qr-card.rv-i{opacity:1;transform:perspective(1200px) rotateX(calc((1 - var(--p)) * 18deg * var(--d))) scale(calc(.88 + var(--p) * .12))}
