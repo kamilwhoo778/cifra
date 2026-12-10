@@ -275,6 +275,7 @@ ${p.stamp_data ? `<img class="doc-stamp invoice-stamp" src="${esc(p.stamp_data)}
       box.innerHTML = invoiceDocument(sample, items, { ...profile, invoice_template: value })
         .replace(' id="invoiceDocument"', "").replace(' id="invoiceQr"', "").replace('class="invoice-paper doc', 'class="invoice-paper doc doc-a4');
       label.querySelector(".tpl-swatch")?.replaceWith(box);
+      if (previewObserver) previewObserver.observe(box);
       const strong = label.querySelector(":scope > strong"), span = label.querySelector(":scope > strong + span");
       if (strong) strong.textContent = txs(name);
       if (span) span.textContent = txs(desc);
@@ -287,7 +288,10 @@ ${p.stamp_data ? `<img class="doc-stamp invoice-stamp" src="${esc(p.stamp_data)}
       else { const ph = document.createElement("i"); ph.className = "doc-qr-ph"; q.prepend(ph); }
     });
   }
-  function fitPreviews() { $$(".tpl-preview").forEach((b) => { const doc = b.firstElementChild; if (doc && b.clientWidth) doc.style.zoom = String(b.clientWidth / 820); }); }
+  /* Náhľad A4 zmenšujeme cez transform (zoom v iOS Safari zväčšoval drobný text a lámal blok platby). */
+  function fitPreviews() { $$(".tpl-preview").forEach((b) => { const doc = b.firstElementChild; if (doc && b.clientWidth) { doc.style.zoom = ""; doc.style.transformOrigin = "0 0"; doc.style.transform = `scale(${b.clientWidth / 820})`; } }); }
+  /* Náhľad sa prepočíta aj keď sa sekcia nastavení na mobile neskôr odkryje. */
+  const previewObserver = "ResizeObserver" in window ? new ResizeObserver(() => fitPreviews()) : null;
   window.addEventListener("resize", fitPreviews, { passive: true });
   const settingsRender = renderView;
   renderView = function (kind) { const out = settingsRender.apply(this, arguments); if (kind === "settings") setTimeout(templatePreviews, 0); return out; };

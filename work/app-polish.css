@@ -335,7 +335,7 @@ html body .app .invoice-detail-grid > .detail-side { display: none !important; }
   html body .app [data-pdf-detail]::after { content: "PDF"; }
 }
 
-@media (max-width: 640px) { .doc-pay-info dl > div { flex-direction: column; gap: 0; } .doc-pay-info dd { text-align: left; } }
+@media (max-width: 640px) { .invoice-paper.doc:not(.doc-a4) .doc-pay-info dl > div { flex-direction: column; gap: 0; } .invoice-paper.doc:not(.doc-a4) .doc-pay-info dd { text-align: left; } }
 
 /* Živý náhľad faktúry vedľa formulára (široké obrazovky). */
 @media (min-width: 1180px) {
@@ -380,7 +380,9 @@ html body .app .invoice-detail-grid > .detail-side { display: none !important; }
 html body .app .tpl-strip { display: grid !important; grid-template-columns: repeat(3, minmax(0, 1fr)) !important; gap: 16px !important; }
 html body .app .tpl-option { display: grid !important; gap: 6px !important; align-content: start; padding: 12px !important; border-radius: var(--r-card, 16px) !important; cursor: pointer; }
 html body .app .tpl-option.is-active { border-color: var(--accent) !important; box-shadow: 0 0 0 3px rgb(47 85 212 / 15%) !important; }
-.tpl-preview { display: block; aspect-ratio: 210 / 297; overflow: hidden; margin-bottom: 6px; border: 1px solid var(--line, #e5e7eb); border-radius: 8px; background: #fff; pointer-events: none; }
+.tpl-preview, .tpl-preview * { -webkit-text-size-adjust: none; text-size-adjust: none; }
+.tpl-preview > .invoice-paper.doc { width: 820px; max-width: none; }
+.tpl-preview { display: block; position: relative; aspect-ratio: 210 / 297; overflow: hidden; margin-bottom: 6px; border: 1px solid var(--line, #e5e7eb); border-radius: 8px; background: #fff; pointer-events: none; }
 .tpl-preview > .invoice-paper.doc { border: 0 !important; }
 .tpl-preview > .invoice-paper.doc.doc-style-modern { border-top: 6px solid #2f55d4 !important; }
 @media (max-width: 640px) {
