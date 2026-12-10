@@ -395,7 +395,18 @@ html body .app .tpl-option.is-active { border-color: var(--accent) !important; b
   html body .app .topbar .topbar-search { margin-left: auto !important; }
   html body .app .topbar .top-actions { margin-left: 8px !important; }
   html body .app .status-filter { flex-wrap: wrap !important; overflow: visible !important; }
-  html body .app .settings-nav { flex-wrap: wrap !important; overflow: visible !important; }
   html body .app .panel-head .table-tools { display: grid !important; grid-template-columns: 1fr auto auto; gap: 8px !important; width: 100%; margin: 0 !important; }
   html body .app .panel-head .table-tools .search { width: 100% !important; min-width: 0 !important; margin: 0 !important; }
+}
+
+/* Mobil: obsah nastavení ako zoznam riadkov (ako v Nastaveniach na telefóne), nie stiesnené štítky. */
+@media (max-width: 639px) {
+  html body .app .settings-nav { position: static !important; display: block !important; margin: 0 0 20px !important; padding: 0 !important; overflow: hidden !important;
+    background: #fff !important; border: 1px solid var(--line, #e4e8ef) !important; border-radius: var(--r-card, 16px) !important; }
+  html body .app .settings-nav a { display: flex !important; align-items: center; justify-content: space-between; width: 100%; height: auto !important; min-height: 52px !important;
+    padding: 0 16px !important; border: 0 !important; border-radius: 0 !important; background: none !important; color: var(--ink, #172033) !important; font-size: 16px !important; font-weight: 500 !important; }
+  html body .app .settings-nav a + a { border-top: 1px solid var(--line, #e4e8ef) !important; }
+  html body .app .settings-nav a::after { content: ""; width: 8px; height: 8px; border-right: 2px solid #9aa3b2; border-bottom: 2px solid #9aa3b2; transform: rotate(-45deg); }
+  html body .app .settings-nav a:active { background: #f3f4f6 !important; }
+  html body .app .settings-nav a[aria-current] { background: none !important; color: var(--ink, #172033) !important; }
 }
