@@ -96,3 +96,12 @@ test("landing: scroll reveal only on desktop with a mouse, touch feedback only o
   assert.match(home, /@media \(pointer:coarse\)/);
   assert.match(home, /class="split"/);
 });
+
+test("app: professional layer is built in (account menu prefs, overdue status, dashboard summary, customer picker)", () => {
+  const build = fs.readFileSync("work/build.js", "utf8");
+  assert.match(build, /work\/app-pro\.js/);
+  assert.match(build, /work\/app-pro\.css/);
+  const app = fs.readFileSync("app.html", "utf8");
+  for (const marker of ["pm-prefs", "pro-summary", "cust-pop", "export-menu", "baseSync = syncRuntimeCopyV4"]) assert.ok(app.includes(marker), marker);
+  assert.match(app, /\.top-actions > \.prefs \{ display: none !important; \}/);
+});
