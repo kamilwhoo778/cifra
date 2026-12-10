@@ -410,3 +410,8 @@ html body .app .tpl-option.is-active { border-color: var(--accent) !important; b
   html body .app .settings-nav a:active { background: #f3f4f6 !important; }
   html body .app .settings-nav a[aria-current] { background: none !important; color: var(--ink, #172033) !important; }
 }
+
+/* Mobil: všetky položky spodnej lišty rovnako vysoké, ikony a popisky v jednej línii. */
+@media (max-width: 959px) {
+  html body .app .sidebar :is(.side-nav button, .mobile-nav-more) { height: 52px !important; min-height: 52px !important; padding: 6px 2px 4px !important; justify-content: flex-start !important; align-self: start !important; }
+}
