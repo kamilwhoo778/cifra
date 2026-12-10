@@ -28,6 +28,8 @@ Príkaz skontroluje syntax, spustí regresné testy, vytvorí produkčný build 
 | `/kontakt` | `app.html` (rewrite) | kontaktný formulár |
 | `/qr-platba/` | `qr-platba/index.html` | bezplatný generátor PAY by square a QR Platby |
 | `/vzor-faktury/` | `vzor-faktury/index.html` | povinné údaje faktúry SK/CZ so vzorom |
+| `/cz/qr-platba/` | `cz/qr-platba/index.html` | česká verzia generátora QR platby |
+| `/cz/vzor-faktury/` | `cz/vzor-faktury/index.html` | česká verzia vzoru faktúry (CZ ukážka, Kč) |
 
 Pravidlá sú v `_redirects` a `_headers` (Cloudflare Pages). Landing page presmeruje odkazy z e-mailov Supabase (`#access_token`, `?code=`) do `/app`, prihlásenému používateľovi ukáže „Otvoriť aplikáciu“.
 
