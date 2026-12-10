@@ -85,6 +85,8 @@ html body #invoiceForm .invoice-totals { background: none !important; border: 0 
   html[lang="sk"] body .app .invoice-table td:nth-child(3)::before { content: "· do " !important; margin: 0 4px 0 -8px; }
   html[lang="cz"] body .app .invoice-table td:nth-child(3)::before { content: "· do " !important; margin: 0 4px 0 -8px; }
   html body .app .invoice-table td.data-empty { grid-column: 1 / -1 !important; grid-area: auto !important; }
+  html body .app .invoice-table tr:has(> td.data-empty) { display: block !important; padding: 0 !important; cursor: default; }
+  html body .app .invoice-table td.data-empty { display: block !important; width: 100% !important; min-width: 0 !important; padding: 32px 20px !important; white-space: normal !important; overflow: visible !important; text-overflow: clip !important; }
 
   /* Hľadanie cez celú šírku, export na telefóne netreba, filtre v jednom riadku. */
   html body .app .panel-head.pro-tools-only { display: block !important; }
@@ -149,3 +151,9 @@ html body .app .btn[data-add-contribution]{background:var(--n-surface,#fff)!impo
 html body .app .btn[data-add-contribution]:hover{background:var(--n-surface-2,#f4f6fa)!important}
 .app .client-row{position:relative}
 .app .client-row-actions .pro-icon-btn{position:absolute;top:12px;right:12px;margin:0}
+
+/* Prázdný stav seznamu faktur: vždy zarovnaný na střed, text se zalamuje, tlačítko drží obsah. */
+.app .invoice-empty { display: flex; flex-direction: column; align-items: center; gap: 8px; max-width: 360px; margin: 0 auto; padding: 24px 0; text-align: center; white-space: normal; }
+.app .invoice-empty strong, .app .invoice-empty p { margin: 0; max-width: 100%; white-space: normal; overflow-wrap: anywhere; text-align: center; }
+.app .invoice-empty .btn { flex: none; width: auto; min-width: 0; max-width: 100%; margin-top: 12px; padding-inline: 18px; white-space: normal; text-align: center; }
+.app .invoice-empty-icon { display: grid; place-items: center; flex: none; width: 56px; height: 56px; border-radius: 50%; background: var(--n-accent-soft, #EEF1FD); color: var(--n-accent, #3157D5); margin-bottom: 4px; }
