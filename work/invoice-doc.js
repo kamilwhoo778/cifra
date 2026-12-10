@@ -31,7 +31,7 @@
     const issued = inv.issued_on || inv.issued;
     return {
       t, p, inv,
-      supplier: { name: p.company_name || p.full_name || "", lines: [...addr(p), ...ids(p)], contact: [p.email || state.session?.user?.email, p.phone].filter(Boolean).join(" · ") },
+      supplier: { name: p.company_name || p.full_name || "", lines: [...addr(p), ...ids(p), p.registry].filter(Boolean), contact: [p.email || state.session?.user?.email, p.phone].filter(Boolean).join(" · ") },
       customer: { name: inv.customer || "", lines: [...addr(c), ...ids(c)], contact: inv.customer_email || c.email || "" },
       dates: [[t.issued, invoiceDate(inv, issued)], [t.delivered, invoiceDate(inv, inv.delivered_on || issued)], [t.due, invoiceDate(inv, inv.due_on || inv.due)], [t.vs, inv.variable_symbol || inv.number]],
       items: (items.length ? items : [{ description: t.noItems, quantity: "", unit_price: "", total: "" }]).map((x) => ({

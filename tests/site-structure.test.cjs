@@ -65,3 +65,14 @@ test("invoice document: no status pill or app mark, legal dates and supplier che
   assert.doesNotMatch(doc, /invoice-status|brandMark|NACAS_BRAND_ICON/);
   assert.match(fs.readFileSync("app.html", "utf8"), /doc-pay-info/);
 });
+
+test("invoice legal fields and smooth flows are wired", () => {
+  const core = fs.readFileSync("work/cifra-core.js", "utf8");
+  assert.match(core, /delivered_on:inv\.delivered_on\|\|inv\.issued_on/);
+  assert.match(core, /name="registry"/);
+  assert.match(fs.readFileSync("supabase/migrations/20261210_invoice_legal_fields.sql", "utf8"), /add column if not exists delivered_on date/);
+  const app = fs.readFileSync("app.html", "utf8");
+  assert.match(app, /invoice-preview-doc/);
+  assert.match(app, /undo-toast/);
+  assert.match(app, /invoice-draft/);
+});

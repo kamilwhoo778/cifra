@@ -389,3 +389,16 @@ fieldset.field{border:0;margin:0;padding:0}
   .footer{padding-bottom:96px}
 }
 @media (prefers-reduced-motion:reduce){.track-fill,.track-rail,.cta-bar{transition:none}}
+
+/* Karta faktúry v hero: jedna čistá karta bez falošnej kópie za ňou, mäkký tieň, zarovnaný spodok. */
+.paper-stack::before{display:none}
+.sheet-doc{box-shadow:0 1px 2px rgb(23 32 51 / 6%),0 16px 40px -16px rgb(23 32 51 / 20%)}
+.doc-foot{align-items:center}
+.doc-total{letter-spacing:-.015em;word-spacing:.08em}
+/* Časová os má pod kartou miesto aj pre zelený popis „x dní pred splatnosťou“. */
+.track{margin-top:72px}
+.track-early{top:-34px}
+/* Cena: obe stĺpce zarovnané na stred voči sebe. */
+.price-grid{align-items:center}
+.price{font-size:clamp(64px,9vw,112px)}
+@media (max-width:900px){.track{margin-top:76px}.price-grid{gap:32px}}
