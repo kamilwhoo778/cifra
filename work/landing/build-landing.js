@@ -253,22 +253,23 @@ ${hero(t)}
 ${qrBand(t)}
 <section class="section" id="cena" aria-labelledby="cena-title">
   <div class="wrap">
-    <h2 id="cena-title">${esc(p.h2)}</h2>
-    <div class="price-grid">
-      <div><p class="price num">${esc(p.price)}</p><p class="price-per">${esc(p.per)}</p><a class="btn btn-primary" href="/app?mode=signup" data-cta>${esc(p.cta)}${ICON.arrow}</a></div>
+    <div class="split">
+      <div><h2 id="cena-title">${esc(p.h2)}</h2><p class="price num">${esc(p.price)}</p><p class="price-per">${esc(p.per)}</p><a class="btn btn-primary" href="/app?mode=signup" data-cta>${esc(p.cta)}${ICON.arrow}</a></div>
       <div><p class="price-lead">${esc(p.lead)}</p><ul class="checks">${p.items.map((i) => `<li>${ICON.check}<span>${esc(i)}</span></li>`).join("")}</ul></div>
     </div>
   </div>
 </section>
 <section class="section section-warm" id="otazky" aria-labelledby="otazky-title">
   <div class="wrap">
-    <h2 id="otazky-title">${esc(t.faq.h2)}</h2>
-    <div class="faq">${t.faq.items.map(([q, a]) => `<details><summary>${esc(q)}</summary><p>${esc(a)}</p></details>`).join("")}</div>
-    <details class="privacy" id="ochrana-udajov">
-      <summary>${esc(t.trust.privacyTitle)}</summary>
-      ${t.trust.privacy.map((s) => `<p>${esc(s)}</p>`).join("")}
-      <p>${esc(t.trust.contact)} <a href="mailto:kamil.hortik@gmail.com">kamil.hortik@gmail.com</a>.</p>
-    </details>
+    <div class="split">
+      <div><h2 id="otazky-title">${esc(t.faq.h2)}</h2><p class="split-note">${esc(t.lang === "cs" ? "Nenašel jsi odpověď?" : "Nenašiel si odpoveď?")} <a href="mailto:kamil.hortik@gmail.com">${esc(t.lang === "cs" ? "Napiš nám" : "Napíš nám")}</a>.</p></div>
+      <div class="faq">${t.faq.items.map(([q, a]) => `<details><summary>${esc(q)}</summary><p>${esc(a)}</p></details>`).join("")}
+      <details class="privacy" id="ochrana-udajov">
+        <summary>${esc(t.trust.privacyTitle)}</summary>
+        ${t.trust.privacy.map((s) => `<p>${esc(s)}</p>`).join("")}
+        <p>${esc(t.trust.contact)} <a href="mailto:kamil.hortik@gmail.com">kamil.hortik@gmail.com</a>.</p>
+      </details></div>
+    </div>
   </div>
 </section>
 <section class="final" aria-labelledby="final-title">
@@ -307,6 +308,8 @@ function script(t) {
 const d=document,h=location.hash,q=location.search;
 if(/access_token|refresh_token|error_description|type=recovery|type=signup|type=magiclink/.test(h)||/[?&](code|token_hash)=/.test(q)){location.replace("/app"+q+h);return}
 const reduce=matchMedia("(prefers-reduced-motion: reduce)").matches;
+const desk=!reduce&&matchMedia("(hover: hover) and (pointer: fine) and (min-width: 961px)").matches,touch=matchMedia("(pointer: coarse)").matches;
+if(desk){let left=[...d.querySelectorAll(".section>.wrap>h2,.band-grid>div,.feature,.split>div,.final .wrap>*")];const check=()=>{const lim=innerHeight*.92;left=left.filter(el=>{if(el.getBoundingClientRect().top<lim){el.classList.add("in");return false}return true});if(!left.length)removeEventListener("scroll",check)};left.forEach(el=>el.classList.add("rv-i"));d.documentElement.classList.add("rv");check();addEventListener("scroll",check,{passive:true});addEventListener("resize",check,{passive:true})}
 try{if(Object.keys(localStorage).some(k=>/^sb-.*-auth-token$/.test(k))){d.querySelectorAll("[data-cta]").forEach(a=>{a.href="/app";a.firstChild.textContent=${JSON.stringify(t.nav.open)}});d.querySelectorAll("[data-guest]").forEach(a=>a.hidden=true)}}catch(e){}
 d.addEventListener("click",e=>{if(e.target.closest('a[href^="/app"]'))try{localStorage.setItem("cifra-locale",${JSON.stringify(t.lang === "cs" ? "CZ" : "SK")})}catch(x){}});
 const nav=d.querySelector("[data-nav]"),btn=d.querySelector(".menu-btn"),sheet=d.getElementById("menu");
@@ -321,11 +324,12 @@ if(pv){const openPrivacy=()=>{if(location.hash==="#ochrana-udajov")pv.open=true}
 d.querySelectorAll("[data-open-privacy]").forEach(a=>a.addEventListener("click",()=>{pv.open=true}))}
 const demo=d.querySelector("[data-demo]");
 if(demo){const fill=demo.querySelector(".track-fill");const paid=()=>demo.classList.add("is-paid");
-if(reduce||!("IntersectionObserver"in window)){demo.classList.add("is-run");paid()}else{fill.addEventListener("transitionend",paid,{once:true});const io=new IntersectionObserver(es=>{if(es.some(e=>e.isIntersecting)){io.disconnect();setTimeout(()=>demo.classList.add("is-run"),400)}},{threshold:.4});io.observe(demo)}}
-const bar=d.querySelector("[data-cta-bar]"),heroCta=d.querySelector(".hero .btn-primary"),fin=d.querySelector(".final");
-if(bar&&heroCta&&"IntersectionObserver"in window){const seen=new Set();const upd=()=>{const show=!seen.has("hero")&&!seen.has("final");bar.classList.toggle("is-on",show);bar.setAttribute("aria-hidden",!show);bar.querySelector("a").tabIndex=show?0:-1};
-const bo=new IntersectionObserver(es=>{es.forEach(e=>{const k=e.target===heroCta?"hero":"final";e.isIntersecting?seen.add(k):seen.delete(k)});upd()});bo.observe(heroCta);if(fin)bo.observe(fin)}
+if(reduce||touch||!("IntersectionObserver"in window)){demo.classList.add("is-run");paid()}else{fill.addEventListener("transitionend",paid,{once:true});const io=new IntersectionObserver(es=>{if(es.some(e=>e.isIntersecting)){io.disconnect();setTimeout(()=>demo.classList.add("is-run"),400)}},{threshold:.4});io.observe(demo)}}
+const bar=d.querySelector("[data-cta-bar]"),heroCta=d.querySelector(".hero .btn-primary");
+if(bar&&heroCta&&"IntersectionObserver"in window){const seen=new Set();const upd=()=>{const show=!seen.size;bar.classList.toggle("is-on",show);bar.setAttribute("aria-hidden",!show);bar.querySelector("a").tabIndex=show?0:-1};
+const bo=new IntersectionObserver(es=>{es.forEach(e=>{e.isIntersecting?seen.add(e.target):seen.delete(e.target)});upd()});d.querySelectorAll("main [data-cta],.final,.footer").forEach(x=>bo.observe(x))}
 const qd=d.querySelector("[data-qr-demo]");
+if(qd&&touch){let x0=null,y0=0;qd.addEventListener("touchstart",e=>{x0=e.touches[0].clientX;y0=e.touches[0].clientY},{passive:true});qd.addEventListener("touchend",e=>{if(x0===null)return;const dx=e.changedTouches[0].clientX-x0,dy=e.changedTouches[0].clientY-y0;x0=null;if(Math.abs(dx)>40&&Math.abs(dx)>Math.abs(dy)*1.5){const off=d.querySelector('[data-qr][aria-pressed="false"]');if(off)off.click()}},{passive:true});const cap=qd.querySelector(".qr-cap");if(cap)cap.textContent+=${JSON.stringify(t.lang === "cs" ? " · potáhni prstem pro druhou zemi" : " · potiahni prstom pre druhú krajinu")}}
 if(qd){const data={sk:JSON.parse(qd.dataset.sk),cz:JSON.parse(qd.dataset.cz)};
 d.querySelectorAll("[data-qr]").forEach(b=>b.addEventListener("click",()=>{const v=data[b.dataset.qr];d.querySelectorAll("[data-qr]").forEach(x=>x.setAttribute("aria-pressed",x===b));qd.classList.add("is-swapping");setTimeout(()=>{qd.querySelector("[data-qr-svg]").innerHTML=v.svg;["name","cur","acc"].forEach(k=>qd.querySelector('[data-k="'+k+'"]').textContent=v[k]);qd.classList.remove("is-swapping")},reduce?0:180)}))}
 })();`;

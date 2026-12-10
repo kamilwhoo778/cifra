@@ -393,7 +393,58 @@ fieldset.field{border:0;margin:0;padding:0}
 .sheet-doc{box-shadow:0 1px 2px rgb(23 32 51 / 6%),0 16px 40px -16px rgb(23 32 51 / 20%)}
 .doc-foot{align-items:center}
 .doc-total{letter-spacing:-.015em;word-spacing:.08em}
-/* Cena: obe stĺpce zarovnané na stred voči sebe. */
-.price-grid{align-items:center}
-.price{font-size:clamp(64px,9vw,112px)}
-@media (max-width:900px){.price-grid{gap:32px}}
+
+/* ---------- Jednotný rytmus sekcií ----------
+   Každá sekcia: nadpis → rovnaká medzera → obsah. Dvojstĺpcové sekcie (Cena, Otázky)
+   zdieľajú rovnakú mriežku, takže pravý stĺpec začína v oboch na rovnakom mieste. */
+:root{--head-gap:clamp(40px,5vw,64px)}
+.feature-list{margin-top:var(--head-gap)}
+.split{display:grid;grid-template-columns:minmax(0,5fr) minmax(0,7fr);gap:var(--head-gap) clamp(40px,7vw,112px);align-items:start}
+.split h2{max-width:12ch}
+.split .price{margin-top:var(--head-gap);font-size:clamp(72px,9vw,112px)}
+.split-note{margin-top:20px;color:var(--ink-2);max-width:32ch}
+.split-note a{color:var(--blue);font-weight:600;text-underline-offset:3px}
+.split .price-lead{margin-bottom:16px;padding-top:6px}
+.split .faq{margin-top:0;max-width:none}
+/* Ochrana údajov je posledná otázka v zozname, nie osamelý odkaz pod ním. */
+.faq .privacy{margin:0;max-width:none;font-size:inherit;color:inherit}
+.faq .privacy summary::after{border:0;transform:none}
+.faq .privacy[open] summary::after{transform:rotate(45deg)}
+.faq .privacy p{margin:0;padding:0 0 16px;font-size:16px}
+.faq .privacy p:last-child{padding-bottom:24px}
+/* Karta s QR: popis pod kódom zarovnaný na stred ako pri faktúre. */
+.qr-card .qr-cap{text-align:center}
+@media (max-width:960px){
+  .split{grid-template-columns:1fr}
+  .split h2{max-width:none}
+}
+@media (max-width:640px){
+  /* Hero na mobile: tlačidlo cez celú šírku, pod ním všetko na jednej osi. */
+  .hero-note{justify-content:center}
+  .split .price{margin-top:24px}
+}
+
+/* ---------- Počítač: jemné odhalenie obsahu pri scrollovaní (iba myš, široká obrazovka, bez obmedzenia pohybu) ---------- */
+.rv .rv-i{opacity:0;transform:translateY(24px);transition:opacity .7s var(--ease),transform .7s var(--ease)}
+.rv .rv-i.in{opacity:1;transform:none}
+.rv .split>.rv-i+.rv-i,.rv .band-grid>.rv-i+.rv-i,.rv .final .wrap>.rv-i+.rv-i{transition-delay:.1s}
+
+/* ---------- Dotyk: okamžitá odozva pod prstom, žiadne „prilepené“ hover stavy ---------- */
+@media (pointer:coarse){
+  a,button,summary,label{-webkit-tap-highlight-color:transparent}
+  .btn,.seg button,.menu-btn,.lang,.nav-login{transition:transform .12s ease,background-color .12s ease}
+  .btn:active{transform:scale(.97)}
+  .seg button:active{transform:scale(.95)}
+  .faq summary{transition:background-color .12s ease;margin:0 calc(var(--gutter) * -1);padding-left:var(--gutter);padding-right:var(--gutter)}
+  .faq summary:active{background:rgb(23 32 51 / 5%)}
+  .link:active,.footer li a:active,.sheet a:active{opacity:.55}
+  .qr-card{touch-action:pan-y}
+  /* Ukážka v hero je na mobile rovno v konečnom stave, nič sa nehýbe pri scrollovaní. */
+  .track-fill,.track-rail,.doc-status>.chip{transition:none}
+}
+@media (hover:none){
+  .btn-primary:hover .arrow{transform:none}
+  .tool:hover{transform:none;border-color:var(--rule)}
+  .btn-primary:hover{background:var(--blue)}
+}
+@media (pointer:coarse) and (min-width:961px){.faq summary{margin:0;padding-left:0;padding-right:0}}
