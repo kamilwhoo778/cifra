@@ -12,6 +12,14 @@ work/*
 !work/nacas-identity.css
 !work/nacas-fonts.css
 !work/landing/
+!work/app-pro.js
+!work/app-pro.css
+!work/app-polish.js
+!work/app-polish.css
+!work/app-ux.js
+!work/app-flow.js
+!work/invoice-doc.js
+!work/css-prune.js
 *.log
 node_modules/
 .env
