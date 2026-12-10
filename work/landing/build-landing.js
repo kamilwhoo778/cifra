@@ -29,6 +29,7 @@ for (const k of Object.keys(COPY)) {
 { const sk = COPY.sk.templatePage, cz = COPY.cs.templatePage;
   if (cz && !cz.sections) cz.sections = cz.sectionOrder.map((i) => ({ ...sk.sections[i], h2: cz.sectionTitles[i] })); }
 const TOOL_ALT = { qr: { sk: "/sk/qr-platba/", cs: "/qr-platba/" }, tpl: { sk: "/sk/vzor-faktury/", cs: "/vzor-faktury/" } };
+const MOTION = fs.readFileSync(path.join(__dirname, "motion.js"), "utf8").replace(/\/\*[\s\S]*?\*\//g, "").trim();
 const css = fs.readFileSync(path.join(__dirname, "landing.css"), "utf8").replace(/\/\*[\s\S]*?\*\//g, "").replace(/\s*\n\s*/g, "").trim();
 /* Slovenská a česká typografia: jednopísmenové predložky a spojky nenechávame na konci riadka. */
 const typo = (v) => String(v).replace(/(^|[\s(])([kKsSvVzZaAiIoOuU])\s+/g, "$1$2\u00a0");
@@ -309,6 +310,7 @@ const d=document,h=location.hash,q=location.search;
 if(/access_token|refresh_token|error_description|type=recovery|type=signup|type=magiclink/.test(h)||/[?&](code|token_hash)=/.test(q)){location.replace("/app"+q+h);return}
 const reduce=matchMedia("(prefers-reduced-motion: reduce)").matches;
 const desk=!reduce&&matchMedia("(hover: hover) and (pointer: fine) and (min-width: 961px)").matches,touch=matchMedia("(pointer: coarse)").matches;
+${MOTION}
 if(desk){let left=[...d.querySelectorAll(".section>.wrap>h2,.band-grid>div,.feature,.split>div,.final .wrap>*")];const check=()=>{const lim=innerHeight*.92;left=left.filter(el=>{if(el.getBoundingClientRect().top<lim){el.classList.add("in");return false}return true});if(!left.length)removeEventListener("scroll",check)};left.forEach(el=>el.classList.add("rv-i"));d.documentElement.classList.add("rv");check();addEventListener("scroll",check,{passive:true});addEventListener("resize",check,{passive:true})}
 try{if(Object.keys(localStorage).some(k=>/^sb-.*-auth-token$/.test(k))){d.querySelectorAll("[data-cta]").forEach(a=>{a.href="/app";a.firstChild.textContent=${JSON.stringify(t.nav.open)}});d.querySelectorAll("[data-guest]").forEach(a=>a.hidden=true)}}catch(e){}
 d.addEventListener("click",e=>{if(e.target.closest('a[href^="/app"]'))try{localStorage.setItem("cifra-locale",${JSON.stringify(t.lang === "cs" ? "CZ" : "SK")})}catch(x){}});
