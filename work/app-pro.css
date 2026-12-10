@@ -125,3 +125,27 @@ html body #invoiceForm .cust-pop[hidden] { display: none !important; }
   html body .app .topbar [data-profile] { display: inline-flex !important; }
 }
 html body .app .user-row { cursor: pointer; }
+
+/* IČO → doplnenie z registra */
+.ico-row{display:flex;gap:8px;align-items:stretch}
+.ico-row>input{flex:1;min-width:0}
+.ico-fetch{flex:none;border:1px solid var(--n-rule-strong,#d6d9e0);background:var(--n-surface,#fff);color:var(--n-blue,#3157d5);font:inherit;font-size:13px;font-weight:600;border-radius:10px;padding:0 12px;cursor:pointer;white-space:nowrap}
+.ico-fetch:hover{background:var(--n-surface-2,#f4f6fa)}
+.ico-fetch:disabled{opacity:.55;cursor:progress}
+.ico-note{display:block;font-size:12.5px;color:var(--n-muted,#667085);margin:-4px 0 4px;min-height:0}
+.ico-note:empty{display:none}
+.ico-note.is-error{color:var(--n-late,#c2412d)}
+
+/* Klienti / Položky / Financie */
+.app .client-row-actions{display:flex;flex-wrap:wrap;align-items:center;gap:8px}
+.app .client-row-actions .pro-icon-btn{margin-left:auto;width:36px;height:36px;padding:0;display:inline-grid;place-items:center;border-radius:10px;color:var(--n-faint,#98a2b3)}
+.app .client-row-actions .pro-icon-btn:hover{color:var(--n-late,#c2412d);background:var(--n-late-soft,#fdecea)}
+.app .pro-empty{display:grid;gap:6px;justify-items:start;text-align:left;padding:28px 26px}
+.app .pro-empty strong{color:var(--n-ink,#101828);font-size:15px;font-weight:650}
+.app .pro-empty span{color:var(--n-muted,#667085);font-size:14px;line-height:1.5;max-width:46ch}
+.app #contributionsTitle + .btn{background:var(--n-surface,#fff);color:var(--n-ink,#101828);border:1px solid var(--n-rule-strong,#d6d9e0);box-shadow:none}
+.app #contributionsTitle + .btn:hover{background:var(--n-surface-2,#f4f6fa)}
+html body .app .btn[data-add-contribution]{background:var(--n-surface,#fff)!important;color:var(--n-ink,#101828)!important;border:1px solid var(--n-rule-strong,#d6d9e0)!important;box-shadow:none!important}
+html body .app .btn[data-add-contribution]:hover{background:var(--n-surface-2,#f4f6fa)!important}
+.app .client-row{position:relative}
+.app .client-row-actions .pro-icon-btn{position:absolute;top:12px;right:12px;margin:0}

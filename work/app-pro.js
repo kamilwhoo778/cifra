@@ -134,6 +134,37 @@
     return out;
   };
 
+  /* Klienti, Položky, Financie: počet v úvode, tichšie mazanie, vecné prázdne stavy. */
+  function listPages(page) {
+    const cz = state.locale === "CZ";
+    const dir = $(".client-directory", page);
+    if (dir) {
+      const n = dir.querySelectorAll(".client-row").length, ip = $(".page-intro p", page);
+      if (n && ip) ip.textContent = cz ? plural(n, "klient", "klienti", "klientů") : plural(n, "klient", "klienti", "klientov");
+      dir.querySelectorAll(".client-row-actions [data-delete]").forEach((b) => {
+        if (b.dataset.pro) return;
+        b.dataset.pro = "1";
+        const label = b.textContent.trim();
+        b.setAttribute("aria-label", label); b.title = label;
+        b.classList.add("pro-icon-btn");
+        [...b.childNodes].forEach((node) => { if (node.nodeType === 3) node.textContent = ""; });
+      });
+    }
+    page.querySelectorAll(".data-empty").forEach((el) => {
+      if (el.dataset.pro || el.closest("table") || el.querySelector(".invoice-empty")) return;
+      const items = !dir && /polo/i.test(el.textContent);
+      const clients = Boolean(dir) || /klient|odb/i.test(el.textContent);
+      if (!items && !clients) return;
+      el.dataset.pro = "1";
+      el.classList.add("pro-empty");
+      el.innerHTML = items
+        ? (cz ? "<strong>Ulož si služby, které fakturuješ často</strong><span>Při nové faktuře je vybereš ze seznamu a cena se doplní sama.</span>" : "<strong>Ulož si služby, ktoré fakturuješ často</strong><span>Pri novej faktúre ich vyberieš zo zoznamu a cena sa doplní sama.</span>")
+        : (cz ? "<strong>Odběratele zadáš jen jednou</strong><span>Napíšeš IČO, údaje se doplní z ARES a u další faktury je jen vybereš.</span>" : "<strong>Odberateľov zadáš len raz</strong><span>Napíšeš IČO, údaje sa doplnia z registra a pri ďalšej faktúre ich už len vyberieš.</span>");
+    });
+  }
+  const proSync = syncRuntimeCopyV4;
+  syncRuntimeCopyV4 = function () { const out = proSync.apply(this, arguments); const page = $(".page"); if (page) listPages(page); return out; };
+
   const proRender = renderView;
   renderView = function (kind) {
     const out = proRender.apply(this, arguments);
@@ -141,6 +172,7 @@
     if (page) {
       if (kind === "dashboard") dashboardSummary(page);
       if (kind === "invoices") invoicesPage(page);
+      listPages(page);
     }
     syncAvatar();
     return out;
@@ -193,6 +225,73 @@
     e.stopPropagation();
     $("[data-profile]")?.click();
   });
+
+  /* IČO → doplnenie firmy z ARES (CZ) / registra právnických osôb (SK) cez /api/firma. */
+  function icoLookup(input) {
+    if (input.dataset.lookup) return;
+    const form = input.form;
+    if (!form || !(form.elements.company_name || form.elements.name)) return;
+    input.dataset.lookup = "1";
+    const cz = () => state.locale === "CZ";
+    const label = input.closest("label") || input.parentElement;
+    // V karte klienta ide IČO ako prvé: zadáš ho a zvyšok sa doplní.
+    if (!form.elements.company_name) { const first = form.elements.name?.closest("label"); if (first && first !== label) first.before(label); }
+    const row = document.createElement("span");
+    row.className = "ico-row";
+    input.replaceWith(row);
+    row.append(input);
+    const btn = document.createElement("button");
+    btn.type = "button";
+    btn.className = "ico-fetch";
+    btn.textContent = cz() ? "Načíst z ARES" : "Načítať z registra";
+    row.append(btn);
+    const note = document.createElement("small");
+    note.className = "ico-note";
+    note.setAttribute("aria-live", "polite");
+    label.after(note);
+    const set = (name, value) => {
+      const el = form.elements[name];
+      if (!el || !value || el.value === value) return;
+      el.value = value;
+      el.dispatchEvent(new Event("input", { bubbles: true }));
+      el.dispatchEvent(new Event("change", { bubbles: true }));
+    };
+    let busy = false;
+    const run = async (auto) => {
+      const ico = input.value.replace(/\s/g, "");
+      if (!/^\d{6,8}$/.test(ico)) { if (!auto) note.textContent = cz() ? "IČO má 6–8 číslic." : "IČO má 6–8 číslic."; return; }
+      if (busy) return;
+      busy = true; btn.disabled = true; note.className = "ico-note"; note.textContent = cz() ? "Hledám v registru…" : "Hľadám v registri…";
+      try {
+        const country = /^(cz|česk|cesk)/i.test(form.elements.country?.value || "") ? "CZ" : /^(sk|slov)/i.test(form.elements.country?.value || "") ? "SK" : state.locale;
+        const res = await fetch(`/api/firma?ico=${ico}&country=${country}`, { headers: { Accept: "application/json" } });
+        const d = await res.json().catch(() => ({}));
+        if (!res.ok) {
+          note.classList.add("is-error");
+          note.textContent = res.status === 404 ? (cz() ? "Firmu s tímto IČO jsme v registru nenašli." : "Firmu s týmto IČO sme v registri nenašli.")
+            : (cz() ? "Registr teď neodpovídá, vyplň údaje ručně." : "Register teraz neodpovedá, vyplň údaje ručne.");
+          return;
+        }
+        set(form.elements.company_name ? "company_name" : "name", d.name);
+        set("address", d.street); set("city", d.city); set("zip", d.zip); set("dic", d.dic);
+        set("country", d.country === "CZ" ? "Česko" : "Slovensko");
+        note.textContent = (cz() ? "Doplněno z " : "Doplnené z ") + (d.source === "ARES" ? "ARES" : (cz() ? "registru právnických osob SR" : "registra právnických osôb")) + (d.dissolved ? (cz() ? " · firma je zaniklá" : " · firma zanikla") : "");
+        if (d.dissolved) note.classList.add("is-error");
+      } catch (e) {
+        note.classList.add("is-error");
+        note.textContent = cz() ? "Nepodařilo se spojit s registrem." : "Nepodarilo sa spojiť s registrom.";
+      } finally { busy = false; btn.disabled = false; }
+    };
+    btn.addEventListener("click", () => run(false));
+    input.addEventListener("keydown", (e) => { if (e.key === "Enter") { e.preventDefault(); run(false); } });
+    input.addEventListener("change", () => {
+      const nameEl = form.elements.company_name || form.elements.name;
+      if (nameEl && !nameEl.value.trim()) run(true);
+    });
+  }
+  const scanIco = () => document.querySelectorAll('input[name="ico"]:not([data-lookup])').forEach(icoLookup);
+  new MutationObserver(scanIco).observe(document.body, { childList: true, subtree: true });
+  scanIco();
 
   syncAvatar();
 })();

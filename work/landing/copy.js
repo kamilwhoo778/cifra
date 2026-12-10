@@ -38,7 +38,7 @@ module.exports = {
       h2: "Prvá faktúra ešte dnes",
       items: [
         ["Vytvor účet", "E-mailom alebo cez Google. Platobnú kartu nepotrebuješ."],
-        ["Doplň firmu a účet", "IČO, adresa a číslo účtu. Zadávaš ich iba raz."],
+        ["Doplň firmu a účet", "Zadaj IČO a názov s adresou doplníme z registra. Pridáš číslo účtu a hotovo."],
         ["Vystav a pošli", "Skontroluj náhľad, stiahni PDF alebo ho pošli klientovi e-mailom."]
       ]
     },
@@ -107,7 +107,7 @@ module.exports = {
       h2: "První faktura ještě dnes",
       items: [
         ["Vytvoř účet", "E-mailem nebo přes Google. Platební kartu nepotřebuješ."],
-        ["Doplň firmu a účet", "IČO, adresa a číslo účtu. Zadáváš je jen jednou."],
+        ["Doplň firmu a účet", "Zadej IČO a název s adresou doplníme z ARES. Přidáš číslo účtu a hotovo."],
         ["Vystav a pošli", "Zkontroluj náhled, stáhni PDF nebo ho pošli klientovi e-mailem."]
       ]
     },
