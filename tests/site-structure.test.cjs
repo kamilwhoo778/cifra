@@ -48,3 +48,11 @@ test("one brand mark everywhere", () => {
   assert.doesNotMatch(fs.readFileSync("brand.css", "utf8"), /\.brand::before/);
   assert.ok(fs.existsSync("favicon.svg"));
 });
+
+test("app: screens have addresses, Ctrl+K search and one design system", () => {
+  const app = fs.readFileSync("app.html", "utf8");
+  assert.match(app, /faktura\/"\s*\+\s*id/);
+  assert.match(app, /class="cmdk-panel"/);
+  assert.match(app, /--r-control:\s*10px/);
+  assert.doesNotMatch(app, /ui-monospace/);
+});

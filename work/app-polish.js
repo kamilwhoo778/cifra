@@ -125,3 +125,8 @@
   if (document.readyState === "loading") document.addEventListener("DOMContentLoaded", run); else run();
   window.addEventListener("load", run);
 })();
+/* Len pre lokálny vývoj: ?local=1 na localhoste otvorí aplikáciu bez prihlásenia s dátami v prehliadači. */
+if (/^(localhost|127\.0\.0\.1)$/.test(location.hostname) && new URLSearchParams(location.search).has("local")) {
+  const open = () => { show(app); loadData(); };
+  setTimeout(open, 300); setTimeout(() => { if (app.classList.contains("hidden")) open(); }, 2500);
+}
