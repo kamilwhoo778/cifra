@@ -295,7 +295,7 @@ if(/access_token|refresh_token|error_description|type=recovery|type=signup|type=
 const reduce=matchMedia("(prefers-reduced-motion: reduce)").matches;
 const desk=!reduce&&matchMedia("(hover: hover) and (pointer: fine) and (min-width: 961px)").matches,touch=matchMedia("(pointer: coarse)").matches;
 ${MOTION}
-if(desk){let left=[...d.querySelectorAll(".section>.wrap>h2,.band-grid>div,.feature,.split>div,.steps li,.qr-card")];const check=()=>{const lim=innerHeight*.85;left.forEach(el=>el.classList.toggle("in",el.getBoundingClientRect().top<lim))};left.forEach(el=>el.classList.add("rv-i"));d.documentElement.classList.add("rv");check();addEventListener("scroll",check,{passive:true});addEventListener("resize",check,{passive:true})}
+if(!reduce){let left=[...d.querySelectorAll(".section>.wrap>h2,.band-grid>div,.feature,.split>div,.steps li,.qr-card")];const check=()=>{const lim=innerHeight*.85;left.forEach(el=>el.classList.toggle("in",el.getBoundingClientRect().top<lim))};left.forEach(el=>el.classList.add("rv-i"));d.documentElement.classList.add("rv");check();addEventListener("scroll",check,{passive:true});addEventListener("resize",check,{passive:true})}
 try{if(Object.keys(localStorage).some(k=>/^sb-.*-auth-token$/.test(k))){d.querySelectorAll("[data-cta]").forEach(a=>{a.href="/app";a.firstChild.textContent=${JSON.stringify(t.nav.open)}});d.querySelectorAll("[data-guest]").forEach(a=>a.hidden=true)}}catch(e){}
 d.addEventListener("click",e=>{if(e.target.closest('a[href^="/app"]'))try{localStorage.setItem("cifra-locale",${JSON.stringify(t.lang === "cs" ? "CZ" : "SK")})}catch(x){}});
 const nav=d.querySelector("[data-nav]"),btn=d.querySelector(".menu-btn"),sheet=d.getElementById("menu");

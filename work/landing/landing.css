@@ -479,3 +479,7 @@ fieldset.field{border:0;margin:0;padding:0}
   .final .hero-cta{margin-top:24px}
   .footer{padding-top:40px}
 }
+
+/* Rewind: pri scrolle hore sa prvky skryjú takmer okamžite, bez oneskorení. */
+.rv .rv-i:not(.in){transition-duration:.12s!important;transition-delay:0s!important;transition-timing-function:cubic-bezier(.5,0,.75,0)!important}
+.rv .rv-i:not(.in) .w>span{transition-duration:.12s!important;transition-delay:0s!important;transition-timing-function:cubic-bezier(.5,0,.75,0)!important}
