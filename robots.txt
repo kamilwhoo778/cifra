@@ -1,3 +1,4 @@
+# Načas · všetky práva vyhradené
 User-agent: *
 Allow: /
 Disallow: /app

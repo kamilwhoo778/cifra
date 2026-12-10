@@ -472,7 +472,7 @@ function build() {
     fs.mkdirSync(path.dirname(path.join(ROOT, f)), { recursive: true });
     fs.writeFileSync(path.join(ROOT, f), html);
   }
-  fs.writeFileSync(path.join(ROOT, "robots.txt"), `User-agent: *\nAllow: /\nDisallow: /app\nDisallow: /faktura/\n\nSitemap: ${SITE}/sitemap.xml\n`);
+  fs.writeFileSync(path.join(ROOT, "robots.txt"), `# Načas · všetky práva vyhradené\nUser-agent: *\nAllow: /\nDisallow: /app\nDisallow: /faktura/\n\nSitemap: ${SITE}/sitemap.xml\n`);
   const today = new Date().toISOString().slice(0, 10);
   const alt = `\n    <xhtml:link rel="alternate" hreflang="cs" href="${SITE}/"/>\n    <xhtml:link rel="alternate" hreflang="sk" href="${SITE}/sk/"/>\n    <xhtml:link rel="alternate" hreflang="x-default" href="${SITE}/"/>`;
   const url = (loc, withAlt) => `  <url>\n    <loc>${SITE}${loc}</loc>\n    <lastmod>${today}</lastmod>${withAlt ? alt : ""}\n  </url>`;
