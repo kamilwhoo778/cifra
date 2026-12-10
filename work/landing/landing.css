@@ -474,9 +474,15 @@ fieldset.field{border:0;margin:0;padding:0}
 }
 
 
-/* Animácie ovláda scroll: --p (0–1) je poloha prvku v obraze, --d smer (1 zdola, -1 zhora). Bez časovania, takže scroll hore animáciu presne vráti. */
-.rv .rv-i{--p:0;--d:1;opacity:clamp(0,calc(var(--p) * 1.4),1);transform:translate3d(0,calc((1 - var(--p)) * 48px * var(--d)),0);will-change:transform,opacity}
+/* Odkrytie pri scrolle: prvok sa raz plynulo objaví, keď vstúpi do obrazu (oneskorenie --s dáva postupné vstupy). Bez JS alebo pri reduced motion je všetko viditeľné. */
+.rv .rv-i{opacity:0;transform:translate3d(0,28px,0);transition:opacity .75s var(--ease,cubic-bezier(.22,1,.36,1)) calc(var(--s,0) * 90ms),transform .9s var(--ease,cubic-bezier(.22,1,.36,1)) calc(var(--s,0) * 90ms)}
+.rv .rv-i.is-in{opacity:1;transform:none}
+.rv .rv-i.is-now{transition:none}
 .rv h2.rv-i{opacity:1;transform:none}
 .rv .w{display:inline-block;overflow:hidden;vertical-align:top;padding-bottom:.1em;margin-bottom:-.1em}
-.rv .w>span{--q:clamp(0,calc(var(--p) * 1.6 - var(--i,0) * .1),1);display:inline-block;transform:translate3d(0,calc((1 - var(--q)) * 110% * var(--d)),0)}
-.rv .qr-card.rv-i{opacity:1;transform:perspective(1200px) rotateX(calc((1 - var(--p)) * 18deg * var(--d))) scale(calc(.88 + var(--p) * .12))}
+.rv .w>span{display:inline-block;transform:translate3d(0,110%,0);transition:transform .85s var(--ease,cubic-bezier(.22,1,.36,1)) calc(var(--i,0) * 55ms)}
+.rv h2.is-in .w>span,.rv h2.is-now .w>span{transform:none}
+.rv .qr-card.rv-i{transform:translate3d(0,40px,0) scale(.96)}
+.rv .qr-card.rv-i.is-in{transform:none}
+.rv .steps li.rv-i{transition-delay:calc(var(--s,0) * 140ms)}
+.rv .tool.is-in:hover{transform:translateY(-2px)}

@@ -87,6 +87,7 @@ function head(t, { title, description, canonical, noindex = false, alternates = 
 <html lang="${t.lang}">
 <head>
 <meta charset="utf-8">
+<script>if(!matchMedia("(prefers-reduced-motion: reduce)").matches&&"IntersectionObserver"in window)document.documentElement.classList.add("rv")</script>
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>${esc(title)}</title>
 <meta name="description" content="${esc(description)}">
@@ -295,7 +296,7 @@ if(/access_token|refresh_token|error_description|type=recovery|type=signup|type=
 const reduce=matchMedia("(prefers-reduced-motion: reduce)").matches;
 const desk=!reduce&&matchMedia("(hover: hover) and (pointer: fine) and (min-width: 961px)").matches,touch=matchMedia("(pointer: coarse)").matches;
 ${MOTION}
-if(!reduce){let left=[...d.querySelectorAll(".section>.wrap>h2,.band-grid>div,.feature,.split>div,.steps li,.qr-card")];let raf=0;const c=v=>v<0?0:v>1?1:v;const check=()=>{raf=0;const h=innerHeight;left.forEach(el=>{const r=el.getBoundingClientRect();if(r.bottom<-h||r.top>2*h)return;const a=c((h-r.top)/(h*.18)),b=c(r.bottom/(h*.12));let p=Math.min(a,b);if(el.dataset.i)p=c(p*1.5-el.dataset.i*.25);el.style.setProperty("--p",p.toFixed(3));el.style.setProperty("--d",a<=b?"1":"-1")})};const req=()=>{if(!raf)raf=requestAnimationFrame(check)};left.forEach(el=>el.classList.add("rv-i"));d.documentElement.classList.add("rv");check();addEventListener("scroll",req,{passive:true});addEventListener("resize",req,{passive:true})}
+if(!reduce&&"IntersectionObserver"in window){const sel=".hero-grid>*,.facts li,.section>.wrap>h2,.section-head>*,.feature-copy,.feature .out,.feature>div,.band-grid>div,.steps li,.qr-card,.price-grid>*,.tool,.faq details,.cta-box,.page-hero .wrap>*,.prose>*,.split>div,.inv-grid>*";const els=[...new Set(d.querySelectorAll(sel))].filter(e=>!e.closest(".nav,.sheet,.cta-bar,.footer"));els.forEach(e=>e.classList.add("rv-i"));d.documentElement.classList.add("rv");const show=(e,k)=>{e.style.setProperty("--s",Math.min(k,5));e.classList.add("is-in");io.unobserve(e)};const io=new IntersectionObserver(es=>{let k=0;es.forEach(en=>{if(!en.isIntersecting&&en.boundingClientRect.top>=0)return;if(!en.isIntersecting){en.target.classList.add("is-in","is-now");io.unobserve(en.target);return}show(en.target,k++)})},{threshold:.12,rootMargin:"0px 0px -6% 0px"});els.forEach(e=>io.observe(e));setTimeout(()=>els.forEach(e=>e.classList.add("is-in")),6000)}
 try{if(Object.keys(localStorage).some(k=>/^sb-.*-auth-token$/.test(k))){d.querySelectorAll("[data-cta]").forEach(a=>{a.href="/app";a.firstChild.textContent=${JSON.stringify(t.nav.open)}});d.querySelectorAll("[data-guest]").forEach(a=>a.hidden=true)}}catch(e){}
 d.addEventListener("click",e=>{if(e.target.closest('a[href^="/app"]'))try{localStorage.setItem("cifra-locale",${JSON.stringify(t.lang === "cs" ? "CZ" : "SK")})}catch(x){}});
 const nav=d.querySelector("[data-nav]"),btn=d.querySelector(".menu-btn"),sheet=d.getElementById("menu");
