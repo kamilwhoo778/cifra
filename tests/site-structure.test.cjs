@@ -4,7 +4,7 @@ const fs = require("node:fs");
 const { qrToolPage, templatePageHtml, COPY } = require("../work/landing/build-landing.js");
 
 test("tool pages: one h1, own canonical, breadcrumb schema, app CTA", () => {
-  for (const [html, p] of [[qrToolPage(COPY.sk), "/qr-platba/"], [templatePageHtml(COPY.sk), "/vzor-faktury/"]]) {
+  for (const [html, p] of [[qrToolPage(COPY.cs), "/qr-platba/"], [templatePageHtml(COPY.cs), "/vzor-faktury/"], [qrToolPage(COPY.sk), "/sk/qr-platba/"], [templatePageHtml(COPY.sk), "/sk/vzor-faktury/"]]) {
     assert.equal((html.match(/<h1[\s>]/g) || []).length, 1);
     assert.match(html, new RegExp(`<link rel="canonical" href="https://nacas.pages.dev${p}">`));
     assert.match(html, /"BreadcrumbList"/);
@@ -75,4 +75,16 @@ test("invoice legal fields and smooth flows are wired", () => {
   assert.match(app, /invoice-preview-doc/);
   assert.match(app, /undo-toast/);
   assert.match(app, /invoice-draft/);
+});
+
+test("Czech is the main version at /, Slovak under /sk/, old /cz/ links redirect", () => {
+  const home = fs.readFileSync("index.html", "utf8");
+  assert.match(home, /<html lang="cs">/);
+  assert.match(fs.readFileSync("sk/index.html", "utf8"), /<html lang="sk">/);
+  assert.match(fs.readFileSync("_redirects", "utf8"), /^\/cz\/\*\s+\/:splat\s+301/m);
+  assert.doesNotMatch(home, /track-early|dní před splatností/);
+});
+
+test("deploy output keeps the Slovak pages", () => {
+  assert.match(fs.readFileSync("work/build.js", "utf8"), /const keep=\[[^\]]*'sk'/);
 });

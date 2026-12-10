@@ -1,5 +1,5 @@
 /* Načas · generátor statického marketingového webu:
-   landing SK (/) a CZ (/cz/), nástroje /qr-platba/ a /vzor-faktury/, 404, robots.txt a sitemap.xml.
+   landing CZ (/) a SK (/sk/), nástroje /qr-platba/, /vzor-faktury/ a ich SK verzie pod /sk/, 404, robots.txt a sitemap.xml.
    Volá ho work/build.js. Bez frameworku: čisté HTML, CSS inline, pár kB JavaScriptu. */
 const fs = require("fs");
 const path = require("path");
@@ -15,8 +15,8 @@ for (const k of Object.keys(BASE)) {
 }
 /* Menej je viac: krátky hero, dve funkcie + QR, 4 body v cene, 4 otázky. */
 const LEAD = {
-  sk: "Faktúra s QR kódom za pár minút. Klient ho naskenuje v banke a zaplatí bez prepisovania čísel.",
-  cs: "Faktura s QR kódem za pár minut. Klient ho naskenuje v bance a zaplatí bez přepisování čísel."
+  sk: "Vyplníš odberateľa a položky, Načas doplní QR platbu, DPH aj splatnosť. Klient zaplatí jedným naskenovaním v banke.",
+  cs: "Vyplníš odběratele a položky, Načas doplní QR platbu, DPH i splatnost. Klient zaplatí jedním naskenováním v bance."
 };
 for (const k of Object.keys(COPY)) {
   const c = COPY[k];
@@ -28,7 +28,7 @@ for (const k of Object.keys(COPY)) {
 /* CZ vzor faktúry: rovnaké zákonné body, české poradie a nadpisy. */
 { const sk = COPY.sk.templatePage, cz = COPY.cs.templatePage;
   if (cz && !cz.sections) cz.sections = cz.sectionOrder.map((i) => ({ ...sk.sections[i], h2: cz.sectionTitles[i] })); }
-const TOOL_ALT = { qr: { sk: "/qr-platba/", cs: "/cz/qr-platba/" }, tpl: { sk: "/vzor-faktury/", cs: "/cz/vzor-faktury/" } };
+const TOOL_ALT = { qr: { sk: "/sk/qr-platba/", cs: "/qr-platba/" }, tpl: { sk: "/sk/vzor-faktury/", cs: "/vzor-faktury/" } };
 const css = fs.readFileSync(path.join(__dirname, "landing.css"), "utf8").replace(/\/\*[\s\S]*?\*\//g, "").replace(/\s*\n\s*/g, "").trim();
 /* Slovenská a česká typografia: jednopísmenové predložky a spojky nenechávame na konci riadka. */
 const typo = (v) => String(v).replace(/(^|[\s(])([kKsSvVzZaAiIoOuU])\s+/g, "$1$2\u00a0");
@@ -91,9 +91,9 @@ function head(t, { title, description, canonical, noindex = false, alternates = 
 ${noindex ? '<meta name="robots" content="noindex">' : `<link rel="canonical" href="${canonical}">${alternates && typeof alternates === "object" ? `
 <link rel="alternate" hreflang="sk" href="${SITE}${alternates.sk}">
 <link rel="alternate" hreflang="cs" href="${SITE}${alternates.cs}">
-<link rel="alternate" hreflang="x-default" href="${SITE}${alternates.sk}">` : alternates ? `
-<link rel="alternate" hreflang="sk" href="${SITE}/">
-<link rel="alternate" hreflang="cs" href="${SITE}/cz/">
+<link rel="alternate" hreflang="x-default" href="${SITE}${alternates.cs}">` : alternates ? `
+<link rel="alternate" hreflang="cs" href="${SITE}/">
+<link rel="alternate" hreflang="sk" href="${SITE}/sk/">
 <link rel="alternate" hreflang="x-default" href="${SITE}/">` : ""}`}
 <meta name="theme-color" content="#f6f5f1">
 <meta name="color-scheme" content="light">
@@ -162,7 +162,7 @@ function invoiceDoc(t) {
 
 function hero(t) {
   const d = t.demo;
-  const h1 = esc(t.hero.h1).replace(/Načas\.$/, '<span class="stop">Načas.</span>');
+  const h1 = esc(t.hero.h1).replace(/^(.+?\.)\s(.+)$/, '$1<br><span class="stop">$2</span>');
   return `<section class="hero" aria-labelledby="hero-title">
   <div class="wrap hero-grid">
     <div>
@@ -178,7 +178,6 @@ function hero(t) {
       ${invoiceDoc(t)}
       <div class="track" aria-hidden="true">
         <span class="track-base"></span><span class="track-fill"></span>
-        <span class="track-early">${esc(d.early)}</span>
         <span class="track-stop is-hit" style="left:0"><i></i><span><b>${esc(d.issued)}</b><br><span class="num">${esc(d.issuedDate)}</span></span></span>
         <span class="track-stop" data-hit style="left:var(--hit)"><i></i><span><b>${esc(d.paidLabel)}</b><br><span class="num">${esc(d.paidDate)}</span></span></span>
         <span class="track-stop is-due" style="left:100%"><i></i><span><b>${esc(d.due)}</b><br><span class="num">${esc(d.dueDate.replace(/\s?\d{4}$/, ""))}</span></span></span>
@@ -309,6 +308,7 @@ const d=document,h=location.hash,q=location.search;
 if(/access_token|refresh_token|error_description|type=recovery|type=signup|type=magiclink/.test(h)||/[?&](code|token_hash)=/.test(q)){location.replace("/app"+q+h);return}
 const reduce=matchMedia("(prefers-reduced-motion: reduce)").matches;
 try{if(Object.keys(localStorage).some(k=>/^sb-.*-auth-token$/.test(k))){d.querySelectorAll("[data-cta]").forEach(a=>{a.href="/app";a.firstChild.textContent=${JSON.stringify(t.nav.open)}});d.querySelectorAll("[data-guest]").forEach(a=>a.hidden=true)}}catch(e){}
+d.addEventListener("click",e=>{if(e.target.closest('a[href^="/app"]'))try{localStorage.setItem("cifra-locale",${JSON.stringify(t.lang === "cs" ? "CZ" : "SK")})}catch(x){}});
 const nav=d.querySelector("[data-nav]"),btn=d.querySelector(".menu-btn"),sheet=d.getElementById("menu");
 const onScroll=()=>nav.classList.toggle("is-scrolled",scrollY>8);onScroll();addEventListener("scroll",onScroll,{passive:true});
 const setMenu=o=>{btn.setAttribute("aria-expanded",o);btn.setAttribute("aria-label",o?btn.dataset.labelClose:btn.dataset.labelOpen);sheet.classList.toggle("is-open",o);d.body.style.overflow=o?"hidden":""};
@@ -473,13 +473,13 @@ ${script(t)}
 
 function build() {
   const out = {
-    "index.html": page(COPY.sk),
-    "cz/index.html": page(COPY.cs),
-    "qr-platba/index.html": qrToolPage(COPY.sk),
-    "vzor-faktury/index.html": templatePageHtml(COPY.sk),
-    "cz/qr-platba/index.html": qrToolPage(COPY.cs),
-    "cz/vzor-faktury/index.html": templatePageHtml(COPY.cs),
-    "404.html": notFound(COPY.sk)
+    "index.html": page(COPY.cs),
+    "sk/index.html": page(COPY.sk),
+    "qr-platba/index.html": qrToolPage(COPY.cs),
+    "vzor-faktury/index.html": templatePageHtml(COPY.cs),
+    "sk/qr-platba/index.html": qrToolPage(COPY.sk),
+    "sk/vzor-faktury/index.html": templatePageHtml(COPY.sk),
+    "404.html": notFound(COPY.cs)
   };
   for (const [f, html] of Object.entries(out)) {
     fs.mkdirSync(path.dirname(path.join(ROOT, f)), { recursive: true });
@@ -487,9 +487,9 @@ function build() {
   }
   fs.writeFileSync(path.join(ROOT, "robots.txt"), `User-agent: *\nAllow: /\nDisallow: /app\nDisallow: /faktura/\n\nSitemap: ${SITE}/sitemap.xml\n`);
   const today = new Date().toISOString().slice(0, 10);
-  const alt = `\n    <xhtml:link rel="alternate" hreflang="sk" href="${SITE}/"/>\n    <xhtml:link rel="alternate" hreflang="cs" href="${SITE}/cz/"/>\n    <xhtml:link rel="alternate" hreflang="x-default" href="${SITE}/"/>`;
+  const alt = `\n    <xhtml:link rel="alternate" hreflang="cs" href="${SITE}/"/>\n    <xhtml:link rel="alternate" hreflang="sk" href="${SITE}/sk/"/>\n    <xhtml:link rel="alternate" hreflang="x-default" href="${SITE}/"/>`;
   const url = (loc, withAlt) => `  <url>\n    <loc>${SITE}${loc}</loc>\n    <lastmod>${today}</lastmod>${withAlt ? alt : ""}\n  </url>`;
-  fs.writeFileSync(path.join(ROOT, "sitemap.xml"), `<?xml version="1.0" encoding="UTF-8"?>\n<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9" xmlns:xhtml="http://www.w3.org/1999/xhtml">\n${url("/", true)}\n${url("/cz/", true)}\n${url("/qr-platba/")}\n${url("/vzor-faktury/")}\n${url("/cz/qr-platba/")}\n${url("/cz/vzor-faktury/")}\n</urlset>\n`);
+  fs.writeFileSync(path.join(ROOT, "sitemap.xml"), `<?xml version="1.0" encoding="UTF-8"?>\n<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9" xmlns:xhtml="http://www.w3.org/1999/xhtml">\n${url("/", true)}\n${url("/sk/", true)}\n${url("/qr-platba/")}\n${url("/vzor-faktury/")}\n${url("/sk/qr-platba/")}\n${url("/sk/vzor-faktury/")}\n</urlset>\n`);
   return Object.fromEntries(Object.entries(out).map(([k, v]) => [k, Buffer.byteLength(v)]));
 }
 

@@ -11,27 +11,27 @@ module.exports = {
     ],
     qrBand: {
       h2: "Klient naskenuje. Ty dostaneš zaplatené.",
-      p: "Každá faktúra má QR kód so sumou, účtom aj variabilným symbolom. Na Slovensku PAY by square, v Česku QR Platba. Klient nič neprepisuje, takže nič nepomýli.",
-      link: "Vyskúšať QR generátor zadarmo"
+      p: "Na každej faktúre je QR kód so sumou, účtom a variabilným symbolom. Klient nič neprepisuje, takže sa nepomýli v účte ani v sume. Na Slovensku PAY by square, v Česku QR Platba.",
+      link: "Vyskúšať QR generátor bez registrácie"
     },
     pricing: {
       h2: "Cena",
       price: "0 €",
-      per: "účet zadarmo, bez platobnej karty",
-      lead: "Vytvoríš si účet a hneď vystavuješ. V cene je všetko, čo je na tejto stránke:",
+      per: "Účet zadarmo, bez platobnej karty.",
+      lead: "V cene je všetko, čo je na tejto stránke:",
       items: ["Faktúry, klienti a uložené položky", "QR platba PAY by square aj QR Platba", "PDF s logom a pečiatkou", "Odoslanie e-mailom a pripomienka po splatnosti", "Prehľad príjmov a odvodov", "Export do CSV a Excelu"],
       cta: "Vytvoriť účet zadarmo"
     },
     tools: {
       h2: "Nástroje zadarmo, aj bez účtu",
       items: [
-        { href: "/qr-platba/", h3: "Generátor QR platby", p: "Zadaj IBAN a sumu, dostaneš PAY by square alebo QR Platbu na stiahnutie." },
-        { href: "/vzor-faktury/", h3: "Vzor faktúry", p: "Čo musí faktúra obsahovať na Slovensku a v Česku, pre platiteľov DPH aj neplatiteľov." }
+        { href: "/sk/qr-platba/", h3: "Generátor QR platby", p: "Zadaj IBAN a sumu, dostaneš PAY by square alebo QR Platbu na stiahnutie." },
+        { href: "/sk/vzor-faktury/", h3: "Vzor faktúry", p: "Čo musí faktúra obsahovať na Slovensku a v Česku, pre platiteľov DPH aj neplatiteľov." }
       ]
     },
     footer: { tools: "Nástroje" },
     qrPage: {
-      path: "/qr-platba/",
+      path: "/sk/qr-platba/",
       title: "Generátor QR platby — PAY by square aj QR Platba | Načas",
       description: "Zadarmo vytvor QR kód na platbu: PAY by square pre slovenské účty v eurách alebo českú QR Platbu v korunách. Bez registrácie, priamo v prehliadači.",
       h1: "Generátor QR platby",
@@ -61,7 +61,7 @@ module.exports = {
       cta: "Vytvoriť účet zadarmo"
     },
     templatePage: {
-      path: "/vzor-faktury/",
+      path: "/sk/vzor-faktury/",
       title: "Vzor faktúry 2026 — čo musí faktúra obsahovať | Načas",
       description: "Povinné údaje na faktúre na Slovensku a v Česku pre platiteľov DPH aj neplatiteľov. Prehľadný vzor so všetkými náležitosťami a QR platbou.",
       h1: "Vzor faktúry a jej povinné údaje",
@@ -122,14 +122,14 @@ module.exports = {
     ],
     qrBand: {
       h2: "Klient naskenuje. Ty dostaneš zaplaceno.",
-      p: "Každá faktura má QR kód s částkou, účtem i variabilním symbolem. V Česku QR Platba, na Slovensku PAY by square. Klient nic nepřepisuje, takže se nic nesplete.",
-      link: "Vyzkoušet QR generátor zdarma"
+      p: "Na každé faktuře je QR kód s částkou, účtem a variabilním symbolem. Klient nic nepřepisuje, takže se nesplete v účtu ani v částce. V Česku QR Platba, na Slovensku PAY by square.",
+      link: "Vyzkoušet QR generátor bez registrace"
     },
     pricing: {
       h2: "Cena",
       price: "0 Kč",
-      per: "účet zdarma, bez platební karty",
-      lead: "Vytvoříš si účet a hned fakturuješ. V ceně je všechno, co je na této stránce:",
+      per: "Účet zdarma, bez platební karty.",
+      lead: "V ceně je všechno, co je na této stránce:",
       items: ["Faktury, odběratelé a uložené položky", "QR Platba i PAY by square", "PDF s logem a razítkem", "Odeslání e-mailem a upomínka po splatnosti", "Přehled příjmů a odvodů", "Export do CSV a Excelu"],
       cta: "Vytvořit účet zdarma"
     },
@@ -142,7 +142,7 @@ module.exports = {
     },
     footer: { tools: "Nástroje" },
     qrPage: {
-      path: "/cz/qr-platba/",
+      path: "/qr-platba/",
       title: "Generátor QR platby — QR Platba i PAY by square | Načas",
       description: "Zdarma vytvoř QR kód pro platbu: českou QR Platbu v korunách nebo slovenský PAY by square v eurech. Bez registrace, přímo v prohlížeči.",
       h1: "Generátor QR platby",
@@ -173,7 +173,7 @@ module.exports = {
       cta: "Vytvořit účet zdarma"
     },
     templatePage: {
-      path: "/cz/vzor-faktury/",
+      path: "/vzor-faktury/",
       title: "Vzor faktury 2026 — co musí faktura obsahovat | Načas",
       description: "Povinné údaje na faktuře v Česku a na Slovensku pro plátce DPH i neplátce. Přehledný vzor se všemi náležitostmi a QR platbou.",
       h1: "Vzor faktury a její povinné údaje",

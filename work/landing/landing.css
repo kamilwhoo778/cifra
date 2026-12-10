@@ -121,8 +121,6 @@ button,input,select,textarea{font:inherit;color:inherit}
 .track-stop.is-due{transform:translateX(calc(-100% + 7px));justify-items:end;text-align:right}
 .track-stop.is-due i{border-style:dashed;border-color:var(--faint)}
 .track-stop.is-hit i{border-color:var(--blue);background:var(--blue)}
-.track-early{position:absolute;left:var(--hit);top:-30px;translate:-50% 0;white-space:nowrap;font-size:13px;font-weight:600;color:var(--paid);opacity:0;transform:translateY(4px);transition:opacity .4s ease .1s,transform .4s var(--ease) .1s}
-.is-paid .track-early{opacity:1;transform:none}
 
 /* Pás faktov */
 .facts{border-top:1px solid var(--rule);border-bottom:1px solid var(--rule);background:var(--paper)}
@@ -395,10 +393,10 @@ fieldset.field{border:0;margin:0;padding:0}
 .sheet-doc{box-shadow:0 1px 2px rgb(23 32 51 / 6%),0 16px 40px -16px rgb(23 32 51 / 20%)}
 .doc-foot{align-items:center}
 .doc-total{letter-spacing:-.015em;word-spacing:.08em}
-/* Časová os má pod kartou miesto aj pre zelený popis „x dní pred splatnosťou“. */
-.track{margin-top:72px}
-.track-early{top:-34px}
 /* Cena: obe stĺpce zarovnané na stred voči sebe. */
 .price-grid{align-items:center}
 .price{font-size:clamp(64px,9vw,112px)}
-@media (max-width:900px){.track{margin-top:76px}.price-grid{gap:32px}}
+@media (max-width:900px){.price-grid{gap:32px}}
+/* Dvojriadkový nadpis: menší, aby sa každá veta zmestila na jeden riadok. */
+.hero h1{font-size:clamp(44px,5.4vw,80px);line-height:1}
+@media (min-width:901px){.hero h1 .stop{white-space:nowrap}}

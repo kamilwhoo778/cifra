@@ -3,3 +3,8 @@
 /app/*      /app  200
 /faktura/*  /app  200
 /kontakt    /app  200
+
+# Čeština je hlavná verzia na /, slovenčina na /sk/. Staré české adresy presmerujeme.
+/cz         /           301
+/cz/        /           301
+/cz/*       /:splat     301

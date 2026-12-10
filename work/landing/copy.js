@@ -1,15 +1,15 @@
-/* Načas · texty landing page. sk = slovenčina (/), cs = čeština (/cz/). */
+/* Načas · texty landing page. cs = čeština (/, hlavná verzia), sk = slovenčina (/sk/). */
 module.exports = {
   sk: {
-    lang: "sk", path: "/", other: "/cz/", otherLabel: "CZ", label: "SK", ogLocale: "sk_SK",
-    title: "Načas — fakturácia pre živnostníkov s QR platbou",
-    description: "Vystav faktúru s PAY by square alebo českou QR Platbou, pošli ju e-mailom a sleduj, čo je zaplatené. Pre Slovensko aj Česko, v eurách aj korunách. Účet zadarmo.",
+    lang: "sk", path: "/sk/", other: "/", otherLabel: "CZ", label: "SK", ogLocale: "sk_SK",
+    title: "Načas — fakturácia zadarmo pre živnostníkov, s QR platbou",
+    description: "Vystav faktúru s PAY by square, pošli ju e-mailom a maj prehľad, čo je zaplatené. Pre živnostníkov a malé firmy na Slovensku aj v Česku. Zadarmo.",
     skip: "Preskočiť na obsah",
     nav: { features: "Funkcie", start: "Ako začať", faq: "Otázky", login: "Prihlásiť sa", signup: "Vytvoriť účet", open: "Otvoriť aplikáciu", menu: "Menu", close: "Zavrieť menu" },
     hero: {
-      h1: "Od práce k platbe. Načas.",
+      h1: "Fakturácia pre živnostníkov. Bez zbytočností.",
       lead: "Faktúra s QR platbou za pár minút. Klient naskenuje kód v banke a ty vidíš, kedy prišli peniaze. Pre živnostníkov a malé firmy na Slovensku aj v Česku.",
-      cta: "Vystaviť prvú faktúru", secondary: "Pozrieť, ako to funguje",
+      cta: "Vystaviť prvú faktúru", secondary: "Ako to funguje",
       note: "Zadarmo, bez platobnej karty."
     },
     demo: {
@@ -17,15 +17,14 @@ module.exports = {
       due: "Splatnosť", dueDate: "14. 12. 2026", total: "Na úhradu", amount: "1 240,00 €", vs: "VS 20260142",
       waiting: "Čaká na úhradu", paid: "Uhradená", qr: "PAY by square",
       issued: "Vystavená", issuedDate: "1. 12.", sent: "Odoslaná e-mailom", sentDate: "1. 12.", paidLabel: "Uhradená", paidDate: "9. 12.",
-      early: "5 dní pred splatnosťou",
-      aria: "Ukážka: faktúra vystavená 1. decembra, uhradená 9. decembra, 5 dní pred splatnosťou."
+      aria: "Ukážka: faktúra vystavená 1. decembra a uhradená 9. decembra, pred dátumom splatnosti."
     },
     features: {
-      h2: "Všetko, čo faktúra potrebuje. Nič navyše.",
+      h2: "Ako to funguje",
       items: [
-        { id: "faktura", h3: "Faktúra hotová za pár minút", p: "Klient, položky, DPH a splatnosť. Uložených klientov a položky nabudúce len vyberieš, podobnú faktúru zduplikuješ. PDF má tvoje logo aj pečiatku." },
+        { id: "faktura", h3: "Odberateľov a položky zadáš raz", p: "Nabudúce ich len vyberieš zo zoznamu. Podobnú faktúru skopíruješ a číslo aj dátumy sa doplnia samy. PDF má tvoje logo a pečiatku." },
         { id: "qr-platba", h3: "QR platba pre obe krajiny", p: "Na Slovensku PAY by square v eurách, v Česku QR Platba v korunách. Suma, účet aj variabilný symbol sú v kóde, klient nič neprepisuje." },
-        { id: "stav", h3: "Vieš, čo je zaplatené", p: "Každá faktúra má stav: čaká na úhradu, po splatnosti alebo uhradená. Jedným ťuknutím ju označíš ako zaplatenú, klientovi pošleš pripomienku." },
+        { id: "stav", h3: "Hneď vidíš, kto ešte nezaplatil", p: "Každá faktúra má stav: čaká na úhradu, po splatnosti alebo uhradená. Klientovi, ktorý mešká, pošleš pripomienku jedným kliknutím." },
         { id: "financie", h3: "Príjmy a odvody na jednom mieste", p: "Prehľad uhradených faktúr a zapísaných odvodov v eurách alebo korunách. Faktúry kedykoľvek exportuješ do CSV alebo Excelu." }
       ],
       qrToggle: "Krajina účtu", sk: "Slovensko", cz: "Česko",
@@ -66,20 +65,20 @@ module.exports = {
         ["Môžem si dáta exportovať?", "Áno, faktúry kedykoľvek stiahneš do CSV alebo Excelu."]
       ]
     },
-    final: { h2: "Pošli faktúru, ktorú klient zaplatí načas.", cta: "Vytvoriť účet zadarmo", login: "Už mám účet" },
+    final: { h2: "Vystav prvú faktúru ešte dnes.", cta: "Vytvoriť účet zadarmo", login: "Už mám účet" },
     footer: { tagline: "Fakturácia pre živnostníkov a malé firmy na Slovensku a v Česku.", product: "Produkt", contact: "Kontakt", privacy: "Ochrana údajov", language: "Jazyk", rights: "Načas" },
     notFound: { title: "Stránka sa nenašla — Načas", h1: "Táto stránka neexistuje.", p: "Odkaz je možno starý alebo obsahuje preklep.", cta: "Späť na úvod" }
   },
   cs: {
-    lang: "cs", path: "/cz/", other: "/", otherLabel: "SK", label: "CZ", ogLocale: "cs_CZ",
-    title: "Načas — fakturace pro OSVČ s QR platbou",
-    description: "Vystav fakturu s QR Platbou nebo slovenským PAY by square, pošli ji e-mailem a sleduj, co je zaplacené. Pro Česko i Slovensko, v korunách i eurech. Účet zdarma.",
+    lang: "cs", path: "/", other: "/sk/", otherLabel: "SK", label: "CZ", ogLocale: "cs_CZ",
+    title: "Načas — fakturace zdarma pro OSVČ, s QR platbou",
+    description: "Vystav fakturu s QR Platbou, pošli ji e-mailem a měj přehled, co je zaplacené. Pro OSVČ a malé firmy v Česku i na Slovensku. Zdarma, bez platební karty.",
     skip: "Přeskočit na obsah",
     nav: { features: "Funkce", start: "Jak začít", faq: "Otázky", login: "Přihlásit se", signup: "Vytvořit účet", open: "Otevřít aplikaci", menu: "Menu", close: "Zavřít menu" },
     hero: {
-      h1: "Od práce k platbě. Načas.",
+      h1: "Fakturace pro OSVČ. Bez zbytečností.",
       lead: "Faktura s QR platbou za pár minut. Klient naskenuje kód v bance a ty vidíš, kdy přišly peníze. Pro OSVČ a malé firmy v Česku i na Slovensku.",
-      cta: "Vystavit první fakturu", secondary: "Podívat se, jak to funguje",
+      cta: "Vystavit první fakturu", secondary: "Jak to funguje",
       note: "Zdarma, bez platební karty."
     },
     demo: {
@@ -87,15 +86,14 @@ module.exports = {
       due: "Splatnost", dueDate: "14. 12. 2026", total: "K úhradě", amount: "31 000,00 Kč", vs: "VS 20260142",
       waiting: "Čeká na úhradu", paid: "Uhrazená", qr: "QR Platba",
       issued: "Vystavená", issuedDate: "1. 12.", sent: "Odeslaná e-mailem", sentDate: "1. 12.", paidLabel: "Uhrazená", paidDate: "9. 12.",
-      early: "5 dní před splatností",
-      aria: "Ukázka: faktura vystavená 1. prosince, uhrazená 9. prosince, 5 dní před splatností."
+      aria: "Ukázka: faktura vystavená 1. prosince a uhrazená 9. prosince, před datem splatnosti."
     },
     features: {
-      h2: "Všechno, co faktura potřebuje. Nic navíc.",
+      h2: "Jak to funguje",
       items: [
-        { id: "faktura", h3: "Faktura hotová za pár minut", p: "Odběratel, položky, DPH a splatnost. Uložené odběratele a položky příště jen vybereš, podobnou fakturu zduplikuješ. PDF má tvoje logo i razítko." },
+        { id: "faktura", h3: "Odběratele a položky zadáš jednou", p: "Příště je jen vybereš ze seznamu. Podobnou fakturu zkopíruješ a číslo i data se doplní samy. PDF má tvoje logo a razítko." },
         { id: "qr-platba", h3: "QR platba pro obě země", p: "V Česku QR Platba v korunách, na Slovensku PAY by square v eurech. Částka, účet i variabilní symbol jsou v kódu, klient nic nepřepisuje." },
-        { id: "stav", h3: "Víš, co je zaplacené", p: "Každá faktura má stav: čeká na úhradu, po splatnosti nebo uhrazená. Jedním ťuknutím ji označíš jako zaplacenou, klientovi pošleš upomínku." },
+        { id: "stav", h3: "Hned vidíš, kdo ještě nezaplatil", p: "Každá faktura má stav: čeká na úhradu, po splatnosti nebo uhrazená. Klientovi, který se zpozdil, pošleš upomínku jedním kliknutím." },
         { id: "financie", h3: "Příjmy a odvody na jednom místě", p: "Přehled uhrazených faktur a zapsaných odvodů v korunách nebo eurech. Faktury kdykoli exportuješ do CSV nebo Excelu." }
       ],
       qrToggle: "Země účtu", sk: "Slovensko", cz: "Česko",
@@ -136,7 +134,7 @@ module.exports = {
         ["Můžu si data exportovat?", "Ano, faktury kdykoli stáhneš do CSV nebo Excelu."]
       ]
     },
-    final: { h2: "Pošli fakturu, kterou klient zaplatí načas.", cta: "Vytvořit účet zdarma", login: "Už mám účet" },
+    final: { h2: "Vystav první fakturu ještě dnes.", cta: "Vytvořit účet zdarma", login: "Už mám účet" },
     footer: { tagline: "Fakturace pro OSVČ a malé firmy v Česku a na Slovensku.", product: "Produkt", contact: "Kontakt", privacy: "Ochrana údajů", language: "Jazyk", rights: "Načas" },
     notFound: { title: "Stránka nenalezena — Načas", h1: "Tahle stránka neexistuje.", p: "Odkaz je možná starý nebo obsahuje překlep.", cta: "Zpět na úvod" }
   }
