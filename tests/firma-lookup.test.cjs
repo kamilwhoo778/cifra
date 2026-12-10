@@ -62,15 +62,3 @@ test("app wires the IČO button into settings and client forms", () => {
   assert.match(html, /ico-fetch/);
   assert.match(html, /input\[name="ico"\]:not\(\[data-lookup\]\)/);
 });
-
-test("privacy and terms page exists in both languages and is linked from the footer", () => {
-  const cs = fs.readFileSync(path.join(ROOT, "ochrana-udaju/index.html"), "utf8");
-  const sk = fs.readFileSync(path.join(ROOT, "sk/ochrana-udajov/index.html"), "utf8");
-  assert.match(cs, /<h1>Ochrana údajů a[\s\u00a0]podmínky<\/h1>/);
-  assert.match(sk, /<h1>Ochrana údajov a[\s\u00a0]podmienky<\/h1>/);
-  assert.match(cs, /Podmínky použití/);
-  assert.match(fs.readFileSync(path.join(ROOT, "index.html"), "utf8"), /href="\/ochrana-udaju\/"/);
-  assert.match(fs.readFileSync(path.join(ROOT, "sk/index.html"), "utf8"), /href="\/sk\/ochrana-udajov\/"/);
-  assert.match(fs.readFileSync(path.join(ROOT, "sitemap.xml"), "utf8"), /\/ochrana-udaju\//);
-  assert.match(fs.readFileSync(path.join(ROOT, "work/build.js"), "utf8"), /'ochrana-udaju'/);
-});

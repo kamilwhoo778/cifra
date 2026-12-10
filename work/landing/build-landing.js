@@ -28,9 +28,8 @@ for (const k of Object.keys(COPY)) {
 /* CZ vzor faktúry: rovnaké zákonné body, české poradie a nadpisy. */
 { const sk = COPY.sk.templatePage, cz = COPY.cs.templatePage;
   if (cz && !cz.sections) cz.sections = cz.sectionOrder.map((i) => ({ ...sk.sections[i], h2: cz.sectionTitles[i] })); }
-const LEGAL = require("./legal.js");
 const TOOL_ALT = {
-  legal: { sk: LEGAL.sk.path, cs: LEGAL.cs.path }, qr: { sk: "/sk/qr-platba/", cs: "/qr-platba/" }, tpl: { sk: "/sk/vzor-faktury/", cs: "/vzor-faktury/" } };
+qr: { sk: "/sk/qr-platba/", cs: "/qr-platba/" }, tpl: { sk: "/sk/vzor-faktury/", cs: "/vzor-faktury/" } };
 const MOTION = fs.readFileSync(path.join(__dirname, "motion.js"), "utf8").replace(/\/\*[\s\S]*?\*\//g, "").trim();
 const css = fs.readFileSync(path.join(__dirname, "landing.css"), "utf8").replace(/\/\*[\s\S]*?\*\//g, "").replace(/\s*\n\s*/g, "").trim();
 /* Slovenská a česká typografia: jednopísmenové predložky a spojky nenechávame na konci riadka. */
@@ -259,7 +258,7 @@ ${qrBand(t)}
       <div class="faq">${t.faq.items.map(([q, a]) => `<details><summary>${esc(q)}</summary><p>${esc(a)}</p></details>`).join("")}
       <details class="privacy" id="ochrana-udajov">
         <summary>${esc(t.trust.privacyTitle)}</summary>
-        ${t.trust.privacy.map((s) => `<p>${esc(s)}</p>`).join("")}<p><a class="link" href="${LEGAL[t.lang === "sk" ? "sk" : "cs"].path}">${esc(LEGAL[t.lang === "sk" ? "sk" : "cs"].footerLink)}${ICON.arrow}</a></p>
+        ${t.trust.privacy.map((s) => `<p>${esc(s)}</p>`).join("")}
         <p>${esc(t.trust.contact)} <a href="mailto:kamil.hortik@gmail.com">kamil.hortik@gmail.com</a>.</p>
       </details></div>
     </div>
@@ -284,7 +283,7 @@ function footer(t) {
       ${col(f.product, [[home + "#funkcie", n.features], [home + "#cena", n.pricing], [home + "#otazky", n.faq], ["/app?mode=login", n.login]])}
       ${col(f.tools, [[t.qrPage.path, n.qr], [t.templatePage.path, n.template]])}
     </div>
-    <div class="footer-base"><span>© ${new Date().getFullYear()} ${esc(f.rights)}</span><a href="${LEGAL[t.lang === "sk" ? "sk" : "cs"].path}">${esc(LEGAL[t.lang === "sk" ? "sk" : "cs"].footerLink)}</a><a href="mailto:kamil.hortik@gmail.com">${cs ? "Napiš nám" : "Napíš nám"}</a></div>
+    <div class="footer-base"><span>© ${new Date().getFullYear()} ${esc(f.rights)}</span><a href="${home}#ochrana-udajov" data-open-privacy>${esc(f.privacy)}</a><a href="mailto:kamil.hortik@gmail.com">${cs ? "Napiš nám" : "Napíš nám"}</a></div>
   </div>
 </footer>`;
 }
@@ -443,37 +442,6 @@ ${script(t)}
 `;
 }
 
-function legalPage(t) {
-  const L = LEGAL[t.lang === "sk" ? "sk" : "cs"];
-  t = { ...t, other: TOOL_ALT.legal[t.lang === "sk" ? "cs" : "sk"] };
-  const url = SITE + L.path;
-  const schema = ld([ORG, crumbs([["Načas", t.path], [L.h1, L.path]])]);
-  return `${head(t, { title: L.title, description: L.description, canonical: url, alternates: TOOL_ALT.legal, schema })}
-<body>
-${nav(t)}
-<main id="obsah">
-<section class="page-hero">
-  <div class="wrap">
-    <ol class="crumbs"><li><a href="${t.path}">Načas</a></li><li>${esc(L.h1)}</li></ol>
-    <h1>${esc(L.h1)}</h1>
-    <p class="lead">${esc(L.lead)}</p>
-  </div>
-</section>
-<div class="wrap legal">
-  <div class="prose">
-    <p class="source">${esc(L.updated)}</p>
-    ${L.sections.map(([h, ps]) => `<section class="legal-block"><h2>${esc(h)}</h2>${ps.length > 1 ? `<ul>${ps.map((p) => `<li>${esc(p)}</li>`).join("")}</ul>` : `<p>${esc(ps[0])}</p>`}</section>`).join("")}
-    <section class="legal-block" id="podminky"><h2>${esc(L.termsTitle)}</h2><ul>${L.terms.map((p) => `<li>${esc(p)}</li>`).join("")}</ul></section>
-  </div>
-</div>
-</main>
-${footer(t)}
-${script(t)}
-</body>
-</html>
-`;
-}
-
 function notFound(t) {
   return `${head(t, { title: t.notFound.title, description: t.description, noindex: true })}
 <body>
@@ -498,8 +466,6 @@ function build() {
     "vzor-faktury/index.html": templatePageHtml(COPY.cs),
     "sk/qr-platba/index.html": qrToolPage(COPY.sk),
     "sk/vzor-faktury/index.html": templatePageHtml(COPY.sk),
-    "ochrana-udaju/index.html": legalPage(COPY.cs),
-    "sk/ochrana-udajov/index.html": legalPage(COPY.sk),
     "404.html": notFound(COPY.cs)
   };
   for (const [f, html] of Object.entries(out)) {
@@ -510,7 +476,7 @@ function build() {
   const today = new Date().toISOString().slice(0, 10);
   const alt = `\n    <xhtml:link rel="alternate" hreflang="cs" href="${SITE}/"/>\n    <xhtml:link rel="alternate" hreflang="sk" href="${SITE}/sk/"/>\n    <xhtml:link rel="alternate" hreflang="x-default" href="${SITE}/"/>`;
   const url = (loc, withAlt) => `  <url>\n    <loc>${SITE}${loc}</loc>\n    <lastmod>${today}</lastmod>${withAlt ? alt : ""}\n  </url>`;
-  fs.writeFileSync(path.join(ROOT, "sitemap.xml"), `<?xml version="1.0" encoding="UTF-8"?>\n<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9" xmlns:xhtml="http://www.w3.org/1999/xhtml">\n${url("/", true)}\n${url("/sk/", true)}\n${url("/qr-platba/")}\n${url("/vzor-faktury/")}\n${url("/sk/qr-platba/")}\n${url("/sk/vzor-faktury/")}\n${url("/ochrana-udaju/")}\n${url("/sk/ochrana-udajov/")}\n</urlset>\n`);
+  fs.writeFileSync(path.join(ROOT, "sitemap.xml"), `<?xml version="1.0" encoding="UTF-8"?>\n<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9" xmlns:xhtml="http://www.w3.org/1999/xhtml">\n${url("/", true)}\n${url("/sk/", true)}\n${url("/qr-platba/")}\n${url("/vzor-faktury/")}\n${url("/sk/qr-platba/")}\n${url("/sk/vzor-faktury/")}\n</urlset>\n`);
   return Object.fromEntries(Object.entries(out).map(([k, v]) => [k, Buffer.byteLength(v)]));
 }
 
