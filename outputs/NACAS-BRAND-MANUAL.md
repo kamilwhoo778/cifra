@@ -73,14 +73,18 @@ Slovenský produktový slogan: **Faktúry načas. Platby bez prepisovania.**
 
 ## 7. Pohyb
 
-Pohyb vysvetľuje zmenu stavu. Charakteristickým motívom je termínová čiara, ktorá sa krátko doplní pri potvrdení alebo prechode.
+Pohyb vysvetľuje zmenu stavu. Charakteristickým motívom je termínová čiara s ciferníkom: na úvodnej faktúre dobehne k úhrade pred splatnosťou. Osobnosť: pokojná a presná, bez overshootu.
 
-- Mikrointerakcie: 140–170 ms.
-- Zmena obrazovky, menu, dialóg: 200–260 ms.
-- Landing reveal: najviac 420 ms.
-- Easing: `cubic-bezier(0.16, 1, 0.3, 1)`.
-- Bez poskakovania, nekonečných animácií a veľkého parallaxu.
-- `prefers-reduced-motion` vypína všetok nepodstatný pohyb.
+Tokeny landingu (`work/landing/landing.css`, `:root`; `motion.js` ich číta odtiaľ):
+
+- Trvania: `--dur-micro` 140 ms (stlačenie, hover) · `--dur-comp` 260 ms (chip, menu, FAQ ikona) · `--dur-layout` 420 ms (FAQ, kroky) · `--dur-edit` 640 ms (nadpisy) · `--dur-sweep` 1200 ms (jediný dlhší pohyb, časová os v hero).
+- Krivky: `--ease-out` `cubic-bezier(.22,1,.36,1)` (príchod, usadenie), `--ease-in` `cubic-bezier(.64,0,.78,0)` (odchod), `--ease-move` `cubic-bezier(.65,0,.35,1)` (presun po ploche: ručička, prepínač).
+- Rozostup v skupine `--step` 60 ms, najviac 5 krokov. Najdlhší posun pri príchode `--travel` 16 px.
+- Hover existuje iba pri myši a mení len farbu alebo čiaru. Stlačenie `scale(.98)` (malé ovládače .96). Fokus sa neanimuje.
+- Animujeme `transform` a `opacity`. Výnimka: výška FAQ položky (`::details-content`, bez podpory sa len prepne).
+- Pri scrolle sa hýbu len nadpisy sekcií, kroky „Ako to funguje“ a jedno naskenovanie QR karty. Bez scroll-jackingu, pinovania a parallaxu.
+- Bez poskakovania, nekonečných animácií a svietivých efektov. Každý pohyb sa prehrá raz a mimo obrazovky sa pozastaví.
+- `prefers-reduced-motion`: tokeny sa skrátia na 0, JS pohyb sa nespustí, všetok obsah je hotový a viditeľný.
 
 ## 8. Faktúry a PDF
 

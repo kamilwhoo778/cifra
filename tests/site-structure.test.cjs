@@ -89,12 +89,79 @@ test("deploy output keeps the Slovak pages", () => {
   assert.match(fs.readFileSync("work/build.js", "utf8"), /const keep=\[[^\]]*'sk'/);
 });
 
-test("landing: scroll reveal only on desktop with a mouse, touch feedback only on touch screens", () => {
+test("landing: motion is tokenised, gated by reduced motion, and the section headings are revealable", () => {
   const home = fs.readFileSync("index.html", "utf8");
-  assert.match(home, /\(hover: hover\) and \(pointer: fine\) and \(min-width: 961px\)/);
+  const css = home.match(/<style>([\s\S]*?)<\/style>/)[1];
   assert.doesNotMatch(home, /class="track"|class="final"/);
-  assert.match(home, /@media \(pointer:coarse\)/);
+  for (const t of ["--dur-micro", "--dur-comp", "--dur-layout", "--dur-edit", "--ease-out", "--ease-in", "--ease-move", "--step"]) assert.ok(css.includes(t + ":"), t);
+  // reduced motion: tokens collapse and the reveal class is never set, so every heading and step stays visible
+  assert.match(css, /prefers-reduced-motion:\s*reduce\)\{:root\{--dur-micro:\.01ms/);
+  assert.match(home, /<script>if\(!matchMedia\("\(prefers-reduced-motion: reduce\)"\)\.matches&&"IntersectionObserver"in window\)document\.documentElement\.classList\.add\("rv"\)<\/script>/);
+  // regression: `is-in` lands on the observed element (or its parent), so the word mask must open for any ancestor with it
+  assert.match(css, /\.rv \.is-in \.w>span/);
+  assert.doesNotMatch(css, /\.rv h2\.is-in/);
   assert.match(home, /class="split"/);
+  assert.doesNotMatch(home, /scroll-snap|wheel|position:\s*sticky[^}]*pin/i, "no scroll hijacking");
+});
+
+test("landing: anchors and QR toggle follow the page language", () => {
+  const cs = fs.readFileSync("index.html", "utf8"), sk = fs.readFileSync("sk/index.html", "utf8");
+  for (const id of ["jak-to-funguje", "cena", "otazky", "ochrana-udaju"]) assert.match(cs, new RegExp(`id="${id}"`), id);
+  assert.doesNotMatch(cs, /id="funkcie"|id="ochrana-udajov"|href="[^"]*#funkcie"/);
+  for (const id of ["ako-to-funguje", "cena", "otazky", "ochrana-udajov"]) assert.match(sk, new RegExp(`id="${id}"`), id);
+  assert.match(cs, /<a href="\/#jak-to-funguje">Jak to funguje<\/a>/, "nav label matches the section it opens");
+  const order = (html) => [...html.matchAll(/<button type="button" data-qr="(\w+)"/g)].map((m) => m[1]).join();
+  assert.equal(order(cs), "cz,sk");
+  assert.equal(order(sk), "sk,cz");
+});
+
+test("landing hero: static markup is the finished state; choreography is gated, once, transform/opacity only", () => {
+  for (const [file, lang] of [["index.html", "cs"], ["sk/index.html", "sk"]]) {
+    const html = fs.readFileSync(file, "utf8");
+    const css = html.match(/<style>([\s\S]*?)<\/style>/)[1];
+    const demo = html.match(/<figure class="demo">[\s\S]*?<\/figure>/)[0];
+    assert.match(demo, /chip-waiting/);
+    assert.match(demo, /chip-paid/);
+    assert.match(demo, /class="tl"[^>]*aria-hidden="true"/);
+    assert.equal((demo.match(/class="qf"/g) || []).length, 1, "finder patterns are their own path");
+    assert.match(demo, lang === "cs" ? /Uhrazená 9\. 12\./ : /Uhradená 9\. 12\./);
+    assert.doesNotMatch(demo, /fetch|XMLHttpRequest|supabase/i, "demo data only, no backend");
+    // base (non-.rv) rules show the final state: waiting chip hidden, paid chip visible
+    assert.match(css, /\.doc-status \.chip-waiting\{opacity:0\}/);
+    // every hero keyframe animates only opacity and transform
+    const frames = [...css.matchAll(/@keyframes (a-[\w-]+)\{((?:[^{}]*\{[^{}]*\})+)\}/g)];
+    assert.ok(frames.length >= 8, "hero keyframes present");
+    for (const [, name, body] of frames) {
+      for (const [, props] of body.matchAll(/\{([^{}]*)\}/g)) for (const decl of props.split(";").filter(Boolean)) assert.match(decl.split(":")[0].trim(), /^(opacity|transform)$/, `${name}: ${decl}`);
+    }
+    // plays once, only under .rv (motion allowed), never loops
+    for (const m of css.matchAll(/\.rv \.demo[^{]*\{[^}]*animation:[^}]*\}/g)) assert.doesNotMatch(m[0], /infinite/);
+    assert.match(css, /\.rv :is\(\.demo,\.qr-card\)\{--ps:paused\}/);
+    assert.match(html, /is-go/);
+  }
+});
+
+test("landing micro-interactions: hover only for real hover, scan moment gated, toggle thumb and menu wiring", () => {
+  for (const file of ["index.html", "sk/index.html"]) {
+    const html = fs.readFileSync(file, "utf8");
+    const css = html.match(/<style>([\s\S]*?)<\/style>/)[1];
+    // hover feedback lives only inside (hover:hover); no :hover rule outside it except in that block
+    const outside = css.replace(/@media \(hover:hover\)\{(?:[^{}]*\{[^{}]*\})*\}/, "");
+    assert.doesNotMatch(outside, /:hover/, "hover rules must be inside @media (hover:hover)");
+    assert.match(html, /class="seg" data-i="0"/);
+    assert.match(css, /\.seg\[data-i="1"\]::before\{transform:translateX\(100%\)\}/);
+    assert.match(html, /class="qr-scan" aria-hidden="true"/);
+    assert.match(html, /nav\.classList\.toggle\("is-menu",o\)/);
+    // the QR scan keyframes also animate transform/opacity only (checked by the hero test), and nothing pins or hijacks scroll
+    assert.doesNotMatch(css, /scroll-snap|animation-timeline|position:sticky;top:0;height/);
+    // FAQ accordion is progressive enhancement: unsupported browsers keep the native toggle
+    assert.match(css, /\.faq details::details-content\{block-size:0;overflow:clip/);
+  }
+});
+
+test("landing: no caption below 13px", () => {
+  const css = fs.readFileSync("index.html", "utf8").match(/<style>([\s\S]*?)<\/style>/)[1];
+  assert.doesNotMatch(css, /font-size:(?:1[0-2]|[0-9])px/);
 });
 
 test("app: professional layer is built in (account menu prefs, overdue status, dashboard summary, customer picker)", () => {

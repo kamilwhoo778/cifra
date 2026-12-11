@@ -44,7 +44,7 @@ Modern minimal. Marketing rozpráva krátky príbeh od práce po platbu; apliká
 - Menu a popover: 200 ms, opacity + translateY 4 px.
 - Dialóg: 230 ms, opacity + scale 0.985.
 - Zmena pohľadu: 230 ms, opacity + translateY 6 px.
-- Landing reveal: 360–420 ms; bez nekonečných dekoratívnych slučiek.
+- Landing: pohyb riadia tokeny `--dur-*`, `--ease-*`, `--step` (pozri BRAND.md §7); bez nekonečných dekoratívnych slučiek.
 - Všetky animácie používajú transform a opacity a musia byť prerušeniteľné.
 - Pri reduced motion sa prechody skracujú alebo vypnú.
 - Výnimka (2026-09, vedomé rozhodnutie): sticky navigácia a mobilné menu smú použiť skutočný
