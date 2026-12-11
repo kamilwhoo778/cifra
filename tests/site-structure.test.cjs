@@ -89,12 +89,35 @@ test("deploy output keeps the Slovak pages", () => {
   assert.match(fs.readFileSync("work/build.js", "utf8"), /const keep=\[[^\]]*'sk'/);
 });
 
-test("landing: scroll reveal only on desktop with a mouse, touch feedback only on touch screens", () => {
+test("landing: motion is tokenised, gated by reduced motion, and the section headings are revealable", () => {
   const home = fs.readFileSync("index.html", "utf8");
-  assert.match(home, /\(hover: hover\) and \(pointer: fine\) and \(min-width: 961px\)/);
+  const css = home.match(/<style>([\s\S]*?)<\/style>/)[1];
   assert.doesNotMatch(home, /class="track"|class="final"/);
-  assert.match(home, /@media \(pointer:coarse\)/);
+  for (const t of ["--dur-micro", "--dur-comp", "--dur-layout", "--dur-edit", "--ease-out", "--ease-in", "--ease-move", "--step"]) assert.ok(css.includes(t + ":"), t);
+  // reduced motion: tokens collapse and the reveal class is never set, so every heading and step stays visible
+  assert.match(css, /prefers-reduced-motion:\s*reduce\)\{:root\{--dur-micro:\.01ms/);
+  assert.match(home, /<script>if\(!matchMedia\("\(prefers-reduced-motion: reduce\)"\)\.matches&&"IntersectionObserver"in window\)document\.documentElement\.classList\.add\("rv"\)<\/script>/);
+  // regression: `is-in` lands on the observed element (or its parent), so the word mask must open for any ancestor with it
+  assert.match(css, /\.rv \.is-in \.w>span/);
+  assert.doesNotMatch(css, /\.rv h2\.is-in/);
   assert.match(home, /class="split"/);
+  assert.doesNotMatch(home, /scroll-snap|wheel|position:\s*sticky[^}]*pin/i, "no scroll hijacking");
+});
+
+test("landing: anchors and QR toggle follow the page language", () => {
+  const cs = fs.readFileSync("index.html", "utf8"), sk = fs.readFileSync("sk/index.html", "utf8");
+  for (const id of ["jak-to-funguje", "cena", "otazky", "ochrana-udaju"]) assert.match(cs, new RegExp(`id="${id}"`), id);
+  assert.doesNotMatch(cs, /id="funkcie"|id="ochrana-udajov"|href="[^"]*#funkcie"/);
+  for (const id of ["ako-to-funguje", "cena", "otazky", "ochrana-udajov"]) assert.match(sk, new RegExp(`id="${id}"`), id);
+  assert.match(cs, /<a href="\/#jak-to-funguje">Jak to funguje<\/a>/, "nav label matches the section it opens");
+  const order = (html) => [...html.matchAll(/<button type="button" data-qr="(\w+)"/g)].map((m) => m[1]).join();
+  assert.equal(order(cs), "cz,sk");
+  assert.equal(order(sk), "sk,cz");
+});
+
+test("landing: no caption below 13px", () => {
+  const css = fs.readFileSync("index.html", "utf8").match(/<style>([\s\S]*?)<\/style>/)[1];
+  assert.doesNotMatch(css, /font-size:(?:1[0-2]|[0-9])px/);
 });
 
 test("app: professional layer is built in (account menu prefs, overdue status, dashboard summary, customer picker)", () => {
