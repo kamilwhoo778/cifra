@@ -83,7 +83,7 @@ Tokeny landingu (`work/landing/landing.css`, `:root`; `motion.js` ich číta odt
 - Hover existuje iba pri myši a mení len farbu alebo čiaru. Stlačenie `scale(.98)` (malé ovládače .96). Fokus sa neanimuje.
 - Animujeme `transform` a `opacity`. Výnimka: výška FAQ položky (`::details-content`, bez podpory sa len prepne).
 - Pri scrolle sa hýbu len nadpisy sekcií, kroky „Ako to funguje“ a jedno naskenovanie QR karty. Bez scroll-jackingu, pinovania a parallaxu.
-- Bez poskakovania, nekonečných animácií, tieňov a žiar. Každý pohyb sa prehrá raz a mimo obrazovky sa pozastaví.
+- Bez poskakovania, nekonečných animácií a svietivých efektov. Každý pohyb sa prehrá raz a mimo obrazovky sa pozastaví.
 - `prefers-reduced-motion`: tokeny sa skrátia na 0, JS pohyb sa nespustí, všetok obsah je hotový a viditeľný.
 
 ## 8. Faktúry a PDF
