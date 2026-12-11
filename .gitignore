@@ -1,5 +1,6 @@
 .codex/
-.claude/
+.claude/*
+!.claude/skills/
 work/*
 !work/build.js
 !work/cifra-core.js
