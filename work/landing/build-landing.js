@@ -72,7 +72,7 @@ function qrSvg(seed, label) {
     if (rnd() > 0.52) cells.push(`M${c} ${r}h1v1h-1z`);
   }
   const f = (r, c) => `M${c} ${r}h7v7h-7zM${c + 1} ${r + 1}v5h5v-5zM${c + 2} ${r + 2}h3v3h-3z`;
-  return `<svg class="qr" viewBox="-1 -1 ${n + 2} ${n + 2}" role="img" aria-label="${attr(label)}" shape-rendering="crispEdges"><path fill="#172033" fill-rule="evenodd" d="${f(0, 0)}${f(0, n - 7)}${f(n - 7, 0)}${cells.join("")}"/></svg>`;
+  return `<svg class="qr" viewBox="-1 -1 ${n + 2} ${n + 2}" role="img" aria-label="${attr(label)}" shape-rendering="crispEdges" fill="#172033"><path class="qf" fill-rule="evenodd" d="${f(0, 0)}${f(0, n - 7)}${f(n - 7, 0)}"/><path class="qd" d="${cells.join("")}"/></svg>`;
 }
 
 const ld = (data) => data.map((d) => `<script type="application/ld+json">${JSON.stringify(d).replace(/</g, "\\u003c")}</script>`).join("");
@@ -155,18 +155,26 @@ function nav(t) {
 </header>`;
 }
 
+/* Karta faktúry v hero. Základ (bez JS a pri obmedzenom pohybe) je konečný stav: všetko vyplnené, QR na mieste, „Uhrazená“.
+   Class fx = hodnota, ktorú Načas doplní (animácia ju nahradí zástupným pruhom), --g = poradie vo vyplňovaní. */
 function invoiceDoc(t) {
-  const d = t.demo, cz = t.lang === "cs";
+  const d = t.demo, cz = t.lang === "cs", due = d.dueDate.replace(/\s*20\d\d$/, "");
+  const fx = (g, c = "") => `class="${c}fx" style="--g:${g}"`;
   return `<div class="paper-stack"><div class="sheet-doc" role="img" aria-label="${attr(d.aria)}">
         <div class="doc-head">
           <div><span class="doc-kicker">${esc(d.invoice)}</span><strong class="doc-no num">${esc(d.number)}</strong></div>
           <div class="doc-status"><span class="chip chip-waiting">${esc(d.waiting)}</span><span class="chip chip-paid">${esc(d.paid)}</span></div>
         </div>
-        <div class="doc-parties"><div>${cz ? "Dodavatel" : "Dodávateľ"}<strong>${cz ? "Tvoje firma" : "Tvoja firma"}</strong></div><div>${cz ? "Odběratel" : "Odberateľ"}<strong>${esc(d.client)}</strong></div></div>
-        <div class="doc-line"><span>${esc(d.item)}</span><span class="num">${esc(d.amount)}</span></div>
+        <div class="doc-parties"><div>${cz ? "Dodavatel" : "Dodávateľ"}<strong>${cz ? "Tvoje firma" : "Tvoja firma"}</strong></div><div>${cz ? "Odběratel" : "Odberateľ"}<strong ${fx(0)}>${esc(d.client)}</strong></div></div>
+        <div class="doc-line"><span ${fx(1)}>${esc(d.item)}</span><span ${fx(1, "num ")}>${esc(d.amount)}</span></div>
         <div class="doc-foot">
-          <div class="doc-meta"><span>${esc(d.due)} <span class="num">${esc(d.dueDate)}</span> · <span class="num">${esc(d.vs)}</span></span><span>${esc(d.total)}<strong class="doc-total num">${esc(d.amount)}</strong></span></div>
+          <div class="doc-meta"><span>${esc(d.due)} <span ${fx(2, "num ")}>${esc(d.dueDate)}</span> · <span ${fx(2, "num ")}>${esc(d.vs)}</span></span><span>${esc(d.total)}<strong ${fx(3, "doc-total num ")}>${esc(d.amount)}</strong></span></div>
           <div class="qr-wrap">${qrSvg(cz ? 77 : 42, d.qr)}<span class="qr-cap">${esc(d.qr)}</span></div>
+        </div>
+        <div class="tl" aria-hidden="true">
+          <span class="tl-paid">${esc(d.paidLabel)} ${esc(d.paidDate)}</span>
+          <div class="tl-line"><i class="tl-base"></i><i class="tl-fill"><b></b></i><div class="tl-rail"><span class="dial"><i class="hand"></i></span></div></div>
+          <div class="tl-ends"><span>${esc(d.issued)} ${esc(d.issuedDate)}</span><span>${esc(d.due)} ${esc(due)}</span></div>
         </div>
       </div></div>`;
 }
@@ -322,7 +330,7 @@ const bo=new IntersectionObserver(es=>{es.forEach(e=>{e.isIntersecting?seen.add(
 const qd=d.querySelector("[data-qr-demo]");
 if(qd&&touch){let x0=null,y0=0;qd.addEventListener("touchstart",e=>{x0=e.touches[0].clientX;y0=e.touches[0].clientY},{passive:true});qd.addEventListener("touchend",e=>{if(x0===null)return;const dx=e.changedTouches[0].clientX-x0,dy=e.changedTouches[0].clientY-y0;x0=null;if(Math.abs(dx)>40&&Math.abs(dx)>Math.abs(dy)*1.5){const off=d.querySelector('[data-qr][aria-pressed="false"]');if(off)off.click()}},{passive:true});const cap=qd.querySelector(".qr-cap");if(cap)cap.textContent+=${JSON.stringify(t.lang === "cs" ? " · potáhni prstem pro druhou zemi" : " · potiahni prstom pre druhú krajinu")}}
 if(qd){const data={sk:JSON.parse(qd.dataset.sk),cz:JSON.parse(qd.dataset.cz)};
-d.querySelectorAll("[data-qr]").forEach(b=>b.addEventListener("click",()=>{const v=data[b.dataset.qr];d.querySelectorAll("[data-qr]").forEach(x=>x.setAttribute("aria-pressed",x===b));qd.classList.add("is-swapping");setTimeout(()=>{qd.querySelector("[data-qr-svg]").innerHTML=v.svg;["name","cur","acc"].forEach(k=>qd.querySelector('[data-k="'+k+'"]').textContent=v[k]);qd.classList.remove("is-swapping")},reduce?0:180)}))}
+d.querySelectorAll("[data-qr]").forEach(b=>b.addEventListener("click",()=>{const v=data[b.dataset.qr];d.querySelectorAll("[data-qr]").forEach(x=>x.setAttribute("aria-pressed",x===b));qd.classList.add("is-swapping");setTimeout(()=>{qd.querySelector("[data-qr-svg]").innerHTML=v.svg;["name","cur","acc"].forEach(k=>qd.querySelector('[data-k="'+k+'"]').textContent=v[k]);qd.classList.remove("is-swapping")},M.micro)}))}
 })();`;
   return `<script>${js.replace(/\n/g, "")}</script>`;
 }

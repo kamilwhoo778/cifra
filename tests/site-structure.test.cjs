@@ -115,6 +115,32 @@ test("landing: anchors and QR toggle follow the page language", () => {
   assert.equal(order(sk), "sk,cz");
 });
 
+test("landing hero: static markup is the finished state; choreography is gated, once, transform/opacity only", () => {
+  for (const [file, lang] of [["index.html", "cs"], ["sk/index.html", "sk"]]) {
+    const html = fs.readFileSync(file, "utf8");
+    const css = html.match(/<style>([\s\S]*?)<\/style>/)[1];
+    const demo = html.match(/<figure class="demo">[\s\S]*?<\/figure>/)[0];
+    assert.match(demo, /chip-waiting/);
+    assert.match(demo, /chip-paid/);
+    assert.match(demo, /class="tl"[^>]*aria-hidden="true"/);
+    assert.equal((demo.match(/class="qf"/g) || []).length, 1, "finder patterns are their own path");
+    assert.match(demo, lang === "cs" ? /Uhrazená 9\. 12\./ : /Uhradená 9\. 12\./);
+    assert.doesNotMatch(demo, /fetch|XMLHttpRequest|supabase/i, "demo data only, no backend");
+    // base (non-.rv) rules show the final state: waiting chip hidden, paid chip visible
+    assert.match(css, /\.doc-status \.chip-waiting\{opacity:0\}/);
+    // every hero keyframe animates only opacity and transform
+    const frames = [...css.matchAll(/@keyframes (a-[\w-]+)\{((?:[^{}]*\{[^{}]*\})+)\}/g)];
+    assert.ok(frames.length >= 8, "hero keyframes present");
+    for (const [, name, body] of frames) {
+      for (const [, props] of body.matchAll(/\{([^{}]*)\}/g)) for (const decl of props.split(";").filter(Boolean)) assert.match(decl.split(":")[0].trim(), /^(opacity|transform)$/, `${name}: ${decl}`);
+    }
+    // plays once, only under .rv (motion allowed), never loops
+    for (const m of css.matchAll(/\.rv \.demo[^{]*\{[^}]*animation:[^}]*\}/g)) assert.doesNotMatch(m[0], /infinite/);
+    assert.match(css, /\.rv \.demo\{--ps:paused\}/);
+    assert.match(html, /is-go/);
+  }
+});
+
 test("landing: no caption below 13px", () => {
   const css = fs.readFileSync("index.html", "utf8").match(/<style>([\s\S]*?)<\/style>/)[1];
   assert.doesNotMatch(css, /font-size:(?:1[0-2]|[0-9])px/);

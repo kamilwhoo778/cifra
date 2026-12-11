@@ -27,6 +27,7 @@
   --dur-comp:260ms;    /* chip, FAQ, menu, výmena obsahu (200–350) */
   --dur-layout:420ms;  /* panely a väčšie presuny (350–500) */
   --dur-edit:640ms;    /* nadpisy a podpisová animácia (500–800) */
+  --dur-sweep:1200ms;  /* jediný dlhší pohyb: čas plynie od vystavenia po úhradu (hero) */
   --ease-out:cubic-bezier(.22,1,.36,1);   /* príchod a usadenie: 90 % pohybov */
   --ease-in:cubic-bezier(.64,0,.78,0);    /* odchod z obrazovky */
   --ease-move:cubic-bezier(.65,0,.35,1);  /* presun po ploche: ručička, indikátor */
@@ -36,7 +37,7 @@
   --press:.98;         /* stlačenie tlačidla; malé ovládače .96 */
 }
 /* Obmedzený pohyb: obsah ostáva celý, stavy sa prepnú okamžite, nič sa neposúva. */
-@media (prefers-reduced-motion:reduce){:root{--dur-micro:.01ms;--dur-comp:.01ms;--dur-layout:.01ms;--dur-edit:.01ms;--step:0ms;--travel:0px;--press:1}}
+@media (prefers-reduced-motion:reduce){:root{--dur-micro:.01ms;--dur-comp:.01ms;--dur-layout:.01ms;--dur-edit:.01ms;--dur-sweep:.01ms;--step:0ms;--travel:0px;--press:1}}
 *,*::before,*::after{box-sizing:border-box}
 [hidden]{display:none!important}
 html{-webkit-text-size-adjust:100%;scroll-behavior:smooth;scroll-padding-top:88px}
@@ -110,10 +111,9 @@ button,input,select,textarea{font:inherit;color:inherit}
 .chip-waiting{background:var(--wait-soft);color:var(--wait)}
 .chip-paid{background:var(--paid-soft);color:var(--paid)}
 .doc-status{display:grid}
-.doc-status>.chip{grid-area:1/1;justify-self:end;transition:opacity var(--dur-comp) var(--ease-out),transform var(--dur-comp) var(--ease-out)}
-.doc-status .chip-paid{opacity:0;transform:translateY(6px)}
-.is-paid .doc-status .chip-waiting{opacity:0;transform:translateY(-6px)}
-.is-paid .doc-status .chip-paid{opacity:1;transform:none}
+.doc-status>.chip{grid-area:1/1;justify-self:end}
+.doc-status .chip-waiting{opacity:0}
+.chip-paid::before{width:9px;height:5px;border:solid currentColor;border-width:0 0 2px 2px;border-radius:0;background:none;transform:translateY(-1px) rotate(-45deg)}
 .doc-parties{display:grid;grid-template-columns:1fr 1fr;gap:16px;margin-top:24px;padding-top:18px;border-top:1px solid var(--rule);font-size:14px;color:var(--muted)}
 .doc-parties strong{display:block;margin-top:2px;color:var(--ink);font-size:15px;font-weight:600}
 .doc-line{display:flex;justify-content:space-between;gap:12px;margin-top:18px;padding:12px 0;border-top:1px solid var(--rule);border-bottom:1px solid var(--rule);font-size:15px;color:var(--ink-2)}
@@ -123,6 +123,19 @@ button,input,select,textarea{font:inherit;color:inherit}
 .qr-wrap{display:grid;justify-items:center;gap:6px}
 .qr{width:104px;height:104px;padding:8px;border:1px solid var(--rule);border-radius:var(--r-md);background:#fff}
 .qr-cap{font-size:13px;color:var(--muted);white-space:nowrap}
+
+/* Časová os faktúry: od vystavenia po splatnosť. Ručička v ciferníku (značka = čas) ukáže, že platba prišla pred termínom. */
+.tl{position:relative;margin-top:20px;padding-top:36px;border-top:1px solid var(--rule)}
+.tl-paid{position:absolute;top:12px;right:38.5%;color:var(--paid);font-size:13px;font-weight:600;white-space:nowrap}
+.tl-line{position:relative;height:18px}
+.tl-base,.tl-fill{position:absolute;left:0;right:0;top:8px;height:2px;border-radius:2px;background:var(--rule-2)}
+.tl-fill{background:var(--blue);transform:scaleX(.615);transform-origin:0 50%}
+.tl-fill b{position:absolute;inset:0;border-radius:inherit;background:var(--paid)}
+.tl-rail{position:absolute;inset:0;transform:translateX(61.5%)}
+.dial{position:absolute;left:-9px;top:0;width:18px;height:18px;border-radius:50%;background:#fff;border:1.5px solid var(--blue)}
+.dial::after{content:"";position:absolute;inset:-1.5px;border-radius:50%;border:1.5px solid var(--paid)}
+.hand{position:absolute;left:50%;top:50%;width:1.5px;height:6px;margin:-6px 0 0 -.75px;border-radius:1px;background:var(--ink);transform-origin:50% 100%;transform:rotate(221deg)}
+.tl-ends{display:flex;justify-content:space-between;gap:12px;margin-top:10px;color:var(--muted);font-size:13px;line-height:1.3}
 
 
 /* Pás faktov */
@@ -391,6 +404,39 @@ fieldset.field{border:0;margin:0;padding:0}
   .footer{padding-top:40px}
 }
 
+
+/* ---------- Podpisový pohyb: faktúra v hero ----------
+   Príbeh v štyroch krokoch: 1) Načas vyplní hodnoty, 2) objaví sa QR, 3) faktúra čaká a čas plynie, 4) platba príde pred termínom.
+   Základné štýly vyššie sú konečný stav, takže bez JS a pri obmedzenom pohybe je karta hotová a nič sa nehýbe.
+   Hrá sa raz, iba transform a opacity, bez zmeny rozloženia. JS len štartuje (karta je vidieť) a pozastaví mimo obrazovky. */
+.demo{--t0:320ms;--t-qr:calc(var(--t0) + var(--step) * 3 + var(--dur-comp));--t-wait:calc(var(--t-qr) + var(--dur-layout));--t-sweep:calc(var(--t-wait) + var(--dur-comp) + var(--step) * 2);--t-paid:calc(var(--t-sweep) + var(--dur-sweep) + var(--step) * 2)}
+.rv .demo{--ps:paused}
+.rv .demo.is-go:not(.is-off){--ps:running}
+.rv .demo.is-done *,.rv .demo.is-done *::before,.rv .demo.is-done *::after{animation:none!important}
+.rv .demo .fx{position:relative;width:fit-content;animation:a-fade var(--dur-comp) var(--ease-out) calc(var(--t0) + var(--g) * var(--step)) backwards;animation-play-state:var(--ps)}
+.rv .demo .fx::before{content:"";position:absolute;inset:.2em -3px;border-radius:5px;background:var(--rule);opacity:0;animation:a-skel var(--dur-comp) var(--ease-out) calc(var(--t0) + var(--g) * var(--step)) backwards;animation-play-state:var(--ps)}
+.rv .demo .qr{animation:a-qr var(--dur-layout) var(--ease-out) var(--t-qr) backwards;animation-play-state:var(--ps)}
+.rv .demo .qf{animation:a-fade var(--dur-comp) var(--ease-out) var(--t-qr) backwards;animation-play-state:var(--ps)}
+.rv .demo .qd{animation:a-fade var(--dur-comp) var(--ease-out) calc(var(--t-qr) + var(--step) * 2) backwards;animation-play-state:var(--ps)}
+.rv .demo .qr-cap,.rv .demo .tl{animation:a-fade var(--dur-comp) var(--ease-out) calc(var(--t-qr) + var(--step) * 3) backwards;animation-play-state:var(--ps)}
+.rv .demo .tl{animation-delay:var(--t-wait)}
+.rv .demo .chip-waiting{animation:a-rise var(--dur-comp) var(--ease-out) var(--t-wait) both,a-leave var(--dur-comp) var(--ease-in) var(--t-paid) forwards;animation-play-state:var(--ps)}
+.rv .demo .tl-fill{animation:a-grow var(--dur-sweep) var(--ease-move) var(--t-sweep) backwards;animation-play-state:var(--ps)}
+.rv .demo .tl-rail{animation:a-run var(--dur-sweep) var(--ease-move) var(--t-sweep) backwards;animation-play-state:var(--ps)}
+.rv .demo .hand{animation:a-spin var(--dur-sweep) var(--ease-move) var(--t-sweep) backwards;animation-play-state:var(--ps)}
+.rv .demo .tl-fill b,.rv .demo .dial::after{animation:a-fade var(--dur-comp) var(--ease-out) var(--t-paid) backwards;animation-play-state:var(--ps)}
+.rv .demo .chip-paid{animation:a-rise var(--dur-comp) var(--ease-out) var(--t-paid) backwards;animation-play-state:var(--ps)}
+.rv .demo .chip-paid::before{animation:a-tick var(--dur-comp) var(--ease-out) calc(var(--t-paid) + var(--step) * 2) backwards;animation-play-state:var(--ps)}
+.rv .demo .tl-paid{animation:a-rise var(--dur-comp) var(--ease-out) calc(var(--t-paid) + var(--step) * 3) backwards;animation-play-state:var(--ps)}
+@keyframes a-fade{from{opacity:0}}
+@keyframes a-skel{from{opacity:1}to{opacity:0}}
+@keyframes a-qr{from{opacity:0;transform:scale(.94)}}
+@keyframes a-rise{from{opacity:0;transform:translate3d(0,6px,0)}to{opacity:1;transform:none}}
+@keyframes a-leave{from{opacity:1;transform:none}to{opacity:0;transform:translate3d(0,-6px,0)}}
+@keyframes a-grow{from{transform:scaleX(0)}}
+@keyframes a-run{from{transform:translateX(0)}}
+@keyframes a-spin{from{transform:rotate(0)}}
+@keyframes a-tick{from{opacity:0;transform:translateY(-1px) rotate(-45deg) scale(.4)}}
 
 /* Odkrytie pri scrolle (iba s JS a bez obmedzeného pohybu; bez toho je všetko viditeľné od začiatku).
    Dve veci: nadpisy sekcií sa odkryjú po slovách (jediný editoriálny pohyb) a kroky „Jak to funguje“ nasledujú v poradí.
