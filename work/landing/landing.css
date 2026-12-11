@@ -18,7 +18,7 @@
   --display:"Nacas Display","Instrument Sans",-apple-system,BlinkMacSystemFont,"Segoe UI",sans-serif;
   --text:"Nacas Text","Inter",-apple-system,BlinkMacSystemFont,"Segoe UI",sans-serif;
   --wrap:1200px;--gutter:clamp(16px,5vw,48px);
-  --r-sm:8px;--r-md:12px;--r-lg:20px;
+  --r-sm:8px;--r-md:12px;--r-lg:20px;--nav-h:72px;
 
   /* ---------- Systém pohybu ----------
      Osobnosť: pokojná a presná (Corporate): žiadny overshoot, žiadne odrazy, pohyb iba tam, kde niečo hovorí.
@@ -58,14 +58,10 @@ button,input,select,textarea{font:inherit;color:inherit}
 .btn{display:inline-flex;align-items:center;justify-content:center;gap:10px;min-height:52px;padding:0 24px;border-radius:var(--r-md);border:1px solid transparent;font:600 16px/1 var(--text);text-decoration:none;white-space:nowrap;cursor:pointer;transition:background-color var(--dur-micro) var(--ease-out),border-color var(--dur-micro) var(--ease-out),color var(--dur-micro) var(--ease-out),transform var(--dur-micro) var(--ease-out)}
 .btn:active{transform:scale(var(--press))}
 .btn-primary{background:var(--blue);color:#fff}
-.btn-primary:hover{background:var(--blue-hover)}
 .btn-primary .arrow{transition:transform var(--dur-comp) var(--ease-out)}
-.btn-primary:hover .arrow{transform:translateX(3px)}
 .btn-secondary{background:var(--paper);color:var(--ink);border-color:var(--rule-2)}
-.btn-secondary:hover{border-color:var(--ink)}
 .btn-small{min-height:40px;padding:0 16px;font-size:15px;border-radius:10px}
 .link{display:inline-flex;align-items:center;gap:8px;min-height:44px;color:var(--blue);font-weight:600;text-decoration:none}
-.link:hover{text-decoration:underline;text-underline-offset:4px}
 .arrow{width:16px;height:16px;flex:none}
 
 /* Navigácia */
@@ -75,14 +71,16 @@ button,input,select,textarea{font:inherit;color:inherit}
 .logo{display:inline-flex;align-items:center;min-height:44px;color:var(--ink);text-decoration:none;flex:none}
 .logo svg{height:20px;width:auto}
 .nav-links{display:flex;gap:4px;margin:0 auto 0 0;padding:0;list-style:none}
-.nav-links a{display:inline-flex;align-items:center;min-height:40px;padding:0 12px;border-radius:10px;color:var(--ink-2);text-decoration:none;font-size:15px;font-weight:500}
-.nav-links a:hover{color:var(--ink);background:rgb(23 32 51 / 5%)}
+.nav-links a{position:relative;display:inline-flex;align-items:center;min-height:40px;padding:0 12px;border-radius:10px;color:var(--ink-2);text-decoration:none;font-size:15px;font-weight:500;transition:color var(--dur-micro) var(--ease-out)}
+.nav-links a::after{content:"";position:absolute;left:12px;right:12px;bottom:7px;height:1.5px;border-radius:1px;background:currentColor;transform:scaleX(0);transform-origin:100% 50%;transition:transform var(--dur-comp) var(--ease-out)}
+.nav-links a[aria-current]{color:var(--ink)}
+.nav-links a[aria-current]::after{transform:scaleX(1);transform-origin:0 50%}
 .nav-actions{display:flex;align-items:center;gap:6px}
+.lang,.nav-login{transition:background-color var(--dur-micro) var(--ease-out),color var(--dur-micro) var(--ease-out)}
 .lang{display:inline-grid;place-items:center;min-width:40px;height:40px;padding:0 10px;border-radius:10px;color:var(--muted);font-size:14px;font-weight:600;text-decoration:none}
-.lang:hover{background:rgb(23 32 51 / 5%);color:var(--ink)}
 .nav-login{display:inline-flex;align-items:center;min-height:40px;padding:0 12px;border-radius:10px;color:var(--ink-2);font-size:15px;font-weight:500;text-decoration:none}
-.nav-login:hover{background:rgb(23 32 51 / 5%);color:var(--ink)}
-.menu-btn{display:none;width:44px;height:44px;margin-right:-10px;border:0;background:none;border-radius:10px;cursor:pointer}
+.menu-btn{display:none;width:44px;height:44px;margin-right:-10px;border:0;background:none;border-radius:10px;cursor:pointer;transition:transform var(--dur-micro) var(--ease-out)}
+.menu-btn:active{transform:scale(.92)}
 .menu-btn span{display:block;width:20px;height:1.5px;margin:5px auto;background:var(--ink);transition:transform var(--dur-comp) var(--ease-out)}
 .menu-btn[aria-expanded="true"] span:first-child{transform:translateY(3.25px) rotate(45deg)}
 .menu-btn[aria-expanded="true"] span:last-child{transform:translateY(-3.25px) rotate(-45deg)}
@@ -151,10 +149,16 @@ button,input,select,textarea{font:inherit;color:inherit}
 .band-dark .band-grid{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:clamp(40px,7vw,112px);align-items:center}
 .band-dark p{margin-top:24px;max-width:44ch;color:var(--night-text);font-size:18px}
 .band-dark .link{margin-top:24px;color:var(--blue-on-dark)}
-.seg{display:inline-grid;grid-auto-flow:column;gap:2px;padding:4px;border-radius:14px;background:var(--night-2);border:1px solid var(--night-rule);margin-top:32px}
-.seg button{min-height:40px;padding:0 18px;border:0;border-radius:10px;background:transparent;color:var(--night-text);font-size:15px;font-weight:600;cursor:pointer;transition:background-color var(--dur-micro) var(--ease-out),color var(--dur-micro) var(--ease-out),transform var(--dur-micro) var(--ease-out)}
-.seg button[aria-pressed="true"]{background:#fff;color:var(--ink)}
+.seg{position:relative;display:inline-grid;grid-auto-flow:column;grid-auto-columns:1fr;padding:4px;border-radius:14px;background:var(--night-2);border:1px solid var(--night-rule);margin-top:32px}
+.seg::before{content:"";position:absolute;top:4px;bottom:4px;left:4px;width:calc((100% - 8px) / 2);border-radius:10px;background:#fff;transition:transform var(--dur-comp) var(--ease-move)}
+.seg[data-i="1"]::before{transform:translateX(100%)}
+.seg button{position:relative;min-height:40px;padding:0 18px;border:0;border-radius:10px;background:transparent;color:var(--night-text);font-size:15px;font-weight:600;cursor:pointer;transition:color var(--dur-micro) var(--ease-out),transform var(--dur-micro) var(--ease-out)}
+.seg button:active{transform:scale(.96)}
+.seg button[aria-pressed="true"]{color:var(--ink)}
 .qr-card{display:grid;grid-template-columns:auto minmax(0,1fr);gap:28px;align-items:center;padding:clamp(20px,3vw,32px);border-radius:24px;background:#fff;color:var(--ink);box-shadow:0 40px 80px -40px rgb(0 0 0 / 60%)}
+.qr-box{position:relative;overflow:hidden}
+.qr-scan{position:absolute;inset:0;pointer-events:none;opacity:0}
+.qr-scan::after{content:"";position:absolute;left:0;right:0;bottom:0;height:2px;background:var(--blue)}
 .qr-card .qr{width:clamp(128px,15vw,176px);height:auto;aspect-ratio:1;border:0;padding:0}
 .qr-card dl{margin:0;display:grid;gap:12px;font-size:15px}
 .qr-card dt{color:var(--muted);font-size:13px}
@@ -193,7 +197,9 @@ button,input,select,textarea{font:inherit;color:inherit}
 
 /* FAQ */
 .faq{margin-top:clamp(32px,5vw,56px);border-top:1px solid var(--rule);max-width:880px}
-.faq details{border-bottom:1px solid var(--rule)}
+.faq details{border-bottom:1px solid var(--rule);interpolate-size:allow-keywords}
+.faq details::details-content{block-size:0;overflow:clip;transition:block-size var(--dur-layout) var(--ease-out),content-visibility var(--dur-layout) allow-discrete}
+.faq details[open]::details-content{block-size:auto}
 .faq summary{display:flex;justify-content:space-between;align-items:center;gap:24px;min-height:72px;padding:16px 0;cursor:pointer;list-style:none;font:600 clamp(18px,1.8vw,21px)/1.3 var(--display);letter-spacing:-.01em}
 .faq summary::-webkit-details-marker{display:none}
 .faq summary::after{content:"";flex:none;width:12px;height:12px;background:linear-gradient(var(--ink),var(--ink)) center/12px 1.5px no-repeat,linear-gradient(var(--ink),var(--ink)) center/1.5px 12px no-repeat;transition:transform var(--dur-comp) var(--ease-out)}
@@ -209,16 +215,13 @@ button,input,select,textarea{font:inherit;color:inherit}
 .footer-title{margin:0 0 8px;color:var(--ink);font-weight:600;font-size:14px}
 .footer ul{list-style:none;margin:0;padding:0;display:grid}
 .footer li a{display:inline-flex;align-items:center;min-height:40px;text-decoration:none;color:var(--ink-2)}
-.footer li a:hover{color:var(--ink);text-decoration:underline;text-underline-offset:3px}
 .footer-base{margin-top:40px;padding-top:24px;border-top:1px solid var(--rule);font-size:14px;display:flex;flex-wrap:wrap;align-items:center;gap:8px 24px}
 .footer-base a{color:var(--muted);text-decoration:none}
-.footer-base a:hover{color:var(--ink);text-decoration:underline;text-underline-offset:3px}
 
 /* Podstránky (nástroje) */
 .page-hero{background:var(--warm);padding:clamp(40px,6vw,80px) 0 clamp(40px,5vw,64px);border-bottom:1px solid var(--rule)}
 .crumbs{display:flex;gap:8px;margin:0 0 20px;padding:0;list-style:none;font-size:14px;color:var(--muted)}
 .crumbs a{color:var(--ink-2);text-decoration:none}
-.crumbs a:hover{text-decoration:underline}
 .crumbs li+li::before{content:"/";margin-right:8px;color:var(--faint)}
 .page-hero h1{font-size:clamp(40px,6vw,76px);line-height:.98;letter-spacing:-.045em;max-width:16ch}
 .page-hero .lead{max-width:52ch}
@@ -228,7 +231,6 @@ button,input,select,textarea{font:inherit;color:inherit}
 .field label,.field legend{font-size:15px;font-weight:600;color:var(--ink)}
 .field small{color:var(--muted);font-size:14px}
 .field input{width:100%;min-height:52px;padding:0 16px;border:1px solid var(--rule-2);border-radius:var(--r-md);background:#fff;font-size:17px;transition:border-color var(--dur-micro) var(--ease-out),box-shadow var(--dur-micro) var(--ease-out)}
-.field input:hover{border-color:var(--faint)}
 .field input:focus{outline:none;border-color:var(--blue);box-shadow:0 0 0 4px var(--blue-soft)}
 .field input[aria-invalid="true"]{border-color:var(--late)}
 .field-row{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:16px}
@@ -285,6 +287,14 @@ fieldset.field{border:0;margin:0;padding:0}
   .nav-actions{margin-left:auto}
   .sheet{display:block;position:fixed;inset:72px 0 auto 0;z-index:49;max-height:calc(100dvh - 72px);overflow:auto;background:var(--paper);border-bottom:1px solid var(--rule);padding:8px var(--gutter) 24px;box-shadow:0 24px 48px -24px rgb(23 32 51 / 20%);transform:translateY(-8px);opacity:0;visibility:hidden;transition:opacity var(--dur-micro) var(--ease-in),transform var(--dur-micro) var(--ease-in),visibility 0s linear var(--dur-micro)}
   .sheet.is-open{opacity:1;transform:none;visibility:visible;transition:opacity var(--dur-micro) var(--ease-out),transform var(--dur-comp) var(--ease-out)}
+  .sheet li,.sheet .sheet-actions{opacity:0;transform:translate3d(0,8px,0);transition:opacity var(--dur-micro) var(--ease-in),transform var(--dur-micro) var(--ease-in)}
+  .sheet.is-open li,.sheet.is-open .sheet-actions{opacity:1;transform:none;transition:opacity var(--dur-comp) var(--ease-out) calc(var(--k,0) * var(--step)),transform var(--dur-comp) var(--ease-out) calc(var(--k,0) * var(--step))}
+  .sheet li:nth-child(2){--k:1}
+  .sheet li:nth-child(3){--k:2}
+  .sheet li:nth-child(4){--k:3}
+  .sheet .sheet-actions{--k:4}
+  .nav::after{content:"";position:fixed;left:0;right:0;bottom:0;top:var(--nav-h);z-index:-1;background:rgb(23 32 51 / 32%);opacity:0;pointer-events:none;transition:opacity var(--dur-micro) var(--ease-in)}
+  .nav.is-menu::after{opacity:1;pointer-events:auto;transition:opacity var(--dur-comp) var(--ease-out)}
   .sheet ul{list-style:none;margin:0;padding:0}
   .sheet li a{display:flex;align-items:center;min-height:52px;border-bottom:1px solid var(--rule);text-decoration:none;font-size:18px;font-weight:500}
   .sheet .sheet-actions{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin-top:20px}
@@ -327,8 +337,8 @@ fieldset.field{border:0;margin:0;padding:0}
 /* Mobilná lišta s hlavným CTA: objaví sa, keď hero tlačidlo odíde z obrazovky. */
 .cta-bar{display:none}
 @media (max-width:640px){
-  .cta-bar{display:block;position:fixed;left:0;right:0;bottom:0;z-index:40;padding:10px var(--gutter) calc(10px + env(safe-area-inset-bottom));background:var(--paper);border-top:1px solid var(--rule);transform:translateY(110%);transition:transform var(--dur-comp) var(--ease-out);will-change:transform}
-  .cta-bar.is-on{transform:none}
+  .cta-bar{display:block;position:fixed;left:0;right:0;bottom:0;z-index:40;padding:10px var(--gutter) calc(10px + env(safe-area-inset-bottom));background:var(--paper);border-top:1px solid var(--rule);transform:translateY(110%);transition:transform var(--dur-micro) var(--ease-in);will-change:transform}
+  .cta-bar.is-on{transform:none;transition:transform var(--dur-comp) var(--ease-out)}
   .cta-bar .btn{width:100%}
   .footer{padding-bottom:96px}
 }
@@ -370,18 +380,29 @@ fieldset.field{border:0;margin:0;padding:0}
 
 /* ---------- Počítač: jemné odhalenie obsahu pri scrollovaní (iba myš, široká obrazovka, bez obmedzenia pohybu) ---------- */
 
-/* ---------- Dotyk: okamžitá odozva pod prstom, žiadne „prilepené“ hover stavy ---------- */
+/* ---------- Odozva ----------
+   Hover existuje iba pri myši (hover:hover): mení farbu alebo čiaru, nikdy nezdvíha ani nezväčšuje. Stlačenie platí všade a je okamžité
+   (.btn scale(var(--press)), malé ovládače .96). Fokus sa neanimuje. Dotyk nemá „prilepené“ hover stavy. */
+@media (hover:hover){
+  .btn-primary:hover{background:var(--blue-hover)}
+  .btn-primary:hover .arrow{transform:translateX(3px)}
+  .btn-secondary:hover{border-color:var(--ink)}
+  .link:hover{text-decoration:underline;text-underline-offset:4px}
+  .nav-links a:hover{color:var(--ink)}
+  .nav-links a:hover::after{transform:scaleX(1);transform-origin:0 50%}
+  .lang:hover,.nav-login:hover{background:rgb(23 32 51 / 5%);color:var(--ink)}
+  .footer li a:hover{color:var(--ink);text-decoration:underline;text-underline-offset:3px}
+  .footer-base a:hover{color:var(--ink);text-decoration:underline;text-underline-offset:3px}
+  .crumbs a:hover{text-decoration:underline}
+  .field input:hover{border-color:var(--faint)}
+  .seg button[aria-pressed="false"]:hover{color:#fff}
+}
 @media (pointer:coarse){
   a,button,summary,label{-webkit-tap-highlight-color:transparent}
-  .seg button:active{transform:scale(.96)}
   .faq summary{transition:background-color var(--dur-micro) var(--ease-out);margin:0 calc(var(--gutter) * -1);padding-left:var(--gutter);padding-right:var(--gutter)}
   .faq summary:active{background:rgb(23 32 51 / 5%)}
   .link:active,.footer li a:active,.sheet a:active{opacity:.55}
   .qr-card{touch-action:pan-y}
-}
-@media (hover:none){
-  .btn-primary:hover .arrow{transform:none}
-  .btn-primary:hover{background:var(--blue)}
 }
 @media (pointer:coarse) and (min-width:961px){.faq summary{margin:0;padding-left:0;padding-right:0}}
 
@@ -389,7 +410,7 @@ fieldset.field{border:0;margin:0;padding:0}
 
 /* ---------- Mobil: svižne a stručne ---------- */
 @media (max-width:640px){
-  :root{--head-gap:28px}
+  :root{--head-gap:28px;--nav-h:64px}
   .section,.band-dark{padding:64px 0}
   .hero{padding:28px 0 48px}
   .hero .lead{margin-top:16px}
@@ -410,11 +431,11 @@ fieldset.field{border:0;margin:0;padding:0}
    Základné štýly vyššie sú konečný stav, takže bez JS a pri obmedzenom pohybe je karta hotová a nič sa nehýbe.
    Hrá sa raz, iba transform a opacity, bez zmeny rozloženia. JS len štartuje (karta je vidieť) a pozastaví mimo obrazovky. */
 .demo{--t0:320ms;--t-qr:calc(var(--t0) + var(--step) * 3 + var(--dur-comp));--t-wait:calc(var(--t-qr) + var(--dur-layout));--t-sweep:calc(var(--t-wait) + var(--dur-comp) + var(--step) * 2);--t-paid:calc(var(--t-sweep) + var(--dur-sweep) + var(--step) * 2)}
-.rv .demo{--ps:paused}
-.rv .demo.is-go:not(.is-off){--ps:running}
-.rv .demo.is-done *,.rv .demo.is-done *::before,.rv .demo.is-done *::after{animation:none!important}
-.rv .demo .fx{position:relative;width:fit-content;animation:a-fade var(--dur-comp) var(--ease-out) calc(var(--t0) + var(--g) * var(--step)) backwards;animation-play-state:var(--ps)}
-.rv .demo .fx::before{content:"";position:absolute;inset:.2em -3px;border-radius:5px;background:var(--rule);opacity:0;animation:a-skel var(--dur-comp) var(--ease-out) calc(var(--t0) + var(--g) * var(--step)) backwards;animation-play-state:var(--ps)}
+.rv :is(.demo,.qr-card){--ps:paused}
+.rv :is(.demo,.qr-card).is-go:not(.is-off){--ps:running}
+.rv :is(.demo,.qr-card).is-done *,.rv :is(.demo,.qr-card).is-done *::before,.rv :is(.demo,.qr-card).is-done *::after{animation:none!important}
+.rv :is(.demo,.qr-card) .fx{position:relative;width:fit-content}
+.rv .demo .fx::before,.rv .qr-card .fx::before{content:"";position:absolute;inset:-1px -3px;border-radius:5px;background:linear-gradient(var(--rule),var(--rule)) 0 50%/100% .8em no-repeat,var(--paper);opacity:0;animation:a-skel var(--dur-comp) var(--ease-out) calc(var(--t0) + var(--g) * var(--step)) backwards;animation-play-state:var(--ps)}
 .rv .demo .qr{animation:a-qr var(--dur-layout) var(--ease-out) var(--t-qr) backwards;animation-play-state:var(--ps)}
 .rv .demo .qf{animation:a-fade var(--dur-comp) var(--ease-out) var(--t-qr) backwards;animation-play-state:var(--ps)}
 .rv .demo .qd{animation:a-fade var(--dur-comp) var(--ease-out) calc(var(--t-qr) + var(--step) * 2) backwards;animation-play-state:var(--ps)}
@@ -428,8 +449,12 @@ fieldset.field{border:0;margin:0;padding:0}
 .rv .demo .chip-paid{animation:a-rise var(--dur-comp) var(--ease-out) var(--t-paid) backwards;animation-play-state:var(--ps)}
 .rv .demo .chip-paid::before{animation:a-tick var(--dur-comp) var(--ease-out) calc(var(--t-paid) + var(--step) * 2) backwards;animation-play-state:var(--ps)}
 .rv .demo .tl-paid{animation:a-rise var(--dur-comp) var(--ease-out) calc(var(--t-paid) + var(--step) * 3) backwards;animation-play-state:var(--ps)}
+/* Karta QR v tmavom páse: jediný pohyb viazaný na scroll. Keď je karta vidieť, QR sa raz „naskenuje“ a hodnoty sa doplnia. Scroll sa nijako nemení. */
+.qr-card{--t0:calc(var(--dur-comp) + var(--dur-edit) / 2)}
+.rv .qr-card .qr-scan{animation:a-scan calc(var(--dur-edit) * 1.25) var(--ease-move) calc(var(--step) * 3) backwards;animation-play-state:var(--ps)}
+@keyframes a-scan{from{opacity:0;transform:translate3d(0,-100%,0)}12%{opacity:1}88%{opacity:1}to{opacity:0;transform:none}}
 @keyframes a-fade{from{opacity:0}}
-@keyframes a-skel{from{opacity:1}to{opacity:0}}
+@keyframes a-skel{from{opacity:1}}
 @keyframes a-qr{from{opacity:0;transform:scale(.94)}}
 @keyframes a-rise{from{opacity:0;transform:translate3d(0,6px,0)}to{opacity:1;transform:none}}
 @keyframes a-leave{from{opacity:1;transform:none}to{opacity:0;transform:translate3d(0,-6px,0)}}

@@ -136,8 +136,26 @@ test("landing hero: static markup is the finished state; choreography is gated, 
     }
     // plays once, only under .rv (motion allowed), never loops
     for (const m of css.matchAll(/\.rv \.demo[^{]*\{[^}]*animation:[^}]*\}/g)) assert.doesNotMatch(m[0], /infinite/);
-    assert.match(css, /\.rv \.demo\{--ps:paused\}/);
+    assert.match(css, /\.rv :is\(\.demo,\.qr-card\)\{--ps:paused\}/);
     assert.match(html, /is-go/);
+  }
+});
+
+test("landing micro-interactions: hover only for real hover, scan moment gated, toggle thumb and menu wiring", () => {
+  for (const file of ["index.html", "sk/index.html"]) {
+    const html = fs.readFileSync(file, "utf8");
+    const css = html.match(/<style>([\s\S]*?)<\/style>/)[1];
+    // hover feedback lives only inside (hover:hover); no :hover rule outside it except in that block
+    const outside = css.replace(/@media \(hover:hover\)\{(?:[^{}]*\{[^{}]*\})*\}/, "");
+    assert.doesNotMatch(outside, /:hover/, "hover rules must be inside @media (hover:hover)");
+    assert.match(html, /class="seg" data-i="0"/);
+    assert.match(css, /\.seg\[data-i="1"\]::before\{transform:translateX\(100%\)\}/);
+    assert.match(html, /class="qr-scan" aria-hidden="true"/);
+    assert.match(html, /nav\.classList\.toggle\("is-menu",o\)/);
+    // the QR scan keyframes also animate transform/opacity only (checked by the hero test), and nothing pins or hijacks scroll
+    assert.doesNotMatch(css, /scroll-snap|animation-timeline|position:sticky;top:0;height/);
+    // FAQ accordion is progressive enhancement: unsupported browsers keep the native toggle
+    assert.match(css, /\.faq details::details-content\{block-size:0;overflow:clip/);
   }
 });
 

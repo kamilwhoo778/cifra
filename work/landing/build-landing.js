@@ -172,7 +172,7 @@ function invoiceDoc(t) {
           <div class="qr-wrap">${qrSvg(cz ? 77 : 42, d.qr)}<span class="qr-cap">${esc(d.qr)}</span></div>
         </div>
         <div class="tl" aria-hidden="true">
-          <span class="tl-paid">${esc(d.paidLabel)} ${esc(d.paidDate)}</span>
+          <span class="tl-paid" data-last>${esc(d.paidLabel)} ${esc(d.paidDate)}</span>
           <div class="tl-line"><i class="tl-base"></i><i class="tl-fill"><b></b></i><div class="tl-rail"><span class="dial"><i class="hand"></i></span></div></div>
           <div class="tl-ends"><span>${esc(d.issued)} ${esc(d.issuedDate)}</span><span>${esc(d.due)} ${esc(due)}</span></div>
         </div>
@@ -225,18 +225,18 @@ function qrBand(t) {
     <div>
       <h2 id="qr-title">${esc(b.h2)}</h2>
       <p>${esc(b.p)}</p>
-      <div class="seg" role="group" aria-label="${attr(f.qrToggle)}">
+      <div class="seg" data-i="0" role="group" aria-label="${attr(f.qrToggle)}">
         ${[first, first === "sk" ? "cz" : "sk"].map((k) => `<button type="button" data-qr="${k}" aria-pressed="${first === k}">${esc(f[k])}</button>`).join("\n        ")}
       </div>
       <div><a class="link" href="${t.qrPage.path}">${esc(b.link)}${ICON.arrow}</a></div>
     </div>
     <div class="qr-card" data-qr-demo data-sk="${data("sk", 42)}" data-cz="${data("cz", 77)}">
-      <div data-swap data-qr-svg>${qrSvg(first === "cz" ? 77 : 42, f.qrSample + ": " + q(first).name)}</div>
+      <div class="qr-box"><div data-swap data-qr-svg>${qrSvg(first === "cz" ? 77 : 42, f.qrSample + ": " + q(first).name)}</div><i class="qr-scan" aria-hidden="true"></i></div>
       <dl data-swap>
-        <div><dt>${cz ? "Formát" : "Formát"}</dt><dd data-k="name">${esc(q(first).name)}</dd></div>
-        <div><dt>${cz ? "Částka" : "Suma"}</dt><dd data-k="cur">${esc(q(first).cur)}</dd></div>
-        <div><dt>${cz ? "Účet" : "Účet"}</dt><dd data-k="acc">${esc(q(first).acc)}</dd></div>
-        <div><dt>${cz ? "Variabilní symbol" : "Variabilný symbol"}</dt><dd>20260142</dd></div>
+        <div><dt>Formát</dt><dd class="fx" style="--g:0" data-k="name">${esc(q(first).name)}</dd></div>
+        <div><dt>${cz ? "Částka" : "Suma"}</dt><dd class="fx" style="--g:1" data-k="cur">${esc(q(first).cur)}</dd></div>
+        <div><dt>Účet</dt><dd class="fx" style="--g:2" data-k="acc">${esc(q(first).acc)}</dd></div>
+        <div><dt>${cz ? "Variabilní symbol" : "Variabilný symbol"}</dt><dd class="fx" style="--g:3" data-last>20260142</dd></div>
       </dl>
       <span class="qr-cap">${esc(f.qrSample)}</span>
     </div>
@@ -315,9 +315,12 @@ try{if(Object.keys(localStorage).some(k=>/^sb-.*-auth-token$/.test(k))){d.queryS
 d.addEventListener("click",e=>{if(e.target.closest('a[href^="/app"]'))try{localStorage.setItem("cifra-locale",${JSON.stringify(t.lang === "cs" ? "CZ" : "SK")})}catch(x){}});
 const nav=d.querySelector("[data-nav]"),btn=d.querySelector(".menu-btn"),sheet=d.getElementById("menu");
 const onScroll=()=>nav.classList.toggle("is-scrolled",scrollY>8);onScroll();addEventListener("scroll",onScroll,{passive:true});
-const setMenu=o=>{btn.setAttribute("aria-expanded",o);btn.setAttribute("aria-label",o?btn.dataset.labelClose:btn.dataset.labelOpen);sheet.classList.toggle("is-open",o);d.body.style.overflow=o?"hidden":""};
+const setMenu=o=>{nav.classList.toggle("is-menu",o);btn.setAttribute("aria-expanded",o);btn.setAttribute("aria-label",o?btn.dataset.labelClose:btn.dataset.labelOpen);sheet.classList.toggle("is-open",o);d.body.style.overflow=o?"hidden":""};
 btn.addEventListener("click",()=>setMenu(btn.getAttribute("aria-expanded")!=="true"));
 sheet.addEventListener("click",e=>{if(e.target.closest("a"))setMenu(false)});
+nav.addEventListener("click",e=>{if(e.target===nav)setMenu(false)});
+const spy=[...d.querySelectorAll('.nav-links a[href*="#"]')].map(a=>[a,d.getElementById(a.hash.slice(1))]).filter(x=>x[1]);
+if(spy.length&&"IntersectionObserver"in window){const so=new IntersectionObserver(es=>es.forEach(e=>{const a=spy.find(x=>x[1]===e.target)[0];if(e.isIntersecting){spy.forEach(x=>x[0].removeAttribute("aria-current"));a.setAttribute("aria-current","location")}else a.removeAttribute("aria-current")}),{rootMargin:"-45% 0px -50% 0px"});spy.forEach(x=>so.observe(x[1]))}
 d.addEventListener("keydown",e=>{if(e.key==="Escape"&&btn.getAttribute("aria-expanded")==="true"){setMenu(false);btn.focus()}});
 matchMedia("(min-width:1041px)").addEventListener("change",e=>{if(e.matches)setMenu(false)});
 const lg=${JSON.stringify(LEGACY[t.lang])},nk=lg[h.slice(1)];if(nk&&d.getElementById(nk))location.replace(location.pathname+q+"#"+nk);
@@ -330,7 +333,7 @@ const bo=new IntersectionObserver(es=>{es.forEach(e=>{e.isIntersecting?seen.add(
 const qd=d.querySelector("[data-qr-demo]");
 if(qd&&touch){let x0=null,y0=0;qd.addEventListener("touchstart",e=>{x0=e.touches[0].clientX;y0=e.touches[0].clientY},{passive:true});qd.addEventListener("touchend",e=>{if(x0===null)return;const dx=e.changedTouches[0].clientX-x0,dy=e.changedTouches[0].clientY-y0;x0=null;if(Math.abs(dx)>40&&Math.abs(dx)>Math.abs(dy)*1.5){const off=d.querySelector('[data-qr][aria-pressed="false"]');if(off)off.click()}},{passive:true});const cap=qd.querySelector(".qr-cap");if(cap)cap.textContent+=${JSON.stringify(t.lang === "cs" ? " · potáhni prstem pro druhou zemi" : " · potiahni prstom pre druhú krajinu")}}
 if(qd){const data={sk:JSON.parse(qd.dataset.sk),cz:JSON.parse(qd.dataset.cz)};
-d.querySelectorAll("[data-qr]").forEach(b=>b.addEventListener("click",()=>{const v=data[b.dataset.qr];d.querySelectorAll("[data-qr]").forEach(x=>x.setAttribute("aria-pressed",x===b));qd.classList.add("is-swapping");setTimeout(()=>{qd.querySelector("[data-qr-svg]").innerHTML=v.svg;["name","cur","acc"].forEach(k=>qd.querySelector('[data-k="'+k+'"]').textContent=v[k]);qd.classList.remove("is-swapping")},M.micro)}))}
+d.querySelectorAll("[data-qr]").forEach((b,i)=>b.addEventListener("click",()=>{const v=data[b.dataset.qr];b.parentNode.dataset.i=i;d.querySelectorAll("[data-qr]").forEach(x=>x.setAttribute("aria-pressed",x===b));qd.classList.add("is-swapping");setTimeout(()=>{qd.querySelector("[data-qr-svg]").innerHTML=v.svg;["name","cur","acc"].forEach(k=>qd.querySelector('[data-k="'+k+'"]').textContent=v[k]);qd.classList.remove("is-swapping")},M.micro)}))}
 })();`;
   return `<script>${js.replace(/\n/g, "")}</script>`;
 }
