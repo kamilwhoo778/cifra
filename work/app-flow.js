@@ -125,37 +125,116 @@
       form.addEventListener("submit", () => { clearTimeout(t); setTimeout(() => { if (!document.getElementById("invoiceForm")) localStorage.removeItem(draftKey()); }, 1500); });
     }
 
-    // Živý náhľad
-    if (!box || !wide()) return;
+    // Keep a single form mounted so switching views preserves input and scroll.
+    if (!box) return;
     box.classList.add("has-preview");
     const pane = document.createElement("aside");
     pane.className = "invoice-preview";
+    pane.id = "invoicePreview";
+    pane.tabIndex = 0;
     pane.setAttribute("aria-label", tx("Náhľad faktúry", "Náhled faktury"));
-    pane.innerHTML = `<p class="invoice-preview-label">${tx("Náhľad", "Náhled")}</p><div class="invoice-preview-doc"></div>`;
+    pane.innerHTML = `<p class="invoice-preview-label">${tx("Živý náhľad", "Živý náhled")}</p><div class="invoice-preview-doc"></div>`;
     box.append(pane);
+    const toggle = document.createElement("button");
+    toggle.type = "button";
+    toggle.className = "preview-toggle";
+    toggle.setAttribute("aria-controls", pane.id);
+    $(".dialog-head", box).insertBefore(toggle, $(".close-button", box));
     const target = $(".invoice-preview-doc", pane);
-    let timer, qrTimer, lastQrKey = "";
-    const draw = () => {
-      let data;
-      try { data = readInvoiceForm(form); } catch (e) { return; }
-      const inv = { ...data, id: "preview", status: "waiting", currency: data.currency || state.currency };
-      target.innerHTML = invoiceDocument(inv, data.items || []);
-      const slot = $("#invoiceQr", target);
-      if (slot) {
-        slot.removeAttribute("id");
-        const key = [inv.iban, inv.amount, inv.variable_symbol, inv.currency, inv.due_on].join("|");
-        clearTimeout(qrTimer);
-        qrTimer = setTimeout(async () => {
-          const src = inv.iban && inv.amount > 0 ? await qrData(inv).catch(() => "") : "";
-          lastQrKey = key;
-          const s = $(".doc-qr", target);
-          if (s) s.innerHTML = src ? `<img src="${esc(src)}" alt=""><span>${inv.qr_enabled === false ? "" : "PAY by square"}</span>` : `<span class="doc-qr-empty">${tx("QR sa zobrazí po zadaní účtu a sumy", "QR se zobrazí po zadání účtu a částky")}</span>`;
-        }, key === lastQrKey ? 0 : 250);
-      }
+    const zoom = document.createElement("button");
+    zoom.type = "button";
+    zoom.className = "paper-size";
+    zoom.setAttribute("aria-label", tx("Zväčšiť náhľad", "Zvětšit náhled"));
+    zoom.setAttribute("aria-pressed", "false");
+    zoom.textContent = "100 %";
+    zoom.onclick = () => {
+      const large = pane.classList.toggle("paper-large");
+      zoom.textContent = large ? tx("Prispôsobiť", "Přizpůsobit") : "100 %";
+      zoom.setAttribute("aria-pressed", String(large));
+      if (!large) pane.scrollLeft = 0;
     };
-    form.addEventListener("input", () => { clearTimeout(timer); timer = setTimeout(draw, 90); });
-    form.addEventListener("change", () => { clearTimeout(timer); timer = setTimeout(draw, 90); });
-    draw();
+    $(".invoice-preview-label",pane).append(zoom);
+    const reduced = matchMedia("(prefers-reduced-motion: reduce)");
+    let timer, qrTimer, qrVersion = 0, cachedKey, cachedSrc;
+    const draw = () => {
+      if (!form.isConnected || (!wide() && !box.classList.contains("show-paper"))) return;
+      let data;
+      try { data = readInvoiceForm(form); } catch { return; }
+      const inv = { ...data, id: "preview", status: "waiting", currency: data.currency || state.currency };
+      const regions = [".doc-title", ".doc-dates", ".doc-parties", ".doc-items", ".doc-grand", ".doc-pay-info", ".doc-note"];
+      const before = regions.map(sel => $(sel,target)?.textContent);
+      const oldHeight = $(".doc-items", target)?.offsetHeight;
+      target.innerHTML = invoiceDocument(inv, data.items || []);
+      if (wide() && !reduced.matches && target.animate) {
+        const shift = oldHeight - $(".doc-items", target)?.offsetHeight;
+        if (shift) {
+          $$(".doc-totals, .doc-pay, .doc-note, .doc-foot", target).forEach(node =>
+            node.animate([{translate: "0 " + shift + "px"}, {translate:"0 0"}],
+              {duration:320, easing:"cubic-bezier(.16,1,.3,1)"}));
+        }
+        regions.forEach((sel,i) => {
+          const node = $(sel,target);
+          if (!node || !before[i] || before[i] === node.textContent) return;
+          node.animate([{backgroundColor:"#dceaff"}, {backgroundColor:"transparent"}], {duration:520});
+          if (sel === ".doc-grand") $("strong",node)?.animate(
+            [{transform:"translateY(4px)",color:"#2456ea"},{transform:"translateY(0)",color:"inherit"}],
+            {duration:350,easing:"ease-out"});
+        });
+      }
+      clearTimeout(qrTimer);
+      const version = ++qrVersion;
+      const slot = $("#invoiceQr", target);
+      if (!slot) return;
+      slot.removeAttribute("id");
+      const key = JSON.stringify([inv.iban, inv.amount, inv.variable_symbol, inv.currency, inv.due_on, inv.number, inv.customer, inv.account_country]);
+      const showQr = src => {
+        if (src) {
+          const img = new Image();
+          img.src = src;
+          img.alt = "";
+          slot.prepend(img);
+        } else {
+          slot.innerHTML = `<span class="doc-qr-empty">${tx("Skontroluj účet a sumu pre QR platbu", "Zkontroluj účet a částku pro QR platbu")}</span>`;
+        }
+      };
+      if (cachedKey === key && cachedSrc) return showQr(cachedSrc);
+      if (!inv.iban || !(inv.amount > 0)) return showQr("");
+      qrTimer = setTimeout(async () => {
+        const src = await qrData(inv).catch(() => "");
+        if (version !== qrVersion || !slot.isConnected) return;
+        cachedKey = key;
+        cachedSrc = src;
+        showQr(src);
+      }, 220);
+    };
+    const sync = (preview = false) => {
+      const active = !wide() && preview;
+      box.classList.toggle("show-paper", active);
+      toggle.setAttribute("aria-expanded", String(active));
+      toggle.textContent = active ? tx("Upraviť", "Upravit") : tx("Náhľad", "Náhled");
+      if (active || wide()) draw();
+    };
+    toggle.onclick = () => sync(!box.classList.contains("show-paper"));
+    const schedule = () => {
+      clearTimeout(timer);
+      if (wide()) timer = setTimeout(draw, 120);
+    };
+    form.addEventListener("input", schedule);
+    form.addEventListener("change", schedule);
+    const lines = $("[data-line]",form)?.parentElement;
+    if (lines) new MutationObserver(schedule).observe(lines,{childList:true});
+    const breakpoint = matchMedia("(min-width: 1180px)");
+    const resize = () => sync();
+    breakpoint.addEventListener("change", resize);
+    const cleanup = new MutationObserver(() => {
+      if (box.isConnected) return;
+      clearTimeout(timer);
+      clearTimeout(qrTimer);
+      breakpoint.removeEventListener("change", resize);
+      cleanup.disconnect();
+    });
+    cleanup.observe(dlg, {childList:true});
+    sync();
   }
   if (dlg) new MutationObserver(enhanceInvoiceDialog).observe(dlg, { childList: true, subtree: false });
 })();

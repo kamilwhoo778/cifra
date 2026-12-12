@@ -1,0 +1,87 @@
+html body #auth.auth{background:radial-gradient(ellipse at 75% 15%,#dce8ff,transparent 55%),#f5f7fc}
+html body #auth .auth-card,html body #app :is(.panel,.metric){border-radius:22px!important;border:1px solid #13295914!important;box-shadow:0 2px 4px #18245204,0 14px 36px -16px #1429621c!important}
+html body #app .topbar{background:#f8faffed!important;backdrop-filter:blur(22px)}
+html body :is(#app,#auth,.dialog-backdrop) .btn-primary{border-radius:12px!important;box-shadow:0 3px 9px #214cce26,inset 0 1px 2px #ffffff42!important}
+html body :is(#app,#auth,.dialog-backdrop) :is(input,textarea,select):focus-visible{outline:3px solid #366bff38!important;outline-offset:2px}
+#app :is(.metric,td){font-variant-numeric:tabular-nums}
+#app tbody tr:hover{background:#eff5ff}
+@media(prefers-reduced-motion:no-preference){
+:is(#app,#auth,.dialog-backdrop,.hero,.nav) .btn{transition:scale .22s ease,background-color .2s}
+:is(#app,#auth,.dialog-backdrop,.hero,.nav) .btn:active{scale:.97}
+#auth:not(.hidden) .auth-card,#app:not(.hidden) .metric{animation:surface-in .55s cubic-bezier(.16,1,.3,1) backwards}
+#app .metric:nth-child(2){animation-delay:60ms}
+#app .metric:nth-child(3){animation-delay:120ms}
+@keyframes surface-in{from{opacity:0;translate:0 12px}}
+}
+html body #app .side-nav button.active{
+  background:linear-gradient(110deg,#e1eaff,#eff4ff)!important;
+  color:#1845b6!important;
+  box-shadow:inset 0 0 0 1px #2456ea12;
+}
+html body #app .side-nav button{border-radius:12px!important}
+@media (hover:hover) and (prefers-reduced-motion:no-preference){
+  #app :is(.side-nav button,tbody tr){transition:background-color .18s ease,color .18s ease}
+  #app .side-nav button:not(.active):hover{background-color:#7896dd18!important}
+  #app .metric{transition:translate .32s cubic-bezier(.16,1,.3,1)}
+  #app .metric:hover{translate:0 -3px}
+}
+
+/* Invoice workspace */
+#dialog .invoice-preview {
+  background:radial-gradient(ellipse at 70% 0%,#e0ebff,transparent 58%),#f1f4fa;
+  overscroll-behavior:contain;
+  scrollbar-width:thin;
+}
+#dialog .invoice-preview-label {display:flex;align-items:center;gap:8px;color:#425475}
+#dialog .invoice-preview-label:before {content:"";width:7px;height:7px;background:#128960;border-radius:50%;box-shadow:0 0 0 4px #12896014}
+#dialog .invoice-preview-doc .doc{overflow-wrap:anywhere;box-shadow:0 14px 32px -12px #20396130!important}
+#dialog .preview-toggle{display:none}
+@media(max-width:1179.98px){
+  #dialog .has-preview .dialog-head{gap:8px!important;align-items:center}
+  #dialog .has-preview .dialog-head>div{flex:1;min-width:0}
+  #dialog .has-preview .dialog-head p{display:none}
+  #dialog .preview-toggle{display:block;flex:none;min-height:44px;background:#eef4ff;color:#1949be;border:0;border-radius:14px;padding:0 14px;font:600 14px system-ui;cursor:pointer}
+  #dialog .preview-toggle[aria-expanded=true]{background:#2456ea;color:white}
+  #dialog .has-preview:not(.show-paper) .invoice-preview,
+  #dialog .has-preview.show-paper #invoiceForm{display:none!important}
+  #dialog .has-preview.show-paper .invoice-preview{flex:1;min-height:0;overflow:auto;padding:16px 12px calc(28px + env(safe-area-inset-bottom));border:none}
+  #dialog .invoice-preview-label{display:none}
+  #dialog .invoice-preview-doc{zoom:.88}
+  #dialog .invoice-preview-doc .doc{padding:20px!important}
+}
+@media(max-width:640px){
+  #dialog #invoiceForm :is(input,textarea,select){font-size:16px!important;scroll-margin-block:72px}
+  #dialog .has-preview #dialogTitle{font-size:18px!important;line-height:1.15!important}
+}
+@media(prefers-reduced-motion:no-preference){
+  #dialog .invoice-preview{animation:paper-enter .42s cubic-bezier(.16,1,.3,1)}
+  #dialog .preview-toggle{transition:background-color .2s,color .2s}
+  @keyframes paper-enter{from{opacity:.35;transform:translateY(12px)}}
+  @media(max-width:1179.98px){
+    #dialog .has-preview:not(.show-paper) #invoiceForm{animation:form-enter .28s ease-out}
+    @keyframes form-enter{from{opacity:.5;translate:-8px 0}}
+  }
+}
+#dialog .dialog-head .preview-toggle{
+  width:auto!important;min-width:80px!important;max-width:none!important;
+  height:44px!important;padding:0 12px!important;white-space:nowrap;
+}
+#dialog .dialog-head .close-button{min-width:44px!important;min-height:44px!important}
+@media(min-width:1180px){
+  #dialog .invoice-preview-label{position:sticky;top:0;z-index:2;backdrop-filter:blur(16px);border-radius:12px;padding:4px 8px;background:#eef4fbe6}
+  #dialog .invoice-preview-label .paper-size{
+    width:auto!important;min-width:66px;height:34px!important;margin-left:auto;
+    padding:0 10px;border:1px solid #d6deed;border-radius:10px;
+    background:white;color:#1f49b5;font:600 13px system-ui;cursor:pointer
+  }
+  #dialog .invoice-preview-doc{zoom:.72}
+  #dialog .paper-large .invoice-preview-doc{zoom:1;min-width:690px}
+}
+@media(max-width:1179.98px){
+  #dialog .has-preview .dialog-head{display:flex!important}
+  #dialog .has-preview.show-paper{height:min(90dvh,960px)!important}
+}
+@media(max-width:640px){
+  #dialog .has-preview.show-paper{height:var(--app-viewport-height,100dvh)!important}
+  #dialog .has-preview .dialog-head{padding-inline:14px!important}
+}
