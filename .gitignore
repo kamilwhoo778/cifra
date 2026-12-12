@@ -17,6 +17,7 @@ work/*
 !work/app-pro.css
 !work/app-polish.js
 !work/app-polish.css
+!work/app-surfaces.css
 !work/app-ux.js
 !work/app-flow.js
 !work/invoice-doc.js

@@ -117,7 +117,7 @@ ${noindex ? '<meta name="robots" content="noindex">' : `<link rel="canonical" hr
 <link rel="preload" href="/assets/fonts/instrument-sans-latin-ext-wght-normal.woff2" as="font" type="font/woff2" crossorigin>
 <link rel="preload" href="/assets/fonts/inter-latin-wght-normal.woff2" as="font" type="font/woff2" crossorigin>
 <link rel="preload" href="/assets/fonts/inter-skcz-wght-normal.woff2" as="font" type="font/woff2" crossorigin>
-<style>${css}</style>
+<style>${css}${canonical === SITE + t.path ? fs.readFileSync(path.join(__dirname,"journey.css"),"utf8") : ""}</style>
 ${schema}
 </head>`;
 }
@@ -269,6 +269,7 @@ ${qrBand(t)}
 <div class="cta-bar" data-cta-bar aria-hidden="true"><a class="btn btn-primary" href="/app?mode=signup" data-cta tabindex="-1">${esc(t.hero.cta)}${ICON.arrow}</a></div>
 ${footer(t)}
 ${script(t)}
+<script>${fs.readFileSync(path.join(__dirname,"journey.js"),"utf8")}</script>
 </body>
 </html>
 `;
