@@ -70,7 +70,6 @@ button,input,select,textarea{font:inherit;color:inherit}
 
 /* Hero: papier, veľký titul, faktúra ako dôkaz. */
 .hero{position:relative;background:var(--warm);padding:clamp(40px,7vw,96px) 0 clamp(56px,8vw,112px);overflow:hidden}
-.hero::before{content:"";position:absolute;inset:0;background:repeating-linear-gradient(180deg,transparent 0 39px,rgb(23 32 51 / 5%) 39px 40px);-webkit-mask:linear-gradient(90deg,transparent 0,#000 45%,#000 100%);mask:linear-gradient(90deg,transparent 0,#000 45%,#000 100%);pointer-events:none}
 .hero-grid{position:relative;display:grid;grid-template-columns:minmax(0,1.1fr) minmax(0,.9fr);gap:clamp(40px,6vw,96px);align-items:center}
 .kicker{display:inline-flex;align-items:flex-start;gap:10px;color:var(--ink-2);font-size:15px;font-weight:500}
 .kicker::before{content:"";flex:none;margin-top:8px;width:8px;height:8px;border-radius:50%;background:var(--blue);box-shadow:0 0 0 4px var(--blue-soft)}
@@ -78,8 +77,6 @@ button,input,select,textarea{font:inherit;color:inherit}
 .hero h1 .stop{color:var(--blue)}
 .lead{margin-top:28px;max-width:36ch;font-size:clamp(18px,1.6vw,21px);line-height:1.5;color:var(--ink-2)}
 .hero-cta{display:flex;flex-wrap:wrap;align-items:center;gap:12px 24px;margin-top:36px}
-.hero-note{display:flex;align-items:center;gap:8px;margin-top:18px;color:var(--muted);font-size:15px}
-.hero-note svg{width:16px;height:16px;color:var(--paid)}
 
 .demo{position:relative;margin:0}
 .paper-stack{position:relative}
@@ -93,11 +90,6 @@ button,input,select,textarea{font:inherit;color:inherit}
 .chip-waiting{background:var(--wait-soft);color:var(--wait)}
 .chip-paid{background:var(--paid-soft);color:var(--paid)}
 .chip-late{background:var(--late-soft);color:var(--late)}
-.doc-status{display:grid}
-.doc-status>.chip{grid-area:1/1;justify-self:end;transition:opacity .35s ease,transform .35s var(--ease)}
-.doc-status .chip-paid{opacity:0;transform:translateY(6px)}
-.is-paid .doc-status .chip-waiting{opacity:0;transform:translateY(-6px)}
-.is-paid .doc-status .chip-paid{opacity:1;transform:none}
 .doc-parties{display:grid;grid-template-columns:1fr 1fr;gap:16px;margin-top:24px;padding-top:18px;border-top:1px solid var(--rule);font-size:14px;color:var(--muted)}
 .doc-parties strong{display:block;margin-top:2px;color:var(--ink);font-size:15px;font-weight:600}
 .doc-line{display:flex;justify-content:space-between;gap:12px;margin-top:18px;padding:12px 0;border-top:1px solid var(--rule);border-bottom:1px solid var(--rule);font-size:15px;color:var(--ink-2)}
@@ -398,7 +390,6 @@ fieldset.field{border:0;margin:0;padding:0}
 }
 @media (max-width:640px){
   /* Hero na mobile: tlačidlo cez celú šírku, pod ním všetko na jednej osi. */
-  .hero-note{justify-content:center}
   .split .price{margin-top:24px}
 }
 
@@ -455,18 +446,14 @@ fieldset.field{border:0;margin:0;padding:0}
 .nav .btn-primary{background:var(--ink)}
 .nav .btn-primary:hover{background:var(--blue)}
 .btn{border-radius:8px;font-family:var(--display);font-weight:650}
-.hero:before{display:none}
 .hero{padding-block:clamp(74px,8.5vw,135px);border-bottom:1px solid #121e4118}
 .hero-grid{grid-template-columns:1fr 1fr;gap:4%}
-.audience{display:flex;align-items:center;gap:10px;font:650 13px/1.4 var(--text);letter-spacing:.075em;text-transform:uppercase}
-.audience:before{content:"";width:26px;height:4px;background:var(--blue)}
 .hero h1{font-size:clamp(60px,6.35vw,88px);font-weight:680;letter-spacing:-.061em;line-height:1.01;margin-top:22px}
 .hero .stop{display:block}
 .hero .lead{max-width:42ch;font-size:clamp(17px,1.42vw,20px);line-height:1.54;color:var(--ink-2)}
 .hero .btn{min-height:58px;font-size:18px;gap:24px}
 .hero .arrow{width:21px;height:21px}
-.hero-note{margin-top:14px;font-size:14px}
-.demo .sheet-doc{border-radius:9px;box-shadow:0 24px 34px -12px #503a163d,0 3px 6px #37291214;border:0;border-top:7px solid var(--blue);padding:clamp(20px,2.1vw,30px)}
+
 .demo .doc-no{font-weight:700}
 .demo .doc-total{color:var(--blue);font-weight:680}
 .demo .doc-line{border-bottom:1px dashed var(--rule-2)}
@@ -480,20 +467,16 @@ fieldset.field{border:0;margin:0;padding:0}
 .hero h1{font-size:clamp(41px,10.6vw,74px)}
 .hero .lead{font-size:17px}
 .hero .demo{width:100%;max-width:525px;margin:auto}
-.hero .hero-note{justify-content:flex-start}
 }
 @media(max-width:600px){
 .hero{padding:32px 0 78px}
 .hero-grid{gap:64px}
 .hero h1{margin-top:15px}
-.audience{font-size:11px}
-.hero .hero-note{justify-content:center}
 .demo .sheet-doc{padding:16px}
 .demo .doc-parties{margin-top:14px;padding-top:12px}
 .demo .doc-line{margin-top:12px}
 .demo .doc-head{gap:4px}
 .demo .doc-no{font-size:21px}
-.demo .chip{font-size:11px;padding:0 8px}
 .demo .doc-total{font-size:clamp(20px,6vw,28px)}
 }
 @media(max-width:600px){
@@ -533,8 +516,6 @@ fieldset.field{border:0;margin:0;padding:0}
 .hero-grid{gap:24px}
 .hero h1{font-size:clamp(31px,9.5vw,52px)}
 .hero .btn{min-height:50px}
-.hero .hero-note{margin-top:10px;font-size:13px}
 .section,.band-dark{padding-block:48px}
 .steps{margin-top:28px}
-.audience{font-size:10px;letter-spacing:.06em}
 }

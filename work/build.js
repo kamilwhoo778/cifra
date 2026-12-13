@@ -1,4 +1,5 @@
 const fs=require('fs');
+fs.mkdirSync('outputs',{recursive:true});
 const source=fs.readFileSync('work/cifra-premium-rebuild.html','utf8').replace(/<script[\s\S]*?<\/script>/gi,'');
 // Aplikácia už nenesie starú landing page (marketing je statický web). Prázdna sekcia drží odkazy v kóde.
 const landing='<section class="screen landing landing-v6" id="landing" hidden></section>';

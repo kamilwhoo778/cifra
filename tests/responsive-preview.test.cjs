@@ -6,17 +6,23 @@ const read = file => fs.readFileSync(file, 'utf8');
 test('both home pages ship the invoice journey without adding it to the QR tool', () => {
   for (const page of ['index.html','sk/index.html']) {
     const html = read(page);
-    assert.match(html,/journey\.className/);
+    assert.match(html,/class="opening"/);
     assert.doesNotMatch(html,/\.journey\.pinned/);
-    assert.match(html,/btn\.onclick=\(\)=>select/);
+    assert.match(html,/data-chapter=/);
+    assert.doesNotMatch(html,/class="(?:hero-note|audience|doc-status|stage|journey)"/);
     assert.match(html,/aria-current/);
     assert.doesNotMatch(html,/class="dial"|#ffda50/);
-    assert.match(html,/requestAnimationFrame\(step\)/);
-    assert.match(html,/if\(motion.matches\)select\(2\)/);
+    assert.match(html,/requestAnimationFrame\(render\)/);
+    assert.match(html,/addEventListener\(["']scroll["'],queue/);
+    assert.match(html,/class="notebook"/);
+    assert.match(html,/class="workspace-demo"/);
+    assert.match(html,/id="qr-platba"/);
+    assert.doesNotMatch(html,/data-qr-demo|class="playback"/);
+    assert.match(html,/motion\.matches\?1:clamp/);
     assert.match(html,/visibilitychange/);
     assert.match(html,/class="payment-art"/);
   }
-  assert.doesNotMatch(read('qr-platba/index.html'),/journey\.className/);
+  assert.doesNotMatch(read('qr-platba/index.html'),/class="opening"/);
 });
 
 test('app ships the responsive preview controls and their styles', () => {
@@ -26,4 +32,23 @@ test('app ships the responsive preview controls and their styles', () => {
     assert.ok(app.includes('"'+name+'"'));
   }
   assert.ok(read('.gitignore').includes('!work/app-surfaces.css'));
+});
+
+test('laptop uses the shared editor and document renderer without persistence', () => {
+  const bundle = read('assets/editor-demo.js');
+  assert.match(bundle,/invoiceForm/);
+  assert.match(bundle,/invoiceDocument/);
+  assert.match(bundle,/calculateInvoice/);
+  assert.doesNotMatch(bundle,/supabase|localStorage|fetch\(|XMLHttpRequest/);
+});
+
+test('landing keeps the opening and chapter controls free of decorative markers', () => {
+  const css = read('assets/journey.css');
+  assert.doesNotMatch(css,/\.stage:|\.anchors button:before|\.instructions:before|\.awake|\.chip-waiting/);
+  for (const page of ['index.html','sk/index.html']) {
+    const html = read(page);
+    assert.ok(html.includes('id="funkcie"'));
+    assert.equal((html.match(/<button type="button" data-chapter=/g)||[]).length,3);
+    assert.doesNotMatch(html, /class="(?:audience|hero-note|chip chip-waiting|qr-card)"/);
+  }
 });

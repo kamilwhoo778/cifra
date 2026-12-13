@@ -7,4 +7,12 @@ Rozbaľ celý archív a v jeho priečinku spusti `python3 prezentacia.py` (Windo
 - [Generátor QR platby](http://127.0.0.1:8060/sk/qr-platba/)
 - [Vzor faktúry](http://127.0.0.1:8060/sk/vzor-faktury/)
 
-Keď sa na úvode zobrazí faktúra, ukážka sa prehrá raz. Tlačidlom vľavo ju môžeš pozastaviť a zopakovať. Kliknutím na názov kroku ho zobrazíš samostatne. Pri obmedzenom pohybe v systéme sa ukážka spustí len na vyžiadanie. V časti QR platba prepni krajinu. Prihlásenie používa skutočnú službu a vyžaduje internet. Server slúži na náhľad rozhrania a nespúšťa Cloudflare Functions. Pre prípad výpadku sú v priečinku ukazky snímky editora s ukážkovými údajmi. Server ukončíš cez Ctrl+C.
+## Priebeh ukážky
+
+Pomalým posúvaním vysuň faktúru z obálky. Zastav sa pri skenovaní QR kódu a pokračuj po potvrdenie platby.
+
+Pri ďalšom posúvaní sa otvorí notebook. V editore uvidíš výber klienta, zadávanie položky, prepočet sumy, náhľad faktúry a odoslanie e-mailom. Posunutie nahor vráti celý postup späť. Na väčšej obrazovke môžeš medzi krokmi prechádzať aj kliknutím vľavo.
+
+Ukážka používa vzorové údaje. Odoslanie, QR kód a platba sú ilustračné, nič sa neukladá ani neodosiela. Skutočný generátor otvoríš cez odkaz v cene alebo v pätičke. Pri zapnutom obmedzení pohybu je prezentácia statická.
+
+Prihlásenie používa skutočnú službu a vyžaduje internet. Lokálny server nespúšťa Cloudflare Functions. Server ukončíš cez Ctrl+C. V priečinku ukazky je aj video na prezentáciu bez pripojenia.

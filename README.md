@@ -4,15 +4,16 @@ Webová aplikácia pre vystavovanie faktúr v Česku a na Slovensku. Podporuje f
 
 ## Lokálny vývoj
 
-Požiadavka: Node.js 20 alebo novší.
+Požiadavka: Node.js 24 alebo novší.
 
 ```bash
+npm ci
 npm run verify
 ```
 
 Príkaz skontroluje syntax, spustí regresné testy, vytvorí produkčný build a testy zopakuje nad výsledným zdrojom. Výstupom sú:
 
-- `index.html` a `cz/index.html` – statická landing page (SK a CZ), ~64 kB, bez externých skriptov
+- `index.html` a `sk/index.html` – česká a slovenská úvodná stránka
 - `app.html` – aplikácia, na webe dostupná na `/app` (`noindex`)
 - `404.html`, `robots.txt`, `sitemap.xml`
 - `outputs/faktury-dashboard.html` – kópia aplikácie
