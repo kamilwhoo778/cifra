@@ -84,7 +84,7 @@
    })
  })
  let updateEditor
- import('/assets/editor-demo.js?v=3').then(({mount})=>{
+ import('/assets/editor-demo.js?v=4').then(({mount})=>{
    updateEditor=mount(screen,sk,qr)
    queue()
  }).catch(error=>{

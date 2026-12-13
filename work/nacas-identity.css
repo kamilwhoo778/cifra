@@ -1,6 +1,6 @@
 /* Načas · jednotná identita aplikácie (posledná vrstva).
    Farby a písmo podľa BRAND.md: Načas Blue #3157D5, Deep Ink #121e41, App Background #F7F8FA,
-   Instrument Sans na nadpisy a čísla, Inter na rozhranie. Prepisuje staré témy (tmavá „ops“, „light“, „ui“),
+   Bricolage Grotesque na nadpisy a čísla, Hanken Grotesk na rozhranie. Prepisuje staré témy (tmavá „ops“, „light“, „ui“),
    aby celá aplikácia vyzerala rovnako na každom zariadení. */
 
 :root, .app {
@@ -51,7 +51,7 @@
 .dialog, .dialog :is(button, input, select, textarea, label),
 .toast, .profile-menu, .notification-menu, .mobile-nav-sheet {
   font-family: var(--font-body);
-  font-feature-settings: "cv11", "ss01";
+  font-kerning: normal;
   -webkit-font-smoothing: antialiased;
   -moz-osx-font-smoothing: grayscale;
 }
@@ -85,7 +85,7 @@
    Nebezpečné akcie (odstrániť) nikdy nie sú plné tlačidlo na ploche: sú v ponuke alebo ako tichý text.
    Veľkosti:     malé 32 px (v riadkoch a nástrojoch), štandard 40 px, na mobile 44 px (dotyk). */
 .app, .dialog, .mobile-nav-sheet, .profile-menu, .notification-menu {
-  --btn-h: 40px; --btn-h-sm: 32px; --btn-r: 10px; --btn-px: 16px;
+  --btn-h: 40px; --btn-h-sm: 32px; --btn-r: var(--radius-control); --btn-px: 16px;
 }
 @media (max-width: 40rem) { .app, .dialog { --btn-h: 44px; --btn-h-sm: 36px; } }
 
@@ -154,7 +154,7 @@
 .app .status.waiting, .app .status-waiting { background: var(--n-wait-soft); color: var(--n-wait); }
 .app .status.late, .app .status-late { background: var(--n-late-soft); color: var(--n-late); }
 
-/* Prepínač jazyka a meny: rovnaký segment */
+/* Jazyk rozhrania */
 .app .top-actions { gap: 8px; }
 .app .locale {
   display: inline-flex; gap: 2px; padding: 3px;
@@ -171,7 +171,7 @@
 /* ---------- Bočný panel (desktop) ---------- */
 @media (min-width: 60rem) {
   .app .sidebar { background: var(--n-surface); border-right: 1px solid var(--n-rule); }
-  .app .sidebar .side-nav button { display: flex; align-items: center; gap: 12px; color: var(--n-ink-2); font: 500 15px/1.2 var(--font-body); border-radius: 10px; }
+  .app .sidebar .side-nav button { display: flex; align-items: center; gap: 12px; color: var(--n-ink-2); font: 500 15px/1.2 var(--font-body); border-radius:var(--radius-control); }
   .app .sidebar .side-nav button .ui-icon { display: inline-grid !important; width: 20px; height: 20px; flex: 0 0 20px; color: var(--n-muted); }
   .app .sidebar .side-nav button:hover:not(.active) { background: var(--n-surface-2); color: var(--n-ink); }
   .app .sidebar .side-nav button.active { background: var(--n-blue-soft); color: var(--n-blue); font-weight: 600; }
@@ -192,7 +192,7 @@
 
 /* Súbory v nastaveniach */
 .app input[type="file"] { padding: 6px; font: 400 14px var(--font-body); color: var(--n-muted); }
-.app input[type="file"]::file-selector-button { margin-right: 12px; padding: 8px 14px; border: 1px solid var(--n-rule-strong); border-radius: 10px; background: var(--n-surface); color: var(--n-ink); font: 600 14px var(--font-body); cursor: pointer; }
+.app input[type="file"]::file-selector-button { margin-right: 12px; padding: 8px 14px; border: 1px solid var(--n-rule-strong); border-radius:var(--radius-control); background: var(--n-surface); color: var(--n-ink); font: 600 14px var(--font-body); cursor: pointer; }
 
 /* Sumy nezalamovať */
 .app :is(.finance-summary dd, .finance-amount, .invoice-table .amount) { white-space: nowrap; }
@@ -227,7 +227,7 @@
   }
   .app .sidebar .side-nav button:active, .app .sidebar .mobile-nav-more:active { opacity: .6; }
   .app .mobile-nav-sheet { background: var(--n-surface); border: 1px solid var(--n-rule); border-radius: 16px; box-shadow: 0 12px 32px rgb(23 32 51 / 14%); }
-  .app .mobile-nav-sheet button { color: var(--n-ink); background: transparent; border-radius: 10px; font: 500 15px/1.2 var(--font-body); }
+  .app .mobile-nav-sheet button { color: var(--n-ink); background: transparent; border-radius:var(--radius-control); font: 500 15px/1.2 var(--font-body); }
   .app .mobile-nav-sheet button.active { background: var(--n-blue-soft); color: var(--n-blue); }
   .app .top-actions { gap: 6px; margin-left: auto; }
   .app .locale button { min-width: 34px; padding: 0 8px; }
@@ -268,7 +268,7 @@
 /* ---------- Filtre stavov ---------- */
 .app .status-filter { display: flex; gap: 6px; padding: 0 20px 14px; overflow-x: auto; scrollbar-width: none; }
 .app .status-filter::-webkit-scrollbar { display: none; }
-.app .status-filter button { flex: none; display: inline-flex; align-items: center; gap: 8px; min-height: 36px; padding: 0 14px; border: 1px solid var(--n-rule); border-radius: 999px; background: var(--n-surface); color: var(--n-ink-2); font: 500 14px var(--font-body); cursor: pointer; }
+.app .status-filter button { flex: none; display: inline-flex; align-items: center; gap: 8px; min-height: 36px; padding: 0 14px; border: 1px solid var(--n-rule); border-radius:var(--radius-control); background: var(--n-surface); color: var(--n-ink-2); font: 500 14px var(--font-body); cursor: pointer; }
 .app .status-filter button span { min-width: 20px; padding: 1px 7px; border-radius: 999px; background: var(--n-surface-2); color: var(--n-muted); font-size: 12px; font-weight: 600; font-variant-numeric: tabular-nums; }
 .app .status-filter button[aria-selected="true"] { background: var(--n-ink); border-color: var(--n-ink); color: #fff; }
 .app .status-filter button[aria-selected="true"] span { background: rgb(255 255 255 / 18%); color: #fff; }
@@ -331,16 +331,16 @@ html body .app :is(.card-actions, .client-row-actions) .btn:hover { background: 
 .auth :is(input, select) { font-family: var(--font-body); border: 1px solid var(--n-rule-strong); border-radius: 10px; background: var(--n-surface); color: var(--n-ink); }
 .auth :is(input, select):focus { border-color: var(--n-blue); outline: 2px solid rgb(49 87 213 / 20%); outline-offset: 0; }
 .auth label { color: var(--n-ink); font-weight: 500; }
-.auth .btn { font: 600 16px/1 var(--font-body); border-radius: 12px; box-shadow: none; }
+.auth .btn { font: 600 16px/1 var(--font-body); border-radius:var(--radius-control); box-shadow: none; }
 .auth .btn-primary { background: var(--n-blue); border-color: var(--n-blue); color: #fff; }
 .auth .btn-primary:hover { background: var(--n-blue-hover); transform: none; }
 .auth .btn-google { background: var(--n-surface); border: 1px solid var(--n-rule-strong); color: var(--n-ink); }
 .auth .btn-google:hover { background: var(--n-surface-2); }
-.auth .auth-tabs { background: var(--n-surface-2); border: 0; border-radius: 12px; padding: 3px; }
-.auth .auth-tabs button { border: 0; border-radius: 9px; color: var(--n-muted); font-weight: 600; background: transparent; }
+.auth .auth-tabs { background: var(--n-surface-2); border: 0; border-radius: calc(var(--radius-control) + 3px); padding: 3px; }
+.auth .auth-tabs button { border: 0; border-radius:var(--radius-control); color: var(--n-muted); font-weight: 600; background: transparent; }
 .auth .auth-tabs button.active { background: var(--n-surface); color: var(--n-ink); box-shadow: 0 1px 2px rgb(23 32 51 / 12%), 0 0 0 1px rgb(23 32 51 / 4%); }
-.auth .locale { background: var(--n-surface-2); border: 0; border-radius: 10px; padding: 3px; gap: 2px; }
-.auth .locale button { min-width: 38px; min-height: 32px; border: 0; border-radius: 8px; background: transparent; color: var(--n-muted); font: 600 13px/1 var(--font-body); }
+.auth .locale { background: var(--n-surface-2); border: 0; border-radius: calc(var(--radius-control) + 3px); padding: 3px; gap: 2px; }
+.auth .locale button { min-width: 38px; min-height: 32px; border: 0; border-radius:var(--radius-control); background: transparent; color: var(--n-muted); font: 600 13px/1 var(--font-body); }
 .auth .locale button.active { background: var(--n-surface); color: var(--n-ink); box-shadow: 0 1px 2px rgb(23 32 51 / 12%); }
 .auth :is(.auth-reset, .auth-back) { color: var(--n-blue); font: 600 14px var(--font-body); background: none; border: 0; }
 .auth .auth-divider { color: var(--n-faint); }

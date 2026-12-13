@@ -1,0 +1,27 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="100" height="120" viewBox="0 0 100 120">
+  <title>Načas</title>
+  <defs>
+    <mask id="perforation">
+      <path fill="white" d="M0 0H100V120H0Z"/>
+      <path fill="none" stroke="black" stroke-width="5.6" stroke-dasharray=".1 9.9" stroke-linecap="round" d="M0 0H100V120H0Z"/>
+    </mask>
+    <path id="pine" d="M0 0L6 18H3L9 30H5L12 42H-12L-5 30H-9L-3 18H-6Z"/>
+  </defs>
+  <path mask="url(#perforation)" fill="#fffdf3" d="M0 0H100V120H0Z"/>
+  <path fill="#bed9f9" d="M8 8H92V112H8Z"/>
+  <path fill="#f3f8ff" d="M8 27H30L8 30M8 34H45L8 37M92 44H70L92 46"/>
+  <circle cx="60" cy="38" r="20" fill="#fffdf3"/>
+  <path fill="none" stroke="#1b337e" stroke-width="3.2" stroke-linejoin="round" stroke-linecap="round" d="M60 25V38L71 44"/>
+  <path fill="none" stroke="#1b337e" stroke-width="2.4" d="M16 19q6-2 9 4 2-7 9-7"/>
+  <path fill="#5376dc" d="M8 62L34 35 65 67 83 48 92 59V87H8Z"/>
+  <path fill="#fffdf3" d="M16 54L34 35 52 54 37 46 36 52 30 46ZM70 62L83 48 92 59 83 55 80 59 80 56Z"/>
+  <path fill="#2446a7" d="M8 56L21 62 32 59 68 78 92 72V95H8Z"/>
+  <path fill="#8dcdc6" d="M8 82Q52 72 92 60V112H8Z"/>
+  <path fill="#fffdf3" d="M74 67C37 84 78 81 62 93Q58 96 24 112H8V103C108 77 13 89 74 67"/>
+  <g fill="#132c64">
+    <use href="#pine" transform="translate(22 61) scale(.79)"/>
+    <use href="#pine" transform="translate(37 72) scale(.48)"/>
+    <use href="#pine" transform="translate(81 66) scale(.86)"/>
+    <path d="M8 85L41 91 8 103M48 112L92 90V112"/>
+  </g>
+</svg>

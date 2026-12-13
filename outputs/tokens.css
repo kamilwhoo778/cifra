@@ -1,7 +1,4 @@
-/* Hallmark · pre-emit critique: P5 H5 E4 S5 R5 V5 · brand: Načas · designed-as-app */
-/* Inter, self-served via jsdelivr (not Google Fonts, to keep the "no tracking"
-   privacy promise) as the crisp fallback for platforms where -apple-system
-   doesn't resolve to real SF Pro (Windows/Linux/Android). */
+/* Načas · Základné štýly. */
 :root {
   --color-paper: #ffffff;
   --color-paper-2: #f7f8fa;
@@ -30,8 +27,8 @@
   --color-danger: #c43d36;
   --color-danger-soft: #fff0ef;
 
-  --font-display: "Nacas Display", "Instrument Sans", -apple-system, BlinkMacSystemFont, "Segoe UI Variable", sans-serif;
-  --font-body: "Nacas Text", "Inter", -apple-system, BlinkMacSystemFont, "Segoe UI Variable", sans-serif;
+  --font-display: "Bricolage Grotesque", "Hanken Grotesk", -apple-system, BlinkMacSystemFont, "Segoe UI Variable", sans-serif;
+  --font-body: "Hanken Grotesk", -apple-system, BlinkMacSystemFont, "Segoe UI Variable", sans-serif;
   --font-ui: var(--font-body);
   --font-mono: ui-monospace, "SFMono-Regular", Consolas, monospace;
   --font-support: var(--font-body);
@@ -80,4 +77,21 @@
   --z-modal: 400;
   --z-toast: 500;
   --z-tooltip: 600;
+}
+
+/* Spoločné pre web aj aplikáciu. Vrstva má prednosť pred staršími
+   lokálnymi !important pravidlami aj pri zmene stavu či šírky okna.
+   Interaktívne časti súhrnu a grafu si zachovávajú tvar svojho obsahu. */
+@layer nacas-controls {
+  :where(
+    button:not(.pro-summary button, .monthly-bars button),
+    .btn, [role="button"], input:is([type="submit"], [type="reset"], [type="button"]),
+    .nav-links a, .nav-login, .lang, .skip, .seg-light label,
+    .contact-email-action, .support-sheet-email
+  ) {
+    border-radius: var(--radius-control) !important;
+  }
+  input::file-selector-button {
+    border-radius: var(--radius-control) !important;
+  }
 }

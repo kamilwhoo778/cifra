@@ -39,7 +39,7 @@
 .mail-back:before{content:"";position:absolute;inset:-72% 0 96%;background:#153795;clip-path:polygon(0 96%,48% 2%,52% 2%,100% 96%,100% 100%,0 100%)}
 .mail-front{overflow:hidden;background:linear-gradient(to right,#365fed 50%,#1a41bd 50%);clip-path:polygon(0 0,50% 64%,100% 0,100% 100%,0 100%)}
 .mail-front:before{content:"";position:absolute;inset:0;background:#254bdb;clip-path:polygon(0 100%,50% 40%,100% 100%)}
-.mail-front img{position:absolute;width:18%;bottom:13%;left:41%;filter:brightness(0) invert(1)}
+.mail-front .wordmark{position:absolute;width:18%;bottom:13%;left:41%;filter:brightness(0) invert(1)}
 @media(max-width:960px){
  .hero{padding-block:clamp(48px,7svh,76px) clamp(72px,10svh,112px)}
  .hero-grid{gap:clamp(54px,7.8svh,86px)}
@@ -158,10 +158,57 @@
 .task-prompt{font:650 clamp(20px,1.8vw,26px)/1.2 var(--display);letter-spacing:-.03em;outline:none}
 .task-hint{margin:8px 0 0;color:var(--ink-2);font-size:16px;line-height:1.4}
 .task-hint:empty{display:none}
-.task-actions button{min-height:46px;font:600 16px var(--display);border:1px solid #c6ccdb;color:var(--ink);background:white;border-radius:8px;cursor:pointer;padding:9px 16px}
+.task-actions button{min-height:46px;font:600 16px var(--display);border:1px solid #c6ccdb;color:var(--ink);background:white;border-radius:var(--radius-control);cursor:pointer;padding:9px 16px}
 .task-actions button:hover,.task-actions button:focus-visible{border-color:var(--blue);color:var(--blue)}
 .task-actions button:only-child{color:white;background:var(--blue);border-color:var(--blue)}
 .task-actions button:disabled{opacity:.55}
 @media(max-height:650px){.challenge:not([hidden]){gap:7px}.task-actions button{min-height:42px;padding:7px 10px}.task-hint{margin-top:4px}.rolling:not(.no-editor) .try-invoice{margin-top:3px}}
 @media(max-height:520px){.task-prompt{font-size:18px}.task-title,.task-actions{gap:6px}.task-count,.task-exit,.task-hint,.task-actions button{font-size:14px}.step-copy{margin-top:14px}.chapters{padding-block:12px}}
 @media(max-height:520px){.notebook{width:min(86%,43svh)}}
+
+/* Načas · obálka so známkou a čitateľné názvy krokov. */
+.hero h1{font-size:clamp(64px,6.1vw,88px);line-height:1.04;font-weight:675;letter-spacing:.002em;word-spacing:.018em;font-variation-settings:"opsz" 60}
+.hero .lead{max-width:34ch;font-size:clamp(18px,1.58vw,22px);line-height:1.48}
+.hero .btn{font-family:var(--text);font-weight:650;gap:18px;border-radius:var(--radius-control)}
+.hero .btn .arrow{transition:transform .16s ease}
+@media(hover:hover) and (prefers-reduced-motion:no-preference){.hero .btn:hover .arrow{transform:translateX(3px)}}
+.hero .sheet-doc{border-radius:11px;border-color:#dbe0e9;box-shadow:0 6px 18px -12px #182f6730}
+.mail-front .stamp{position:absolute;width:13%;height:auto;bottom:13%;right:5.5%;transform:rotate(-7deg)}
+.demo .doc-head strong,.demo .doc-total{letter-spacing:-.02em}
+.bill-client{letter-spacing:-.012em}
+.chapter-title h2{line-height:1.06;font-weight:640;letter-spacing:-.006em;font-variation-settings:"opsz" 48}
+.anchors button{font:550 19px/1.35 var(--text);gap:14px;min-height:54px}
+.anchors button[aria-current],.anchors button:hover{color:var(--blue);font-weight:650}
+.anchors .step-symbol{width:26px;height:26px}
+.instructions h3{letter-spacing:-.018em;font-weight:630;line-height:1.18}
+.instructions .step-symbol{display:none}
+.instructions p{line-height:1.5;text-wrap:pretty}
+.postcard{width:clamp(190px,17vw,260px);height:auto;margin:32px 0 0 -12px}
+#otazky .split-note{line-height:1.55;max-width:29ch}
+@media(max-width:960px){
+ .hero h1{font-size:clamp(29px,9.45vw,63px);line-height:1.12;letter-spacing:-.015em;font-variation-settings:"opsz" 30}
+ .hero .lead{margin-top:22px;font-size:clamp(17px,4.85vw,21px)}
+ .instructions .step-symbol{display:block;color:var(--blue);width:1.12em;height:1.12em;flex:none}
+ .instructions h3{gap:.46em}
+ .postcard{display:none}
+}
+@media(max-width:600px){
+ .hero .hero-cta{margin-top:26px}
+ .hero .btn{min-height:54px;font-size:17px}
+ .hero .demo{max-width:445px}
+ .hero .sheet-doc{padding:clamp(16px,5.4vw,25px)}
+ .hero .doc-line{gap:7px;line-height:1.4}
+ .mail-front .stamp{width:14%}
+}
+@media(max-width:350px){
+ .hero .btn{padding-inline:13px;font-size:16px;gap:12px}
+ .nav .nav-login{font-size:15px}
+ .hero .doc-line{font-size:14px}
+}
+@media(max-height:520px) and (min-width:601px){
+ .anchors button{font-size:15px;min-height:36px;gap:8px}
+ .instructions .step-symbol{display:none}
+}
+@media(max-width:960px){.chapter-title h2{font-variation-settings:"opsz" 28;letter-spacing:-.018em}}
+@media(min-width:961px){.hero .lead{max-width:35ch;text-wrap:balance}}
+@media(max-width:650px){.hero .lead{text-wrap:balance}}

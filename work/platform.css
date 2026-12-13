@@ -1,0 +1,127 @@
+/* Spoločné rozhranie prehľadu a evidencie dokladov. */
+#app{--n-ink:#151e30;--n-blue:#135cce;--n-muted:#596477;--n-rule:#dde1e8;--n-surface-2:#f2f4f8;--tint:#1261d6;--separator:#e3e5ea;--primary:#141a26;--secondary:#606878}
+html body #app,html body #app .main,html body #app .page{background:#f5f6f9!important;color:var(--primary)}
+html body #app .page-intro h1,html body #app .page :is(h2,h3){color:var(--primary)}
+html body :is(#app,#dialog,#auth) .btn-primary{background:#1261d6!important;border-color:transparent!important}
+html body #app :is(.panel,.dashboard-insights,.pro-summary,.finance-summary){background:white!important;border:1px solid var(--separator)!important;border-radius:16px!important;box-shadow:0 1px 3px #16213905!important}
+html body #app :is(.dashboard-insights,.pro-summary){margin:0 0 20px}
+html body #app .pro-summary{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:0;overflow:hidden;padding:18px 0}
+html body #app .pro-summary .pro-side{display:contents}
+html body #app .pro-summary button{min-width:0;border:0!important;box-shadow:none;background:none;display:flex;flex-direction:column;align-items:flex-start;justify-content:center;gap:5px;border-radius:0;padding:4px clamp(16px,1.9vw,28px)}
+html body #app .pro-summary .pro-stat{border-left:1px solid var(--separator)!important}
+html body #app .pro-summary button>span{font-size:14px;font-weight:510;color:var(--secondary);line-height:1.28}
+html body #app .pro-summary button>strong{font:650 clamp(20px,2vw,29px)/1.16 var(--font-body)!important;letter-spacing:-.02em;align-self:start;max-width:100%;overflow-wrap:anywhere}
+html body #app .pro-summary button>.pro-sub,html body #app .pro-summary small{font-size:13px;font-weight:450;color:var(--secondary);line-height:1.28}
+html body #app .pro-summary .is-late strong{color:#c7352d}
+html body #app .dashboard-insights{--income:#1868d9;--fees:#148773;--line:var(--separator)}
+html body #app .insight-actions button,html body #app .text-button:not(.danger){color:var(--tint)}
+html body #app .insight-head select{border:0!important;background:#f0f2f6!important;border-radius:8px!important;cursor:pointer}
+html body #app .invoice-table td button.quick-pay{border:1.3px solid #afc8c0!important;background:#f5fcf9!important;color:#08734d!important}
+html body #app .invoice-table td button.quick-pay:is(:active,:focus-visible){background:#08734d!important;color:white!important}
+html body #app .invoice-table .payment-state .status{font-weight:550!important}
+html body #app .invoice-table .payment-state .status:before{display:none!important}
+html body #app :is(.profile-menu,.mobile-nav-sheet,.notification-menu,.export-pop){border:1px solid #0001!important;border-radius:16px!important;box-shadow:0 8px 36px #15243a23,0 1px 4px #1721330b!important}
+html body #app .status-filter button{border:0!important;box-shadow:none!important;border-radius:var(--radius-control)!important}
+html body #app .status-filter button[aria-selected=true]{background:white!important;color:#171c28!important;box-shadow:0 1px 4px #11192f21,0 0 0 1px #18264006!important}
+html body #app .status-filter button[aria-selected=true] span{background:#e8f1ff;color:#1152b4}
+html body #app .status-filter button[aria-selected=false]{background:transparent!important;color:#525d70!important}
+html body #app .status-filter{border-radius:calc(var(--radius-control) + 3px);background:#eff1f5;padding:3px!important;gap:2px!important;margin:0 20px 16px!important;width:fit-content;max-width:calc(100% - 40px);display:flex}
+html body #app .table-tools input{border-radius:10px!important;background:#f2f4f7!important;border:1px solid transparent!important;box-shadow:none!important}
+@media(hover:hover){
+ html body #app .invoice-table td button.quick-pay:hover{background:#08734d!important;color:white!important}
+ html body #app .pro-summary button:hover{background:#f8faff}
+ html body :is(#app,#dialog,#auth) .btn-primary:hover{background:#084eb6!important}
+}
+@media(min-width:960px){
+ html body #app .sidebar{background:#edf0f5!important;border-right:1px solid #dce0e6!important;padding-inline:14px!important}
+ html body #app .sidebar .brand{padding-left:12px}
+ html body #app .sidebar .side-nav button{color:#323b4d!important;border-radius:var(--radius-control)!important;min-height:38px!important;height:38px!important;gap:10px;padding:0 12px!important;font-weight:500!important}
+ html body #app .sidebar .side-nav button .ui-icon{color:#2566bf!important}
+ html body #app .sidebar .side-nav button.active{background:#dae4f4!important;color:#0b4baf!important;font-weight:630!important}
+ html body #app .sidebar .side-nav button:hover:not(.active){background:#e3e7ed!important}
+ html body #app .topbar{background:#f5f6f9!important;min-height:58px!important;height:58px!important;border-bottom:1px solid #e1e4ec!important}
+ html body #app .topbar-search{background:#edeff4;border-radius:var(--radius-control);border:0;min-width:235px;color:#535f75}
+ html body #app .page{padding-top:30px!important}
+ html body #app .page-intro{margin-bottom:24px!important}
+ html body #app .page-intro .btn{min-height:38px!important;height:auto!important;border-radius:var(--radius-control)!important;padding-inline:16px!important}
+ html body #app .invoice-table thead th{background:#f7f8fa!important;font-size:13px!important}
+ html body #app .invoice-table td{border-color:var(--separator)!important;padding-block:12px!important}
+ html body #app .invoice-table tbody tr:hover td{background:#f7faff!important}
+ html body #app .invoice-table td .table-link{min-height:26px!important;height:auto!important;padding:0!important}
+}
+@media(max-width:959px){
+ html body #app,html body #app .main,html body #app .page,html body #app .topbar{background:#f2f3f7!important}
+ html body #app .topbar{border:0!important;min-height:54px!important;height:54px!important}
+ html body #app .page{padding-top:14px!important;padding-inline:clamp(12px,4.2vw,24px)!important;padding-bottom:calc(110px + env(safe-area-inset-bottom))!important}
+ html body #app .page-intro:not(.detail-intro){display:flex!important;align-items:center!important;justify-content:space-between!important;flex-wrap:wrap!important;gap:10px!important;margin:6px 0 20px!important}
+ html body #app .page-intro:not(.detail-intro)>div{width:auto!important;flex:0 1 auto!important;min-width:0}
+ html body #app .page-intro:not(.detail-intro) h1{font-size:clamp(29px,8.35vw,35px)!important}
+ html body #app .page-intro:not(.detail-intro) p{margin-top:2px!important}
+ html body #app .page-intro:not(.detail-intro) .btn-primary{height:40px!important;min-height:40px!important;border-radius:var(--radius-control)!important;padding-inline:15px!important;font-size:15px!important;gap:6px!important}
+ html body #app :is(.panel,.dashboard-insights,.pro-summary,.finance-summary){border:none!important;border-radius:18px!important;box-shadow:none!important}
+ html body #app :is(.dashboard-insights,.pro-summary){margin-bottom:16px}
+ html body #app .pro-summary{grid-template-columns:1fr 1fr;padding:0 17px 17px;gap:14px 0}
+ html body #app .pro-summary .pro-hero{grid-column:1/-1;border-bottom:1px solid var(--separator)!important;padding:17px 0 15px}
+ html body #app .pro-summary .pro-hero>strong{font-size:clamp(27px,7vw,32px)!important}
+ html body #app .pro-summary .pro-stat{padding:0 0 0 14px;justify-content:start}
+ html body #app .pro-summary .pro-stat:first-child{padding:0 10px 0 0;border:0!important}
+ html body #app .pro-summary button>span{font-size:13px}
+ html body #app .pro-summary .pro-stat>strong{font-size:clamp(16px,4.6vw,22px)!important}
+ html body #app .pro-stat .mixed-total span{font-size:12px}
+ html body #app .pro-stat small{display:none}
+ html body #app .sidebar{padding-bottom:calc(5px + env(safe-area-inset-bottom))!important;background:#fcfcfe!important;border-top:1px solid #d8dce2!important}
+ html body #app .sidebar :is(.side-nav button,.mobile-nav-more,.side-nav button span,.mobile-nav-more span){color:#5d6676!important;font-size:clamp(10.5px,3vw,12px)!important;font-weight:500!important;background:transparent!important}
+ html body #app .sidebar :is(.side-nav button.active,.side-nav button[aria-current=page],.mobile-nav-more[aria-expanded=true]),html body #app .sidebar :is(.active,[aria-current=page],[aria-expanded=true]) span{color:#0863d7!important;font-weight:650!important}
+ html body #app .sidebar :is(.side-nav button,.mobile-nav-more) .ui-icon{width:24px!important;height:24px!important}
+ html body #app .sidebar .ui-icon svg{width:23px!important;height:23px!important}
+ html body #app .status-filter{margin:0 14px 14px!important;max-width:calc(100% - 28px)}
+ html body #app .invoice-table tbody tr:not(:has(.data-empty)){padding-block:14px 11px!important}
+ html body #app .invoice-table tbody tr:active{background:#eef1f6!important}
+ html body #app .invoice-table td button.quick-pay{width:33px!important;height:33px!important;border-radius:var(--radius-control)!important}
+ html body #app .page-intro .btn svg{width:17px;height:17px}
+ html body #app .panel-head .table-tools{grid-template-columns:minmax(0,1fr) auto!important}
+ html body #dialog .dialog{border-radius:20px 20px 0 0!important}
+ html body #dialog :is(input,textarea,select){font-size:16px!important}
+}
+@media(max-width:620px){
+ html body #app .status-filter{width:auto;display:grid!important;grid-template-columns:repeat(4,auto)}
+ html body #app .status-filter button[data-compact]{padding:0 2px!important}
+}
+html body #app .page-intro:not(.detail-intro){align-items:center!important}
+html body #app .page-intro:not(.detail-intro) p:empty{display:none!important}
+html body #app .pro-summary button{justify-content:flex-start}
+html body #app .pro-summary button>span{white-space:normal!important;text-align:start}
+html body #app .pro-summary .pro-stat{min-width:0}
+html body #app .pro-summary .pro-stat .mixed-total{font-weight:620}
+html body #app .pro-summary button>.pro-sub,html body #app .pro-summary small{margin-top:auto}
+html body #app [data-rate-note]:not(:empty){font-size:13px;font-weight:470}
+@media(max-width:959px){
+ html body #app .page-intro:not(.detail-intro){flex-direction:row!important;gap:8px!important;align-items:center!important}
+ html body #app .page-intro:not(.detail-intro) :is(.btn,.page-actions){width:auto!important;flex-basis:auto!important}
+ html body #app .page-intro:not(.detail-intro) .btn-primary{min-height:40px!important;padding-inline:14px!important}
+ html body #app .page-intro:not(.detail-intro) .page-actions{display:flex!important}
+ html body #app .page-intro:not(.detail-intro) h1{text-align:left}
+ html body #app .pro-summary .pro-stat>span{font-size:13px;white-space:normal!important}
+ html body #app .topbar :is([data-profile],[data-notification],.topbar-search){min-width:40px!important}
+ html body #app .insight-head select{border:0!important;background-color:#f0f2f6!important;min-height:36px!important;font-size:15px!important}
+ html body #app .sidebar :is(.side-nav button,.mobile-nav-more) .ui-icon{color:inherit!important}
+}
+@media(max-width:359px){
+ html body #app .page-intro:not(.detail-intro) .btn-primary{font-size:14px!important;padding-inline:10px!important}
+ html body #app .pro-summary{padding-inline:13px;grid-template-columns:45% 55%}
+ html body #app .pro-summary .pro-stat{padding-left:10px}
+ html body #app .pro-summary .pro-stat:first-child{padding-left:0}
+ html body #app .pro-summary .pro-stat>span{font-size:12px}
+}
+#invoiceForm .invoice-tax-currency{display:grid;grid-template-columns:minmax(0,1.3fr) minmax(0,1fr);gap:10px;min-width:0}
+#invoiceForm .invoice-tax-currency .field{min-width:0;grid-column:auto!important}
+#invoiceForm .invoice-tax-currency select{min-width:0!important;padding-inline:8px!important;width:100%!important}
+#invoiceForm .invoice-currency-warning:not([hidden]){grid-column:1/-1;display:flex;align-items:center;justify-content:space-between;gap:6px 12px;flex-wrap:wrap;font:500 14px/1.4 var(--font-body);color:#445069}
+#invoiceForm .invoice-currency-warning button{font:600 14px/1.4 var(--font-body);color:#145ac2;cursor:pointer;background:none;padding:6px 0;border:none}
+html body #app .finance-summary dt{font-size:14px!important}
+@media(max-width:700px){
+ html body #app .finance-summary>div{display:block!important;padding:14px 18px!important}
+ html body #app .finance-summary dd{margin-top:5px!important;font-size:23px!important;text-align:start!important}
+ html body #app .finance-summary dt{font-size:14px!important;text-align:start!important}
+ html body #app .finance-summary .mixed-total{gap:4px 12px}
+}

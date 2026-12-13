@@ -1,12 +1,12 @@
 /* ---------- Profi vrstva (posledná): menej šumu, jasná hierarchia ---------- */
 
-/* Horná lišta: jazyk a mena sú v menu profilu. */
+/* Horná lišta: jazyk je v menu profilu. */
 html body .app .top-actions > .prefs { display: none !important; }
 .app .pm-prefs { display: grid; gap: 10px; padding: 12px 12px 14px; margin: 0 0 4px; border-bottom: 1px solid var(--n-rule); }
 .app .pm-row { display: grid; gap: 6px; }
 .app .pm-row > span { font: 500 12px/1.2 var(--font-body); color: var(--n-muted); }
-.app .pm-seg { display: grid; grid-template-columns: 1fr 1fr; gap: 2px; padding: 2px; background: var(--n-surface-2); border-radius: 10px; }
-html body .app .profile-menu .pm-seg button { display: flex; justify-content: center; align-items: center; width: auto; text-align: center; margin: 0; min-height: 32px; padding: 0 8px; border: 0; border-radius: 8px; background: transparent; color: var(--n-ink-2); font: 500 13px/1 var(--font-body); cursor: pointer; }
+.app .pm-seg { display: grid; grid-template-columns: 1fr 1fr; gap: 2px; padding: 2px; background: var(--n-surface-2); border-radius: calc(var(--radius-control) + 2px); }
+html body .app .profile-menu .pm-seg button { display: flex; justify-content: center; align-items: center; width: auto; text-align: center; margin: 0; min-height: 32px; padding: 0 8px; border: 0; border-radius: var(--radius-control); background: transparent; color: var(--n-ink-2); font: 500 13px/1 var(--font-body); cursor: pointer; }
 html body .app .profile-menu .pm-seg button[aria-pressed="true"] { background: #fff; color: var(--n-ink); font-weight: 600; box-shadow: 0 1px 2px rgb(23 32 51 / 12%); }
 
 /* Stavy: čaká = neutrálna, po splatnosti = červená, uhradená = zelená. Bodka pred textom. */

@@ -23,7 +23,7 @@ Modern minimal. Marketing rozpráva krátky príbeh od práce po platbu; apliká
 
 ## Komponenty
 
-- Tlačidlo: výška najmenej 44 px, radius 8 px, jasný hover, focus, active a disabled stav.
+- Tlačidlo: výška najmenej 44 px, jednotné zaoblenie 8 px cez `--radius-control` v `tokens.css`, jasný hover, focus, active a disabled stav.
 - Input: viditeľná hranica, label nad poľom, focus ring s dostatočným kontrastom; placeholder nikdy nenahrádza label.
 - Panel: jeden súvislý obsahový celok, nie dekoratívna karta.
 - Tabuľka: pravé zarovnanie súm, konzistentné dátumy, celý riadok môže byť cieľom iba ak je zjavne klikateľný.

@@ -5,16 +5,6 @@
   const dueOf = (i) => String(i.due_on || i.due || "");
   const isLate = (i) => i.status === "late" || (i.status !== "paid" && dueOf(i) && dueOf(i) < today());
   const plural = (n, one, few, many) => `${n} ${n === 1 ? one : n >= 2 && n <= 4 ? few : many}`;
-  /* Súčet po menách: len nenulové meny, preferovaná prvá. */
-  const sum = (list) => {
-    const t = {};
-    list.forEach((i) => { const c = i.currency === "CZK" ? "CZK" : "EUR"; t[c] = (t[c] || 0) + Number(i.amount || 0); });
-    const order = [state.currency, state.currency === "CZK" ? "EUR" : "CZK"].filter((c) => t[c]);
-    if (order.length) return order.map((c) => money(t[c], c)).join(" · ");
-    const used = (state.invoices || []).map((i) => (i.currency === "CZK" ? "CZK" : "EUR"));
-    const main = used.length ? (used.filter((c) => c === "CZK").length > used.length / 2 ? "CZK" : "EUR") : state.currency;
-    return money(0, main);
-  };
   const invoicesWord = (n) => cz() ? plural(n, "faktura", "faktury", "faktur") : plural(n, "faktúra", "faktúry", "faktúr");
 
   /* Rovnaký avatar v hornej lište aj v bočnom paneli (iniciály firmy). */
@@ -25,23 +15,22 @@
     $$(".app .avatar").forEach((a) => { if (a.textContent !== ini) a.textContent = ini; });
   }
 
-  /* Jazyk a mena patria do menu profilu, nie do hlavnej lišty. */
+  /* Jazyk sa mení v menu profilu. */
   function injectPrefs(menu) {
     if (!menu || menu.querySelector(".pm-prefs")) return;
     const seg = (label, attr, opts, cur) => `<div class="pm-row"><span>${label}</span><div class="pm-seg">${opts.map(([v, t]) => `<button type="button" data-pm-${attr}="${v}" aria-pressed="${v === cur}">${t}</button>`).join("")}</div></div>`;
     const box = document.createElement("div");
     box.className = "pm-prefs";
-    box.innerHTML = seg(tx("Jazyk", "Jazyk"), "lang", [["SK", "Slovenčina"], ["CZ", "Čeština"]], state.locale) + seg(tx("Mena", "Měna"), "cur", [["EUR", "€ EUR"], ["CZK", "Kč CZK"]], state.currency);
+    box.innerHTML = seg(tx("Jazyk", "Jazyk"), "lang", [["SK", "Slovenčina"], ["CZ", "Čeština"]], state.locale);
     (menu.querySelector(".profile-menu-head") || menu.firstElementChild)?.after(box);
     box.addEventListener("click", (e) => {
       const b = e.target.closest("button");
       if (!b) return;
       e.stopPropagation();
-      const target = b.dataset.pmLang ? $(`.prefs [data-language="${b.dataset.pmLang}"]`) : $(`.prefs [data-currency="${b.dataset.pmCur}"]`);
+      const target = $(`.prefs [data-language="${b.dataset.pmLang}"]`);
       target?.click();
       setTimeout(() => {
         box.querySelectorAll("[data-pm-lang]").forEach((x) => x.setAttribute("aria-pressed", String(x.dataset.pmLang === state.locale)));
-        box.querySelectorAll("[data-pm-cur]").forEach((x) => x.setAttribute("aria-pressed", String(x.dataset.pmCur === state.currency)));
         syncAvatar();
       }, 60);
     });
@@ -94,12 +83,12 @@
     const html = `<section class="pro-summary" aria-label="${tx("Stav platieb", "Stav plateb")}">
       <button type="button" class="pro-hero" data-pro-filter="waiting">
         <span class="pro-label">${tx("Čaká na úhradu", "Čeká na úhradu")}</span>
-        <strong class="pro-big">${esc(sum(open))}</strong>
+        <strong class="pro-big">${totalsMarkup(open)}</strong>
         <span class="pro-sub">${open.length ? invoicesWord(open.length) : tx("Všetko je uhradené", "Vše je uhrazeno")}</span>
       </button>
       <div class="pro-side">
-        <button type="button" class="pro-stat${late.length ? " is-late" : ""}" data-pro-filter="late"><span>${tx("Po splatnosti", "Po splatnosti")}</span><strong>${esc(sum(late))}</strong><small>${late.length ? invoicesWord(late.length) : tx("Nič po splatnosti", "Nic po splatnosti")}</small></button>
-        <button type="button" class="pro-stat" data-pro-filter="paid"><span>${tx("Uhradené tento mesiac", "Uhrazeno tento měsíc")}</span><strong>${esc(sum(paid))}</strong><small>${paid.length ? invoicesWord(paid.length) : tx("Zatiaľ nič", "Zatím nic")}</small></button>
+        <button type="button" class="pro-stat${late.length ? " is-late" : ""}" data-pro-filter="late"><span>${tx("Po splatnosti", "Po splatnosti")}</span><strong>${totalsMarkup(late)}</strong><small>${late.length ? invoicesWord(late.length) : tx("Nič po splatnosti", "Nic po splatnosti")}</small></button>
+        <button type="button" class="pro-stat" data-pro-filter="paid"><span>${tx("Uhradené tento mesiac", "Uhrazeno tento měsíc")}</span><strong>${totalsMarkup(paid)}</strong><small>${paid.length ? invoicesWord(paid.length) : tx("Zatiaľ nič", "Zatím nic")}</small></button>
       </div>
     </section>`;
     $(".pro-summary", page)?.remove();
@@ -208,6 +197,7 @@
       if (kind === "dashboard") { dashboardSummary(page); renderInsights(page); }
       if (kind === "invoices") invoicesPage(page);
       listPages(page);
+      if (["dashboard","reports","clients"].includes(kind)) connectRate(page);
     }
     syncAvatar();
     return out;

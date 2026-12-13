@@ -101,13 +101,14 @@
       const inv = clientInvoices(client);
       const open = inv.filter((i) => i.status !== "paid");
       const late = inv.filter(isLate).length;
-      const cur = inv[0]?.currency || state.currency || "EUR";
+
       const parts = inv.length
         ? [`${inv.length} ${tx(inv.length === 1 ? "faktúra" : inv.length <= 4 ? "faktúry" : "faktúr", inv.length === 1 ? "faktura" : inv.length <= 4 ? "faktury" : "faktur")}`,
-           open.length ? `${tx("neuhradené", "neuhrazeno")} ${money(open.reduce((s, i) => s + Number(i.amount || 0), 0), cur)}` : tx("všetko uhradené", "vše uhrazeno"),
-           late ? `<b class="is-late">${late} ${tx("po splatnosti", "po splatnosti")}</b>` : ""].filter(Boolean)
+           late ? `<b class="is-late">${late} po splatnosti</b>` : "",
+           !open.length ? tx("všetko uhradené", "vše uhrazeno") : ""].filter(Boolean)
         : [tx("Zatiaľ bez faktúr", "Zatím bez faktur")];
-      $(".client-row-main", row)?.insertAdjacentHTML("beforeend", `<p class="client-stats">${parts.join(" · ")}</p>`);
+      const due = open.length ? `<span class="client-due">${tx("Neuhradené", "Neuhrazeno")} ${totalsMarkup(open)}</span>` : "";
+      $(".client-row-main", row)?.insertAdjacentHTML("beforeend", `<p class="client-stats">${parts.join(" · ")}${due}</p>`);
       const actions = $(".client-row-actions", row);
       if (!actions) return;
       const newBtn = document.createElement("button");

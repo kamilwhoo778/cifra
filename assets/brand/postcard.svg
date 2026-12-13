@@ -1,0 +1,21 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 300 154" fill="none">
+ <title>Načas</title>
+ <g transform="rotate(-8 115 83)">
+  <rect x="22" y="33" width="151" height="98" rx="5" fill="#becff8"/>
+  <rect x="18" y="28" width="151" height="98" rx="5" fill="#fefefe" stroke="#182f67" stroke-width="2"/>
+  <path d="M20 31l67 51q7 6 14 0l66-51" fill="#e1ecff" stroke="#182f67" stroke-width="2" stroke-linejoin="round"/>
+  <path d="M20 124l55-51m92 51l-55-51" stroke="#182f67" stroke-width="2"/>
+ </g>
+ <g transform="rotate(10 178 79)">
+  <rect x="128" y="19" width="84" height="112" rx="5" fill="#264de0" stroke="#182f67" stroke-width="2"/>
+  <path d="M140 31h60v88h-60z" fill="#ecf4ff"/>
+  <path d="M140 82l20-20 8 9 12-15 20 26v37h-60z" fill="#92b3f4"/>
+  <path d="M140 107l36-20 24-19v51h-60z" fill="#3155cc"/>
+  <path d="M140 97l60 22h-60z" fill="#152e68"/>
+  <circle cx="172" cy="55" r="16" fill="white"/>
+  <path d="M172 44v11l9 5" stroke="#192e64" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"/>
+ </g>
+ <g stroke="#142758" stroke-width="2" opacity=".8">
+  <path d="M174 81c32 24 67-20 105 0M174 91c32 24 67-20 105 0M174 101c32 24 67-20 105 0"/>
+ </g>
+</svg>
