@@ -67,7 +67,7 @@
 /* Keep the device, headline and current step in one stable layout. */
 .walkthrough{background:white;padding:0}
 .chapters{display:grid;grid-template-columns: .82fr 1.18fr;column-gap:7%;align-items:center;padding-block:clamp(36px,6svh,85px)}
-.rolling .walkthrough:after{content:"";display:block;height:204svh}
+.rolling .walkthrough:after{content:"";display:block;height:170svh}
 .rolling .chapters{position:sticky;top:72px;min-height:calc(100svh - 72px)}
 .chapter-title h2{max-width:8ch;font-size:clamp(56px,6.1vw,90px);line-height:1.04}
 .anchors{display:none}
@@ -75,27 +75,40 @@
 .anchors button{position:relative;cursor:pointer;border:none;background:none;display:flex;align-items:center;gap:16px;min-height:48px;color:var(--muted);font:580 18px var(--display);padding:0}
 .anchors button[aria-current],.anchors button:hover{color:var(--ink);font-weight:700}
 .sequence{min-width:0}
-.instructions{list-style:none;padding:0;margin:clamp(32px,5svh,58px) auto 0;width:90%}
+.instructions{list-style:none;padding:0;margin:0}
+.step-copy{position:relative;margin:clamp(32px,5svh,58px) auto 0;width:90%}
 .instructions li{padding-block:18px}
 .rolling .instructions{display:grid}
 .rolling .instructions li{grid-area:1/1;padding:0}
 .instructions h3{display:flex;align-items:center;gap:.66em;font-size:clamp(22px,2.1vw,30px);letter-spacing:-.035em;margin:0}
 .instructions p{max-width:39ch;color:var(--ink-2);font-size:clamp(17px,1.43vw,21px);line-height:1.52;margin-top:12px}
 .notebook{width:min(87%,71svh);margin:auto;position:relative;transform-origin:50% 100%;container-type:inline-size}
-.hinge{position:relative;aspect-ratio:16/10.4;perspective:330cqw}
+.hinge{position:relative;aspect-ratio:16/10.4;perspective:500cqw;perspective-origin:50% 100%}
+.keyboard{position:absolute;transform:scaleY(0);bottom:2.8cqw;left:-7%;width:114%;height:20.48cqw;transform-origin:50% 100%;background:linear-gradient(#999ba3,#e5e6eb);clip-path:polygon(6.14% 0,93.86% 0,100% 100%,0 100%)}
+.keyboard:before{content:"";position:absolute;inset:5% 8% 40%;background:repeating-linear-gradient(#b1b3bb 0 3%,transparent 3% 20%),repeating-linear-gradient(90deg,#36373b 0 6%,#b1b3bb 6% 6.66%)}
+.keyboard:after{content:"";position:absolute;inset:63% 34% 4%;border:1px solid #aaabb2;border-radius:1cqw}
 .lid{position:absolute;inset:0;transform-origin:bottom center;padding:2.6% 1.4% 1.4%;background:linear-gradient(155deg,#33353b,#0d0e11 58%);border-radius:2.6cqw 2.6cqw .65cqw .65cqw;box-shadow:0 0 0 1px #87898e,inset 0 0 0 1px #ddd,0 16px 42px -26px #0e133b55}
 .screen{background:#101116;position:relative;overflow:hidden;border-radius:1cqw;width:100%;height:100%}
 .deck{position:relative;width:114%;margin-left:-7%;height:2.9cqw;border-radius:.3cqw .3cqw 3cqw 3cqw;background:linear-gradient(#eef0f4,#babdc5 30%,#acaeb4 59%,#62646c 92%,#484952);box-shadow:0 .7cqw 1.55cqw -.55cqw #11152c70}
 .deck:before{content:"";position:absolute;left:42%;width:16%;height:45%;background:linear-gradient(#868890,#ccced2);border-radius:0 0 1cqw 1cqw}
-.cover{position:absolute;bottom:2.7cqw;left:-7%;width:114%;height:26cqw;display:grid;place-items:center;opacity:0;background:linear-gradient(170deg,#eff0f4,#c3c5cc 67%,#a7aab2);border-radius:1.35cqw;transform-origin:center bottom;box-shadow:inset 0 2px 2px #fff,inset 0 -1px 2px #85858b}
-.cover img{width:19%;opacity:.5;filter:grayscale(1);transform:scaleY(.5)}
-
+.cover{display:none;position:absolute;inset:0;place-items:center;overflow:hidden;border-radius:inherit;background:linear-gradient(10deg,#eff0f4,#c3c5cc 67%,#a7aab2);box-shadow:inset 0 0 0 1px #999ca4}
+.cover img{width:21%;height:auto;opacity:.5;filter:grayscale(1);transform:scaleY(-1)}
+/* One opaque plane. Swap faces only when the lid is edge-on. */
+.back-facing .cover{display:grid}
+.back-facing .screen{visibility:hidden}
+.back-facing .lid{background:#a7aab2;box-shadow:none;clip-path:polygon(0 0,100% 0,93.86% 100%,6.14% 100%)}
+.demo-toggle{display:none}
+.rolling:not(.no-editor) .demo-toggle{position:absolute;right:-8px;top:-8px;display:grid;place-items:center;z-index:1;width:42px;height:42px;background:none;border:0;color:var(--muted);cursor:pointer}
+.demo-toggle:hover{color:var(--ink)}
+.rolling .instructions h3{padding-right:40px}
+.rolling .mail-front,.rolling .mail-back,.rolling .paper-stack{will-change:transform,opacity}
+.rolling .payment-art .laser{will-change:transform}
 .workspace-demo{position:absolute;inset:0}
 @media(max-width:860px) and (min-height:521px){
  .chapters{grid-template-columns:1fr;max-width:662px;align-content:center;row-gap:clamp(32px,6svh,60px)}
  .chapter-title h2{max-width:none;font-size:clamp(36px,8.5vw,56px)}
  .rolling .anchors{display:none}
- .instructions{width:100%;margin-top:clamp(32px,5.5svh,56px)}
+ .step-copy{width:100%;margin-top:clamp(32px,5.5svh,56px)}
  .notebook{width:min(86%,62svh)}
 
 }
@@ -104,7 +117,7 @@
  .notebook{width:min(85%,60svh)}
  .chapter-title h2{font-size:40px}
  .rolling .anchors{margin-top:18px}
- .instructions{margin-top:26px}
+ .step-copy{margin-top:26px}
  .instructions p{font-size:16px;line-height:1.43}
 }
 @media(max-height:520px){
@@ -112,7 +125,7 @@
  .notebook{width:min(86%,47svh)}
  .chapter-title h2{font-size:clamp(26px,5vw,38px)}
  .anchors button{font-size:14px;min-height:36px;gap:8px}
- .instructions{width:100%;margin-top:26px}
+ .step-copy{width:100%;margin-top:26px}
  .instructions h3{font-size:18px}
  .instructions p{font-size:14px;line-height:1.4;margin-top:6px}
 }

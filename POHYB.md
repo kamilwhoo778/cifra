@@ -8,10 +8,12 @@ Na [stránke Intraprenör](https://intraprenoer.de/en/) som sledoval pohyb v obo
 | --- | --- |
 | Úvod drží kompozíciu na mieste. Jednotlivé vrstvy sa pohybujú rôznou rýchlosťou. | Faktúra sa vysunie z obálky, čítačka prejde cez QR kód a objaví sa potvrdenie platby. |
 | Pri čítaní listu sa text odhaľuje postupne. | Každý krok má pod notebookom vyhradený rovnaký priestor. Pri prechode sa zmení opis a zvýrazní sa príslušná položka vľavo. |
-| Pri príchode kapitoly do 70 % výšky okna sa začína otvárať veko. | Veko sa otočí z −88° do 0° počas posunu približne o 66 % výšky okna. Náklon zostavy klesá zo 16° na 0° a mierka rastie z 90 % na 100 %. |
-| V spodných 30 % rozsahu pohybu prechádza obrazovka do pohľadu zhora na zatvorený počítač. | Kovový kryt nadväzuje na perspektívu displeja. Šírka a výška sa prepočítavajú podľa zariadenia. |
-| Obraz sa rozsvieti tesne pred úplným otvorením. Fotografie sa následne menia po 3,4 sekundy. | Zapnutie displeja má rovnaké prahy. Obsahom je editor, ktorého stav určuje výlučne poloha stránky. Aj pri dlhom čítaní zostane na svojom mieste. |
-| Pri konci textu sa veko rýchlo zatvorí a celá zostava odchádza nahor. | Po potvrdení odoslania sa veko zavrie pri posune o pätinu výšky okna a uvoľní miesto cene. |
+| Pri príchode kapitoly do 70 % výšky okna sa začína otvárať veko. | Veko sa otvára pri posune približne o 66 % výšky okna. Uhol pohľadu sa zmení o 16° a mierka rastie z 90 % na 100 %. |
+| V spodných 30 % rozsahu pohybu prechádza obrazovka do pohľadu zhora na zatvorený počítač. | Veko je jedna nepriehľadná plocha. Pri otočení o 90° sa displej skryje a na tom istom mieste sa ukáže vonkajší kryt. |
+| Obraz sa rozsvieti tesne pred úplným otvorením. Fotografie sa následne menia po 3,4 sekundy. | Po otvorení beží editor sám približne 15 sekúnd. Posun nadol prehrávanie zrýchli, pomalý pohyb nahor ho spomalí a rýchlejší vráti späť. Tlačidlo pri kroku pozastaví čas alebo po dokončení prehrá ukážku znova. |
+| Pri konci textu sa veko rýchlo zatvorí a celá zostava odchádza nahor. | Po potvrdení odoslania sa veko zavrie pri posune približne o tretinu výšky okna a uvoľní miesto cene. |
+
+Pohyb oboch častí obálky vychádza z rovnakej hodnoty. Krátke vyhladenie medzi snímkami tlmí skoky pri posúvaní prstom. Výška úseku sa viaže na stabilnú výšku okna (svh), aby skrytie mobilnej lišty neposunulo animáciu.
 
 Načas nepoužíva časované zastavovanie kolieska, hudbu, padajúce logá ani fotogalériu z referencie. Pohyb sa dá riadiť aj klávesnicou a pri obmedzení pohybu zostáva obsah čitateľný bez animácie.
 

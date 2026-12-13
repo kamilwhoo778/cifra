@@ -117,7 +117,7 @@ ${noindex ? '<meta name="robots" content="noindex">' : `<link rel="canonical" hr
 <link rel="preload" href="/assets/fonts/inter-latin-wght-normal.woff2" as="font" type="font/woff2" crossorigin>
 <link rel="preload" href="/assets/fonts/inter-skcz-wght-normal.woff2" as="font" type="font/woff2" crossorigin>
 <style>${css}</style>
-${canonical === SITE + t.path ? '<link rel="stylesheet" href="/assets/journey.css">' : ''}
+${canonical === SITE + t.path ? '<link rel="stylesheet" href="/assets/journey.css?v=2">' : ''}
 ${schema}
 </head>`;
 }
@@ -215,16 +215,21 @@ function walkthrough(t) {
       <div class="sequence">
         <div class="pin" aria-hidden="true">
           <div class="notebook">
+            <div class="keyboard"></div>
             <div class="hinge">
-              <div class="lid"><div class="screen">
+              <div class="lid"><div class="cover">${logo}</div><div class="screen">
                 <div class="workspace-demo"></div>
               </div></div>
             </div>
             <div class="deck"></div>
-            <div class="cover">${logo}</div>
           </div>
         </div>
+        <div class="step-copy">
+        <button type="button" class="demo-toggle" aria-label="${cz?'Pozastavit ukázku':'Pozastaviť ukážku'}">
+          <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M8 5v14M16 5v14"/></svg>
+        </button>
         <ol class="instructions">${chapters.map(([h,p],i)=>`<li><div><h3>${esc(h)}</h3><p>${esc(p)}</p></div></li>`).join("")}</ol>
+        </div>
       </div>
     </div>
   </section>`;

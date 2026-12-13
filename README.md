@@ -22,8 +22,8 @@ Príkaz skontroluje syntax, spustí regresné testy, vytvorí produkčný build 
 
 | URL | Súbor | Obsah |
 | --- | --- | --- |
-| `/` | `index.html` | landing page v slovenčine |
-| `/cz/` | `cz/index.html` | landing page v češtine |
+| `/` | `index.html` | landing page v češtine |
+| `/sk/` | `sk/index.html` | landing page v slovenčine |
 | `/app` | `app.html` | prihlásenie a aplikácia |
 | `/faktura/<id>` | `app.html` (rewrite) | verejný náhľad faktúry |
 | `/kontakt` | `app.html` (rewrite) | kontaktný formulár |
@@ -40,7 +40,7 @@ Zdroj marketingového webu je v `work/landing/`: texty (`copy.js`, `copy-extra.j
 - **Farby:** Načas Blue `#3157D5` (jediný akcent, aj v logu), Deep Ink `#172033`, Warm Paper `#F6F5F1` (web), App Background `#F7F8FA`; stavové farby len pre stav faktúry.
 - **Písmo:** Instrument Sans (nadpisy, sumy), Inter (rozhranie). Obe self-hosted v `assets/fonts` vrátane latin-ext pre č, ř, ľ, ŕ.
 - **Tlačidlá:** primárne (jedno na plochu) → sekundárne → textové → ikonové; nebezpečné akcie sú tichý text alebo v ponuke. Výšky 32 / 40 / 44 px.
-- **Pohyb:** jediný orchestrovaný moment – časová os faktúry na úvode dobehne k úhrade pred splatnosťou („načas“). Rešpektuje `prefers-reduced-motion`.
+- **Pohyb:** Posúvaním sa faktúra vysunie z obálky. Po otvorení notebooku sa automaticky spustí ukážka editora. Podrobnosti sú v [POHYB.md](POHYB.md). Stránka rešpektuje `prefers-reduced-motion`.
 - Vrstva identity v aplikácii: `work/nacas-identity.css` (prepisuje staršie témy na jednu paletu).
 
 ## Supabase

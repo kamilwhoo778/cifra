@@ -52,3 +52,21 @@ test('landing keeps the opening and chapter controls free of decorative markers'
     assert.doesNotMatch(html, /class="(?:audience|hero-note|chip chip-waiting|qr-card)"/);
   }
 });
+
+test('laptop switches opaque faces on the same lid without cross-fading', () => {
+  for (const page of ['index.html','sk/index.html']) {
+    const html = read(page);
+    assert.match(html, /class="lid"><div class="cover">.*?<\/div><div class="screen">/);
+    assert.doesNotMatch(html, /(?:lid|cover)\.style\.opacity/);
+  }
+  assert.match(read('assets/journey.css'), /\.back-facing \.screen\{visibility:hidden\}/);
+});
+
+test('both locales offer playback control and disable autoplay for reduced motion', () => {
+  assert.match(read('sk/index.html'), /class="demo-toggle" aria-label="Pozastaviť ukážku"/);
+  assert.match(read('index.html'), /class="demo-toggle" aria-label="Pozastavit ukázku"/);
+  assert.match(read('assets/journey.css'), /\.rolling:not\(\.no-editor\) \.demo-toggle/);
+  const journey = read('work/landing/journey.js');
+  assert.match(journey, /if\(motion\.matches\)\{\s*playhead=target=/);
+  assert.match(journey, /if\(document\.hidden\)return/);
+});
