@@ -2,6 +2,15 @@
 
 Webová aplikácia pre vystavovanie faktúr v Česku a na Slovensku. Podporuje firemné profily, klientov, uložené položky, EUR/CZK, DPH, PDF, českú QR Platbu, slovenský PAY by square, export a synchronizáciu cez Supabase.
 
+## Aktualizácia existujúcej aplikácie
+
+Ak už sú nasadené všetky migrácie do 10. decembra 2026 vrátane, v Supabase SQL Editore spusti [20261213_invoice_logos.sql](supabase/migrations/20261213_invoice_logos.sql). Ak je databáza staršia, najskôr doplň chýbajúce migrácie v poradí podľa názvu. Odvody používajú obe migrácie z 9. decembra a dátum úhrady používa `20261210_invoice_paid_on.sql`. GitHub ani Cloudflare Pages SQL migrácie automaticky nespúšťajú.
+
+- V Nastaveniach vyber logo alebo nahraj nové. V náhľade faktúry sa dá nastaviť veľkosť od 40 do 200 %. Každé z najviac piatich log má vlastnú veľkosť. Stlač **Uložiť zmeny**. Verejný odkaz na faktúru používa aktuálne vybrané logo z profilu. Ostatné logá zostanú súkromné. Bez novej migrácie sa knižnica a mierka uchovajú iba v danom prehliadači.
+- Na Prehľade aj vo Faktúrach označíš faktúru ako uhradenú fajkou pri stave. Uloží sa dnešný dátum. Voľba **Späť** je dostupná šesť sekúnd.
+- Na Prehľade vyber menu a rok. Kliknutím na mesiac zobrazíš sumy za daný mesiac, opätovným kliknutím sa vrátiš k celému roku. Rebríček klientov je za celý vybraný rok. Pri starších uhradených faktúrach bez dátumu platby používa graf ako náhradný dátum deň vystavenia.
+- Cez **Zapísať odvody** na Prehľade alebo vo Financiách zadaj typ, sumu a dátum skutočnej platby. Funguje aj zápis ôsmich číslic bez bodiek, napríklad `08032025`. Minulé platby sa dajú upraviť vo Financiách. Mena pri sume zodpovedá vybranému grafu alebo aktívnej mene vo Financiách.
+
 ## Lokálny vývoj
 
 Požiadavka: Node.js 24 alebo novší.
@@ -50,7 +59,7 @@ SQL súbory spúšťaj v Supabase SQL Editore v tomto poradí:
 1. `supabase/schema.sql`
 2. migrácie v `supabase/migrations` podľa dátumu
 
-Najnovšia migrácia `20260731_security_and_atomic_invoices.sql`:
+Migrácia `20260731_security_and_atomic_invoices.sql`:
 
 - sprísňuje RLS položiek faktúr,
 - pridáva index podľa používateľa,
@@ -84,23 +93,13 @@ Po nasadení migrácií over živý Supabase projekt príkazom:
 npm run backend:smoke
 ```
 
-Najnovšia idempotentná migrácia je `supabase/migrations/20260803_backend_reliability.sql`. Doplňuje chýbajúce stĺpce, RLS, atómové uloženie faktúr, validačné triggery a aktualizáciu časových značiek.
+Idempotentná migrácia je `supabase/migrations/20260803_backend_reliability.sql`. Doplňuje chýbajúce stĺpce, RLS, atómové uloženie faktúr, validačné triggery a aktualizáciu časových značiek.
 
-## Pripomienky platby
+## Faktúry a pripomienky e-mailom
 
-Migrácia `supabase/migrations/20260806_payment_reminders.sql` dopĺňa stĺpec `invoices.reminder_sent_at`. Tlačidlo „Poslať pripomienku" v detaile faktúry (viditeľné iba pri faktúre po splatnosti so zadaným e-mailom klienta) volá Edge Function `supabase/functions/send-reminder`, ktorá odošle e-mail cez Resend a označí čas odoslania.
+Aplikácia používa funkciu Supabase `send-reminder` s oprávneniami prihláseného používateľa a službu Resend. [Postup nasadenia a overenia doručenia](EMAIL.md) zahŕňa nastavenie overeného odosielateľa, kontrolu databázy a samostatné nasadenie funkcie. Samotné nahratie súborov na GitHub aktualizuje iba webovú časť.
 
-Nasadenie (jednorazovo, mimo tohto repozitára):
-
-1. Vytvor si účet na [resend.com](https://resend.com) a over doménu, z ktorej sa budú pripomienky odosielať (alebo dočasne použi sandbox adresu `onboarding@resend.dev`).
-2. `supabase login` a `supabase link --project-ref <tvoj-project-ref>` (ak ešte nie je CLI napárované na projekt).
-3. `supabase secrets set RESEND_API_KEY=<tvoj_kluc>` — voliteľne aj `supabase secrets set REMINDER_FROM_EMAIL=<over-a-adresa>`.
-4. `supabase functions deploy send-reminder`
-5. Spusti `supabase/migrations/20260806_payment_reminders.sql` v Supabase SQL Editore (rovnaký postup ako pri predošlých migráciách vyššie).
-
-Function nikdy nepoužíva service-role kľúč — pracuje s JWT prihláseného používateľa, takže rovnaké RLS pravidlá ako v aplikácii platia aj tu.
-
-## Opakované faktúry, prehľad podľa veku a verejný odkaz
+## Opakované faktúry a verejný odkaz
 
 Migrácia `supabase/migrations/20260807_recurring_and_public_invoices.sql`:
 
@@ -110,4 +109,4 @@ Migrácia `supabase/migrations/20260807_recurring_and_public_invoices.sql`:
 
 Táto migrácia nevyžaduje žiadnu novú Edge Function ani nový secret — stačí ju spustiť v Supabase SQL Editore rovnako ako predošlé.
 
-Na dashboarde pribudol prehľad neuhradených faktúr podľa veku (do splatnosti / 1–30 / 31–60 / 60+ dní) a panel s opakovanými faktúrami, ktoré je čas zopakovať (tlačidlo použije už existujúcu funkciu duplikácie faktúry). V detaile faktúry pribudlo tlačidlo „Kopírovať verejný odkaz" — skopíruje `/faktura/<token>`, verejne dostupnú, needitovateľnú stránku s náhľadom faktúry a QR platbou, bez prihlásenia.
+V detaile faktúry pribudlo tlačidlo „Kopírovať verejný odkaz" — skopíruje `/faktura/<token>`, verejne dostupnú, needitovateľnú stránku s náhľadom faktúry a QR platbou, bez prihlásenia.

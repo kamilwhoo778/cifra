@@ -52,7 +52,7 @@
   /* Faktúra po splatnosti sa ukáže ako po splatnosti, aj keď ju nikto ručne neprepol. */
   const baseRows = invoiceRows;
   invoiceRows = function (list) {
-    return baseRows.call(this, (list || []).map((i) => (i.status !== "paid" && isLate(i) ? { ...i, status: "late" } : i)));
+    return baseRows.call(this, (list || []).map((i) => (i.status === "waiting" && isLate(i) ? { ...i, status: "late" } : i)));
   };
 
   /* Celý riadok faktúry otvára detail (ako v bežných appkách), akcie zostávajú na svojich tlačidlách. */
@@ -86,7 +86,7 @@
     $(".overview-finance-link", page)?.remove();
     $(".overview-details", page)?.remove();
     $(".invoice-panel .panel-head p", page)?.remove();
-    const all = state.invoices || [];
+    const all = (state.invoices || []).filter(i => i.status !== "draft");
     if (!all.length) { old?.remove(); $(".pro-summary", page)?.remove(); return; }
     const open = all.filter((i) => i.status !== "paid"), late = open.filter(isLate);
     const month = today().slice(0, 7);
@@ -205,7 +205,7 @@
     const out = proRender.apply(this, arguments);
     const page = $(".page");
     if (page) {
-      if (kind === "dashboard") dashboardSummary(page);
+      if (kind === "dashboard") { dashboardSummary(page); renderInsights(page); }
       if (kind === "invoices") invoicesPage(page);
       listPages(page);
     }

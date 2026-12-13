@@ -21,6 +21,10 @@ work/*
 !work/app-ux.js
 !work/app-flow.js
 !work/invoice-doc.js
+!work/logo-library.js
+!work/overview.js
+!work/overview.css
+!work/logo-library.css
 !work/css-prune.js
 *.log
 node_modules/

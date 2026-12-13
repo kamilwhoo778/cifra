@@ -13,7 +13,7 @@ for (const k of Object.keys(BASE)) {
   const b = BASE[k], e = EXTRA[k];
   COPY[k] = { ...b, ...e, nav: { ...b.nav, ...e.nav }, footer: { ...b.footer, ...e.footer } };
 }
-/* Menej je viac: krátky hero, dve funkcie + QR, 4 body v cene, 4 otázky. */
+/* Úvod a štyri otázky v oboch jazykoch. */
 const LEAD = {
   sk: "Vystav faktúru s QR kódom a pošli ju klientovi priamo z Načas.",
   cs: "Vystav fakturu s QR kódem a pošli ji klientovi přímo z Načas."
@@ -22,7 +22,6 @@ for (const k of Object.keys(COPY)) {
   const c = COPY[k];
   c.hero = { ...c.hero, lead: LEAD[k] || c.hero.lead };
   c.features = { ...c.features, items: c.features.items.filter((it) => it.id !== "financie") };
-  c.pricing = { ...c.pricing, items: c.pricing.items.slice(0, 4) };
   c.faq = { ...c.faq, items: [0, 1, 3, 4].map((i) => c.faq.items[i]).filter(Boolean) };
 }
 /* CZ vzor faktúry: rovnaké zákonné body, české poradie a nadpisy. */
@@ -117,14 +116,14 @@ ${noindex ? '<meta name="robots" content="noindex">' : `<link rel="canonical" hr
 <link rel="preload" href="/assets/fonts/inter-latin-wght-normal.woff2" as="font" type="font/woff2" crossorigin>
 <link rel="preload" href="/assets/fonts/inter-skcz-wght-normal.woff2" as="font" type="font/woff2" crossorigin>
 <style>${css}</style>
-${canonical === SITE + t.path ? '<link rel="stylesheet" href="/assets/journey.css?v=2">' : ''}
+${canonical === SITE + t.path ? '<link rel="stylesheet" href="/assets/journey.css?v=3">' : ''}
 ${schema}
 </head>`;
 }
 
 function nav(t) {
   const n = t.nav, home = t.path, other = t.lang === "sk" ? "cs" : "sk";
-  const links = [[home + "#funkcie", n.features], [home + "#cena", n.pricing], [home + "#otazky", n.faq]];
+  const links = [[home + "#funkcie", n.features], [home + "#otazky", n.faq]];
   return `<a class="skip" href="#obsah">${esc(t.skip)}</a>
 <header class="nav" data-nav>
   <div class="wrap nav-inner">
@@ -215,7 +214,7 @@ function walkthrough(t) {
       <div class="sequence">
         <div class="pin" aria-hidden="true">
           <div class="notebook">
-            <div class="keyboard"></div>
+            <div class="keyboard"><svg viewBox="0 0 1140 205" preserveAspectRatio="none" aria-hidden="true"><rect x="406" y="126" width="328" height="70" rx="9" fill="#cfd0d6" stroke="#9698a0" stroke-width="2"/></svg></div>
             <div class="hinge">
               <div class="lid"><div class="cover">${logo}</div><div class="screen">
                 <div class="workspace-demo"></div>
@@ -229,6 +228,13 @@ function walkthrough(t) {
           <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M8 5v14M16 5v14"/></svg>
         </button>
         <ol class="instructions">${chapters.map(([h,p],i)=>`<li><div><h3>${esc(h)}</h3><p>${esc(p)}</p></div></li>`).join("")}</ol>
+        <button type="button" class="try-invoice">${cz?"Vyzkoušet si fakturaci":"Vyskúšať si fakturáciu"} ${ICON.arrow}</button>
+        <div class="challenge" hidden>
+          <div class="task-title"><strong class="task-count"></strong>
+          <button type="button" class="task-exit">${cz?"Zpět na ukázku":"Späť na ukážku"}</button></div>
+          <div aria-live="polite" aria-atomic="true"><h3 class="task-prompt" tabindex="-1"></h3><p class="task-hint"></p></div>
+          <div class="task-actions"></div>
+        </div>
         </div>
       </div>
     </div>
@@ -236,7 +242,6 @@ function walkthrough(t) {
 }
 
 function page(t) {
-  const f = t.features, p = t.pricing;
 
   return `${head(t, { title: t.title, description: t.description, canonical: SITE + t.path, schema: landingLd(t) })}
 <body>
@@ -244,16 +249,6 @@ ${nav(t)}
 <main id="obsah">
 ${hero(t)}
 ${walkthrough(t)}
-<section class="section" id="cena" aria-labelledby="cena-title">
-  <div class="wrap">
-    <div class="split">
-      <div><h2 id="cena-title">${esc(p.h2)}</h2><p class="price num">${esc(p.price)}</p><p class="price-per">${esc(p.per)}</p><a class="btn btn-primary" href="/app?mode=signup" data-cta>${esc(p.cta)}${ICON.arrow}</a></div>
-      <div><ul class="checks">${p.items.map((i) => /QR/.test(i)
-        ? `<li id="qr-platba"><span>${t.lang==="cs"?"QR platby pro Česko i Slovensko":"QR platby pre Slovensko aj Česko"}<a href="${t.qrPage.path}">${esc(t.qrBand.link)} →</a></span></li>`
-        : `<li><span>${esc(i)}</span></li>`).join("")}</ul></div>
-    </div>
-  </div>
-</section>
 <section class="section section-warm" id="otazky" aria-labelledby="otazky-title">
   <div class="wrap">
     <div class="split">
@@ -283,7 +278,7 @@ function footer(t) {
   <div class="wrap">
     <div class="footer-grid">
       <div class="footer-brand"><a class="logo" href="${home}" aria-label="Načas">${logoSvg()}</a><p>${esc(f.tagline)}</p></div>
-      ${col(f.product, [[home + "#funkcie", n.features], [home + "#cena", n.pricing], [home + "#otazky", n.faq], ["/app?mode=login", n.login]])}
+      ${col(f.product, [[home + "#funkcie", n.features], [home + "#otazky", n.faq], ["/app?mode=login", n.login]])}
       ${col(f.tools, [[t.qrPage.path, n.qr], [t.templatePage.path, n.template]])}
     </div>
     <div class="footer-base"><span>© ${new Date().getFullYear()} ${esc(f.rights)}</span><a href="${home}#ochrana-udajov" data-open-privacy>${esc(f.privacy)}</a><a href="mailto:kamil.hortik@gmail.com">${cs ? "Napiš nám" : "Napíš nám"}</a></div>

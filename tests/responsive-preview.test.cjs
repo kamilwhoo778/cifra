@@ -16,7 +16,8 @@ test('both home pages ship the invoice journey without adding it to the QR tool'
     assert.match(html,/addEventListener\(["']scroll["'],queue/);
     assert.match(html,/class="notebook"/);
     assert.match(html,/class="workspace-demo"/);
-    assert.match(html,/id="qr-platba"/);
+    assert.doesNotMatch(html, /#cena|id="cena"|cena-title/);
+    assert.match(html, /href="\/(?:sk\/)?qr-platba\/"/);
     assert.doesNotMatch(html,/data-qr-demo|class="playback"/);
     assert.match(html,/motion\.matches\?1:clamp/);
     assert.match(html,/visibilitychange/);

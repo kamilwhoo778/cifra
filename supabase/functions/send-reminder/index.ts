@@ -1,12 +1,12 @@
-// Sends a payment-reminder email for one overdue invoice, on explicit user action.
+// Sends an invoice or payment reminder at its owner’s explicit request.
 // Deploy: supabase functions deploy send-reminder
 // Secret required: supabase secrets set RESEND_API_KEY=...
-// Optional secret: REMINDER_FROM_EMAIL (defaults to Resend's sandbox sender)
+// Production sender: REMINDER_FROM_EMAIL (verified domain in Resend)
 import { createClient } from "https://esm.sh/@supabase/supabase-js@2";
 
 const CORS_HEADERS = {
   "Access-Control-Allow-Origin": "*",
-  "Access-Control-Allow-Headers": "authorization, content-type",
+  "Access-Control-Allow-Headers": "authorization, content-type, apikey, x-client-info",
   "Access-Control-Allow-Methods": "POST, OPTIONS",
 };
 
@@ -62,16 +62,17 @@ Deno.serve(async (req) => {
   const authHeader = req.headers.get("Authorization");
   if (!authHeader) return json({ error: "Missing Authorization header" }, 401);
 
-  const resendKey = Deno.env.get("RESEND_API_KEY");
-  if (!resendKey) return json({ error: "RESEND_API_KEY is not configured" }, 500);
-  const fromEmail = Deno.env.get("REMINDER_FROM_EMAIL") ?? "onboarding@resend.dev";
+  const resendKey = Deno.env.get("RESEND_API_KEY")?.trim();
+  if (!resendKey) return json({ code: "mail_config", error: "Mail service is not configured" }, 503);
+  const fromEmail = Deno.env.get("REMINDER_FROM_EMAIL")?.trim() || "onboarding@resend.dev";
 
-  let payload: { invoiceId?: string; locale?: string; pdfBase64?: string; pdfFilename?: string; subject?: string; body?: string; kind?: string };
+  let payload: { invoiceId?: string; expectedRecipient?: string; attachPdf?: boolean; requestId?: string; locale?: string; pdfBase64?: string; pdfFilename?: string; subject?: string; body?: string; kind?: string };
   try {
     payload = await req.json();
   } catch {
     return json({ error: "Invalid JSON body" }, 400);
   }
+  if (!payload || typeof payload !== "object") return json({ error: "Invalid request" }, 400);
   const invoiceId = payload.invoiceId;
   if (!invoiceId) return json({ error: "invoiceId is required" }, 400);
   const locale = payload.locale === "CZ" ? "CZ" : "SK";
@@ -94,9 +95,20 @@ Deno.serve(async (req) => {
     .eq("id", invoiceId)
     .maybeSingle();
 
-  if (invoiceError) return json({ error: invoiceError.message }, 500);
+  if (invoiceError) return json({ code: "invoice_read", error: "Could not read invoice" }, 500);
   if (!invoice) return json({ error: copy.notFound }, 404);
-  if (!invoice.customer_email) return json({ error: copy.noEmail }, 400);
+  const recipient = invoice.customer_email?.trim();
+  if (!recipient || !/^[^\s,;<>@]+@[^\s,;<>@]+\.[^\s,;<>@]+$/.test(recipient)) {
+    return json({ code: "recipient_invalid", error: copy.noEmail }, 400);
+  }
+  if (payload.expectedRecipient !== undefined && payload.expectedRecipient !== recipient) {
+    return json({ code: "recipient_changed", error: "Recipient changed" }, 409);
+  }
+  if (payload.attachPdf && !payload.pdfBase64) return json({ code: "pdf", error: "Missing PDF" }, 400);
+  if (payload.pdfBase64 && (typeof payload.pdfBase64 !== "string" ||
+      !payload.pdfBase64.startsWith("JVBERi0") || payload.pdfBase64.length > 12_000_000)) {
+    return json({ code: "pdf", error: "Invalid or oversized PDF" }, 400);
+  }
   if (kind === "reminder" && invoice.status === "paid") return json({ error: copy.alreadyPaid }, 400);
 
   const { data: profile } = await supabase
@@ -104,15 +116,17 @@ Deno.serve(async (req) => {
     .select("company_name, full_name")
     .eq("id", invoice.user_id)
     .maybeSingle();
-  const senderName = profile?.company_name || profile?.full_name || "Načas";
+  const senderName = String(profile?.company_name || profile?.full_name || "Načas").replace(/[<>",\r\n]/g, " ").trim() || "Načas";
 
   const amountText = formatAmount(invoice.amount, invoice.currency, locale);
-  const dueOnText = new Intl.DateTimeFormat(locale === "CZ" ? "cs-CZ" : "sk-SK").format(
-    new Date(`${invoice.due_on}T12:00:00`),
-  );
+  const due = invoice.due_on ? new Date(`${invoice.due_on}T12:00:00`) : null;
+  const dueOnText = due && Number.isFinite(due.valueOf())
+    ? new Intl.DateTimeFormat(locale === "CZ" ? "cs-CZ" : "sk-SK").format(due)
+    : "—";
 
-  const attachments = payload.pdfBase64
-    ? [{ filename: payload.pdfFilename || `faktura-${invoice.number}.pdf`, content: payload.pdfBase64 }]
+  const filename = String(invoice.number).replace(/[^a-zA-Z0-9._-]/g, "-").slice(0, 90);
+  const attachments = payload.pdfBase64 && payload.attachPdf !== false
+    ? [{ filename: `faktura-${filename}.pdf`, content: payload.pdfBase64 }]
     : undefined;
 
   // The frontend lets the sender review/edit the subject and body before
@@ -122,35 +136,52 @@ Deno.serve(async (req) => {
   const defaultBody = kind === "invoice"
     ? copy.invoiceBody(senderName, invoice.number, amountText, invoice.variable_symbol ?? invoice.number)
     : copy.body(senderName, invoice.number, amountText, dueOnText, invoice.variable_symbol ?? "");
-  const subject = (payload.subject && payload.subject.trim()) || defaultSubject;
-  const bodyText = (payload.body && payload.body.trim()) || defaultBody;
-
-  const resendResponse = await fetch("https://api.resend.com/emails", {
-    method: "POST",
-    headers: {
-      Authorization: `Bearer ${resendKey}`,
-      "Content-Type": "application/json",
-    },
-    body: JSON.stringify({
-      from: `${senderName} <${fromEmail}>`,
-      to: [invoice.customer_email],
-      subject,
-      text: bodyText,
-      ...(attachments ? { attachments } : {}),
-    }),
-  });
-
-  if (!resendResponse.ok) {
-    const detail = await resendResponse.text().catch(() => "");
-    return json({ error: "Email sa nepodarilo odoslať.", detail }, 502);
+  const subject = (typeof payload.subject === "string" && payload.subject.trim()) || defaultSubject;
+  const bodyText = (typeof payload.body === "string" && payload.body.trim()) || defaultBody;
+  if (/[\r\n]/.test(subject) || subject.length > 240 || bodyText.length > 12000) {
+    return json({ code: "message", error: "Invalid subject or message" }, 400);
   }
+  const headers: Record<string, string> = {
+    Authorization: `Bearer ${resendKey}`,
+    "Content-Type": "application/json",
+  };
+  if (typeof payload.requestId === "string" && /^[a-z0-9-]{16,64}$/i.test(payload.requestId)) {
+    headers["Idempotency-Key"] = `${kind}/${invoice.id}/${payload.requestId}`;
+  }
+  let response: Response;
+  try {
+    response = await fetch("https://api.resend.com/emails", {
+      method: "POST", headers,
+      signal: AbortSignal.timeout(14000),
+      body: JSON.stringify({
+        from: `${senderName} <${fromEmail}>`, to: [recipient], subject,
+        text: bodyText, ...(attachments ? { attachments } : {}),
+      }),
+    });
+  } catch {
+    return json({ code: "mail_unknown", error: "No confirmation from mail provider" }, 504);
+  }
+  const result = await response.json().catch(() => null);
+  if (!response.ok) {
+    const code = response.status === 429 ? "rate_limit" :
+      response.status === 401 ? "mail_config" :
+      response.status === 403 ? "mail_sender" :
+      response.status === 409 ? "mail_unknown" :
+      response.status >= 500 ? "mail_unknown" : "mail_rejected";
+    return json({ code, error: "Mail request failed" }, 502);
+  }
+  if (!result?.id) return json({ code: "mail_unknown", error: "Missing receipt" }, 502);
 
   const sentAt = new Date().toISOString();
-  const { error: updateError } = await supabase
-    .from("invoices")
-    .update({ reminder_sent_at: sentAt })
-    .eq("id", invoiceId);
-  if (updateError) return json({ error: updateError.message }, 500);
-
-  return json({ ok: true, sentAt });
+  // Resend has already accepted the message. A metadata write failure must
+  // never encourage the sender to send it a second time.
+  let trackingSaved = true;
+  if (kind === "reminder") {
+    try {
+      const { error, data } = await supabase.from("invoices")
+        .update({ reminder_sent_at: sentAt }).eq("id", invoiceId).select("id").maybeSingle();
+      trackingSaved = !error && !!data;
+    } catch { trackingSaved = false; }
+  }
+  return json({ ok: true, sentAt, trackingSaved });
 });

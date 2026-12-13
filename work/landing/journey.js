@@ -51,9 +51,40 @@
  const opening=el('.opening'),hero=el('.hero'),sequence=el('.walkthrough'),pin=el('.chapters')
  const laptop=el('.notebook'),lid=el('.lid'),hinge=el('.hinge'),keyboard=el('.keyboard')
  const captions=all('.instructions li'),links=all('[data-chapter]'),screen=el('.workspace-demo')
- const reveals=all('#cena .split>div,#otazky .split>div,.footer-grid>*')
+ const reveals=all('#otazky .split>div,.footer-grid>*')
+ // Each row follows the narrowing aluminium deck, including the staggered
+ // modifiers, space bar and half-height arrow keys. Paint once, tilt as a unit.
+ const keybed=keyboard.querySelector('svg')
+ const rows=[
+   [1.3,...Array(12).fill(1),1.3],
+   [...Array(13).fill(1),1.65],
+   [1.5,...Array(12).fill(1),1.15],
+   [1.8,...Array(11).fill(1),1.85],
+   [2.28,...Array(10).fill(1),2.37],
+   [1,1,1,1.3,5.1,1.3,1,1,1,1]
+ ]
+ function addKey(x,y,w,h){
+   const key=document.createElementNS('http://www.w3.org/2000/svg','rect')
+   for(const [k,v] of Object.entries({class:'key',x,y,width:w,height:h,rx:3.1})){
+     key.setAttribute(k,String(v))
+   }
+   keybed.append(key)
+ }
+ rows.forEach((units,i)=>{
+   const y=9+i*19,width=855+y*.6,step=width/units.reduce((s,n)=>s+n,0)
+   let x=(1140-width)/2
+   units.forEach((n,j)=>{
+     if(i===5&&j===8){
+       addKey(x+4,y,step-8,5.6)
+       addKey(x+4,y+8.8,step-8,5.6)
+     }else{
+       addKey(x+4,y+(i===5&&j>=7?7:0),step*n-8,i===5&&j>=7?7:13)
+     }
+     x+=step*n
+   })
+ })
  let updateEditor
- import('/assets/editor-demo.js').then(({mount})=>{
+ import('/assets/editor-demo.js?v=3').then(({mount})=>{
    updateEditor=mount(screen,sk,qr)
    queue()
  }).catch(error=>{
@@ -97,12 +128,81 @@
  for(const event of ['pointerdown','wheel','touchstart','keydown']){
    addEventListener(event,cancelSeek,{passive:true})
  }
+ const startGame=el('.try-invoice'),game=el('.challenge'),actions=el('.task-actions')
+ const exitGame=el('.task-exit'),prompt=el('.task-prompt'),hint=el('.task-hint')
+ const tasks=sk?[
+   ['Komu patrí studio@example.com?',['Ateliér Lipa','Štúdio Sever'],0,'Pozri sa na kontakt v ponuke odberateľov.'],
+   ['Koľko fakturuješ za 4 hodiny po 310 €?',['1 210 €','1 240 €'],1,'Dve hodiny stoja 620 €. Zdvojnásob túto sumu.'],
+   ['Pošli vzorovú faktúru ako PDF.',['Odoslať v ukážke'],0,''],
+   ['Hotovo! Všetky tri kroky máš za sebou.',['Skúsiť znova'],0,'']
+ ]:[
+   ['Komu patří studio@example.com?',['Ateliér Lípa','Studio Sever'],0,'Podívej se na kontakt v nabídce odběratelů.'],
+   ['Kolik účtuješ za 4 hodiny po 7 750 Kč?',['30 100 Kč','31 000 Kč'],1,'Dvě hodiny stojí 15 500 Kč. Zdvojnásob tuto částku.'],
+   ['Pošli vzorovou fakturu jako PDF.',['Odeslat v ukázce'],0,''],
+   ['Hotovo! Všechny tři kroky máš za sebou.',['Zkusit znovu'],0,'']
+ ]
+ const checkpoints=[.225,.545,.895,1]
+ let task=-1,advancing=false
+ function showTask(index){
+   task=index
+   advancing=false
+   sequence.classList.add('playing')
+   game.hidden=false
+   el('.task-count').textContent=index===3?'3 / 3  ✓':(index+1)+' / 3'
+   const [title,options,correct,clue]=tasks[index]
+   prompt.textContent=title
+   hint.textContent=''
+   actions.replaceChildren()
+   links.forEach((b,i)=>{b.toggleAttribute('data-done',i<index);b.disabled=true})
+   options.forEach((label,i)=>{
+     const answer=document.createElement('button')
+     answer.type='button'
+     answer.textContent=label
+     answer.onclick=()=>{
+       if(advancing)return
+       if(i!==correct){
+         hint.textContent=clue
+         return
+       }
+       if(task===3){begin();return}
+       hint.textContent=''
+       advancing=true
+       for(const option of actions.children)option.disabled=true
+       target=checkpoints[task+1]
+       queue()
+     }
+     actions.append(answer)
+   })
+   prompt.focus({preventScroll:true})
+ }
+ function begin(){
+   requestedScene=null
+   paused=false
+   if(scrollY<origin||scrollY>origin+span)scrollTo({top:origin+span*.1,behavior:'instant'})
+   target=playhead=checkpoints[0]
+   showTask(0)
+   queue()
+ }
+ function leaveGame(restore){
+   task=-1
+   advancing=false
+   game.hidden=true
+   sequence.classList.remove('playing')
+   links.forEach(b=>{b.removeAttribute('data-done');b.disabled=false})
+   if(restore){
+     startGame.focus({preventScroll:true})
+     seek(0)
+   }
+ }
+ startGame.onclick=begin
+ exitGame.onclick=()=>leaveGame(true)
+ game.addEventListener('keydown',e=>{if(e.key==='Escape')leaveGame(true)})
  function approach(value,goal,dt,tau){
    if(Math.abs(value-goal)<.0004)return goal
    return goal+(value-goal)*Math.exp(-dt/tau)
  }
  function pose(open){
-   const closed=1-open,tilt=16*closed*Math.PI/180
+   const closed=1-open,tilt=(8+8*closed)*Math.PI/180
    // Perspective origin is the hinge. Project the base towards the viewer
    // and pivot the two sides of the very same lid around its back edge.
    const depth=.65*Math.sin(tilt)/(1-.65*Math.cos(tilt)/5)
@@ -137,7 +237,14 @@
    }
    if(openness!==goal)queue()
    const ready=!!updateEditor&&openness>.985&&!document.hidden
-   if(motion.matches){
+   if(task!==-1&&(motion.matches||distance<-.18*height||distance>span+.13*height))leaveGame(false)
+   if(task!==-1){
+     if(advancing){
+       playhead=Math.min(target,playhead+dt/3400)
+       if(playhead===target)showTask(task+1)
+       else queue()
+     }
+   }else if(motion.matches){
      playhead=target=.785
    }else if(requestedScene!==null&&distance>=-2&&distance<=span+2){
      playhead=target=requestedScene

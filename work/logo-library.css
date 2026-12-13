@@ -1,0 +1,89 @@
+/* Logo dimensions refer to the 170 mm printable width of an A4 sheet. */
+.invoice-paper.doc .doc-head{container-type:inline-size}
+.invoice-paper.doc .doc-brand{min-width:0}
+.invoice-paper.doc .doc-logo{display:block;width:var(--logo-width,180px);height:auto;max-width:100%;max-height:var(--logo-height,56px);object-fit:contain;object-position:left top}
+#settingsForm [hidden],.logo-editor [hidden]{display:none!important}
+#settingsForm [data-logo-library]{max-width:510px;display:grid;gap:14px;min-width:0}
+#settingsForm [data-logo-library] small{font-weight:400;color:#5a677c}
+.logo-row,.logo-buttons{display:flex;align-items:center;justify-content:space-between;gap:14px}
+.logo-buttons{justify-content:flex-start;flex-wrap:wrap}
+.logo-row>span,.logo-row output{font-size:15px;color:#516079;font-variant-numeric:tabular-nums}
+.logo-row strong,.logo-editor .logo-row label{font-size:16px;font-weight:600}
+.logo-tiles{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:10px}
+.logo-tiles:empty{display:none}
+.logo-tiles .logo-tile{background:white;border:1px solid #d4dae5;border-radius:8px;cursor:pointer;min-width:0;width:100%;height:auto;aspect-ratio:1.07;padding:8px;display:grid;place-items:center;grid-template-rows:minmax(0,1fr)}
+.logo-tiles .logo-tile[aria-pressed=true]{border:2px solid #254bdb;padding:7px}
+.logo-tiles .logo-tile:hover{border-color:#254bdb}
+.logo-tile img{width:100%;height:100%;min-height:0;object-fit:contain}
+.logo-editor,.logo-editor *{box-sizing:border-box}
+dialog.logo-editor{margin:auto;position:fixed;inset:0;width:min(1100px,96vw);max-width:none;height:min(880px,94dvh);max-height:none;overflow:hidden;padding:0;border:0;border-radius:16px;background:#fff;color:#152341;font:400 16px/1.45 var(--font-body,Inter,sans-serif);box-shadow:0 12px 60px #0e173326}
+dialog.logo-editor[open]{display:flex;flex-direction:column}
+.logo-editor::backdrop{background:rgb(13 23 48 / 52%)}
+.logo-editor>header,.logo-editor>footer{display:flex;align-items:center;padding:16px 28px;gap:12px;flex-shrink:0}
+.logo-editor>header{justify-content:space-between;border-bottom:1px solid #e1e5ed}
+.logo-editor>footer{justify-content:flex-end;border-top:1px solid #e1e5ed}
+.logo-editor>header h2,.logo-controls h3{margin:0;color:#142241;font:650 25px/1.2 var(--font-display,Inter,sans-serif);letter-spacing:-.03em}
+.logo-controls h3{font-size:20px}
+.logo-editor button,.logo-buttons .logo-edit{font:600 16px/1.2 var(--font-body,Inter,sans-serif);color:#182747;cursor:pointer;background:white;border-radius:8px;min-height:44px;padding:0 16px;border:1px solid #d4dae5}
+.logo-editor button:hover,.logo-buttons .logo-edit:hover{background:#f4f6fb}
+.logo-editor button:focus-visible,.logo-editor input:focus-visible,.logo-buttons button:focus-visible,.logo-tile:focus-visible{outline:3px solid #7996ff;outline-offset:3px}
+.logo-editor>header button{border:0;font:400 29px/1 sans-serif;width:44px;padding:0}
+.logo-editor [data-save]{background:#254bdb;color:white;border-color:#254bdb}
+.logo-editor [data-save]:hover{background:#1839ae}
+.logo-editor button:disabled{opacity:.5;cursor:default}
+.logo-workspace{display:grid;grid-template-columns:minmax(0,1fr) clamp(340px,38%,420px);min-height:0;flex:1}
+.logo-stage{background:#edf0f5;min-width:0;min-height:0;position:relative;padding:22px;border-right:1px solid #e1e5ed}
+.logo-viewport{width:100%;height:100%;overflow:auto;overscroll-behavior:contain}
+.logo-sheet{position:relative;overflow:clip;background:white;margin:0 auto}
+.logo-actual{width:820px;transform-origin:top left;-webkit-text-size-adjust:none;text-size-adjust:none}
+.logo-actual .invoice-paper.doc.doc-a4{min-height:1159.7px;padding:62px 78px!important;margin:0;border:none!important;overflow:visible}
+.logo-actual .invoice-paper.doc.doc-a4.doc-style-modern{border-top:15.6px solid #2f55d4!important;padding-top:46.4px!important}
+.logo-actual .doc-head{min-height:70px;margin-bottom:32px}
+.logo-editor>header .logo-zoom{display:inline-flex;align-items:center;justify-content:center;gap:8px;width:auto;min-width:44px;margin-left:auto;padding-inline:10px;font:600 15px var(--font-body,Inter,sans-serif);color:#254bdb}
+.logo-zoom[aria-pressed=true] .zoom-plus{display:none}
+.logo-controls{padding:32px 28px;overflow:auto;overscroll-behavior:contain;min-width:0}
+.logo-controls .logo-tiles{margin:22px 0 16px}
+.logo-controls .logo-buttons{justify-content:space-between}
+.logo-controls [data-remove]{color:#a5362c;border:0;padding:0 4px;font-weight:500}
+.logo-controls [data-add],.logo-buttons .logo-edit{color:#254bdb}
+.logo-sizing{margin-top:24px;padding-top:24px;border-top:1px solid #e1e5ed}
+.logo-slider{display:grid;grid-template-columns:44px minmax(0,1fr) 44px;align-items:center;gap:16px;margin-top:12px}
+.logo-slider button{padding:0;font-size:23px;font-weight:500}
+.logo-slider input[type=range]{accent-color:#254bdb;cursor:pointer;min-width:0;display:block;margin:0;width:100%;height:42px;border:0;padding:0;touch-action:pan-y}
+.logo-controls [role=alert],#settingsForm [data-logo-library] [role=alert]{margin:12px 0 0;color:#9b3529;line-height:1.5}
+@media(max-width:780px){
+  dialog.logo-editor{width:100vw;height:100dvh;border-radius:0}
+  .logo-editor>header,.logo-editor>footer{padding:10px 20px}
+  .logo-editor>header{padding-top:max(10px,env(safe-area-inset-top))}
+  .logo-editor>footer{padding-bottom:max(12px,env(safe-area-inset-bottom))}
+  .logo-editor>header h2{font-size:22px}
+  .logo-controls{padding:18px 20px}
+  .logo-controls .logo-tiles{margin:12px 0}
+  .logo-controls .logo-tile{max-height:70px}
+  .logo-sizing{margin-top:14px;padding-top:14px}
+  .logo-slider{margin-top:6px}
+  .logo-stage{padding:12px;border:0}
+  .logo-editor>header{gap:4px}
+  .logo-editor>header .logo-zoom span{display:none}
+  .logo-editor>header .logo-zoom{padding-inline:0}
+  .logo-editor>footer [data-save]{flex:1}
+}
+@media(max-width:780px) and (orientation:portrait){
+  .logo-workspace{grid-template-columns:1fr;grid-template-rows:minmax(0,1fr) auto}
+  .logo-controls{max-height:46dvh}
+}
+@media(max-height:550px) and (orientation:landscape){
+  dialog.logo-editor{width:100vw;height:100dvh;border-radius:0}
+  .logo-editor>header,.logo-editor>footer{padding:4px 16px}
+  .logo-workspace{grid-template-columns:1fr minmax(282px,45%)}
+  .logo-controls{padding:12px 18px}
+  .logo-controls .logo-tiles{margin:8px 0}
+  .logo-sizing{margin-top:8px;padding-top:8px}
+  .logo-slider{margin-top:4px}
+}
+@media(max-width:370px){
+  .logo-controls{padding:12px 16px}
+  .logo-editor>header,.logo-editor>footer{padding-inline:16px}
+  .logo-editor button,.logo-buttons .logo-edit{font-size:15px}
+  .logo-tiles{gap:6px}
+}

@@ -45,7 +45,7 @@
   const rerender = (id) => {
     const m = location.hash.match(/^#faktura\/(.+)$/);
     if (m && state.invoices.some((i) => String(i.id) === m[1])) openInvoiceDetail(m[1]);
-    else renderView(({ "#faktury": "invoices", "#klienti": "clients", "#polozky": "items" })[location.hash] || "dashboard");
+    else renderView(({ "#faktury": "invoices", "#klienti": "clients", "#polozky": "items", "#financie": "reports", "#nastavenia": "settings" })[location.hash] || "dashboard");
   };
 
   if (typeof updateInvoiceStatus === "function") {
@@ -53,10 +53,13 @@
     updateInvoiceStatus = async function (id, status) {
       const prev = state.invoices.find((x) => String(x.id) === String(id))?.status;
       const out = await baseStatus.apply(this, arguments);
-      if (status === "paid" && prev && prev !== "paid") {
+      if (out && status === "paid" && prev && prev !== "paid") {
         const inv = state.invoices.find((x) => String(x.id) === String(id));
         undoToast(tx(`Faktúra ${inv?.number || ""} je uhradená.`, `Faktura ${inv?.number || ""} je uhrazená.`),
-          async () => { await baseStatus(id, prev); rerender(id); });
+          async () => {
+            if (state.invoices.find(x => x.id === inv?.id)?.status !== "paid") return;
+            if (await baseStatus(id, prev, true)) refreshPaymentView(id);
+          });
       }
       return out;
     };
@@ -72,7 +75,7 @@
       const name = record.number || record.name || "";
       if (table === "invoices" && location.hash.startsWith("#faktura/")) history.back(); else rerender();
       undoToast(
-        table === "invoices" ? tx(`Faktúra ${name} je zmazaná.`, `Faktura ${name} je smazaná.`) : tx(`„${name}“ je zmazané.`, `„${name}“ je smazané.`),
+        table === "contributions" ? tx("Odvod je odstránený.", "Odvod je odstraněn.") : table === "invoices" ? tx(`Faktúra ${name} je zmazaná.`, `Faktura ${name} je smazaná.`) : tx(`„${name}“ je zmazané.`, `„${name}“ je smazané.`),
         () => { state[table].splice(Math.min(index, state[table].length), 0, record); rerender(); },
         async () => {
           state[table].splice(Math.min(index, state[table].length), 0, record); // jadro si záznam samo odstráni a zosynchronizuje

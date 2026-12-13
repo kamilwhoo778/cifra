@@ -7,7 +7,7 @@ const base=source.replace(/<link rel="preconnect" href="https:\/\/fonts\.(google
 if(base===source) throw new Error('Landing section marker was not found.');
 const core=fs.readFileSync('work/cifra-core.js','utf8');
 const finance=fs.readFileSync('work/vystav-finance.js','utf8');
-const polishJs=fs.readFileSync('work/app-polish.js','utf8')+'\n'+fs.readFileSync('work/app-ux.js','utf8')+'\n'+fs.readFileSync('work/invoice-doc.js','utf8')+'\n'+fs.readFileSync('work/app-flow.js','utf8')+'\n'+fs.readFileSync('work/app-pro.js','utf8');
+const polishJs=fs.readFileSync('work/app-polish.js','utf8')+'\n'+fs.readFileSync('work/app-ux.js','utf8')+'\n'+fs.readFileSync('work/invoice-doc.js','utf8')+'\n'+fs.readFileSync('work/logo-library.js','utf8')+'\n'+fs.readFileSync('work/app-flow.js','utf8')+'\n'+fs.readFileSync('work/app-pro.js','utf8')+'\n'+fs.readFileSync('work/overview.js','utf8');
 // Vrstva app-polish.js beží vnútri uzavretého bloku jadra, aby mala prístup k jeho funkciám.
 const coreEnd=core.lastIndexOf('})();');
 if(coreEnd<0) throw new Error('Core IIFE end not found.');
@@ -22,7 +22,7 @@ const {prune,usedClasses}=require('./css-prune.js');
 const appCssRaw=['app.css','enhancements.css','compliance-theme.css','light-polish.css','audit.css','work/nacas-identity.css','work/app-polish.css','work/app-pro.css'].map(file=>fs.readFileSync(file,'utf8')).join(String.fromCharCode(10));
 // Triedy, ktoré aplikácia naozaj používa (markup bez landing page + JS). Ostatné v3–v6/landing pravidlá sú mŕtve.
 const usedSet=usedClasses(base.replace(/<style[\s\S]*?<\/style>/g,''),core,finance,polishJs);
-const appCss=prune(appCssRaw,usedSet)+'\n'+fs.readFileSync('work/app-surfaces.css','utf8');
+const appCss=prune(appCssRaw,usedSet)+'\n'+fs.readFileSync('work/app-surfaces.css','utf8')+'\n'+fs.readFileSync('work/logo-library.css','utf8')+'\n'+fs.readFileSync('work/overview.css','utf8');
 const logoSrc=fs.readFileSync('assets/brand/nacas-logo.svg','utf8');
 const logoData='data:image/svg+xml;base64,'+Buffer.from(logoSrc).toString('base64');
 const iconData='data:image/svg+xml;base64,'+fs.readFileSync('assets/brand/nacas-icon.svg').toString('base64');

@@ -101,7 +101,7 @@ export function mount(host,sk,qr) {
    const check=curve(ramp(t,.605,.68))*(1-curve(ramp(t,.71,.772)))
    const zoom=1+.64*edit+1.5*check
    const x=1.5*check
-   const y=.64*edit*(.03+.63*curve(ramp(t,.27,.37)))+1.5*check*.765
+   const y=.64*edit*(.03+.58*curve(ramp(t,.27,.37)))+1.5*check*.765
    panel.style.transform='translate('+(-100*x)+'%,'+(-100*y)+'%) scale('+zoom+')'
    pointer.style.left=(a[1]+(b[1]-a[1])*u)*zoom-x*100+'%'
    pointer.style.top=(a[2]+(b[2]-a[2])*u)*zoom-y*100+'%' 

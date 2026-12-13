@@ -1,3 +1,4 @@
+const invoiceLogoUI = {};
 /* Načas · faktúra ako dokument. Jeden návrh pre náhľad v appke, verejný odkaz aj PDF.
    Pravidlá: čierny text, jedno písmo, tenké deliace čiary, žiadne stavové štítky ani ozdoby.
    Na dokumente je iba to, čo potrebuje klient a zákon: kto, komu, kedy, za čo, koľko a ako zaplatiť.
@@ -15,6 +16,11 @@
       payment: "Platba převodem", iban: "IBAN", account: "Číslo účtu", amount: "Částka", scan: "Naskenuj v bankovní aplikaci", note: "Poznámka",
       noVat: "Dodavatel není plátcem DPH.", noItems: "Bez položek", page: "Strana", ico: "IČO", dic: "DIČ", icdph: "IČ DPH" },
   };
+  // Same bounding box in millimetres for A4, the live preview and the PDF.
+  function logoBounds(profile) {
+    const scale = Math.max(40, Math.min(200, Number(profile.logo_scale) || 100)) / 100;
+    return { width: 48 * scale, height: 16 * scale };
+  }
   const lab = (inv) => L10N[invoiceLocale(inv) === "CZ" ? "CZ" : "SK"];
 
   /* Spoločný model dokumentu: z neho kreslí HTML aj PDF, takže vyzerajú rovnako. */
@@ -60,8 +66,9 @@
     const m = model(inv, items || [], profile);
     const { t, p } = m;
     const party = (label, x) => `<div class="doc-party"><h3>${label}</h3><strong>${esc(x.name || "—")}</strong>${x.lines.map((l) => `<span>${esc(l)}</span>`).join("")}${x.contact ? `<span>${esc(x.contact)}</span>` : ""}</div>`;
+    const bounds = logoBounds(p);
     const brand = p.logo_data
-      ? `<img class="doc-logo" src="${esc(p.logo_data)}" alt="${esc(m.supplier.name)}">`
+      ? `<img class="doc-logo" style="--logo-width:${bounds.width / 1.7}cqw;--logo-height:${bounds.height / 1.7}cqw" src="${esc(p.logo_data)}" alt="${esc(m.supplier.name)}">`
       : `<span class="doc-brand-name">${esc(m.supplier.name)}</span>`;
     return `<article class="invoice-paper doc doc-style-${m.style}${m.accent ? " doc-accent" : ""}" id="invoiceDocument" data-document-locale="${invoiceLocale(inv)}">
 <header class="doc-head"><div class="doc-brand">${brand}</div><div class="doc-title"><span>${t.invoice}</span><strong>${esc(inv.number)}</strong></div></header>
@@ -124,12 +131,14 @@ ${p.stamp_data ? `<img class="doc-stamp invoice-stamp" src="${esc(p.stamp_data)}
     if (m.style === "modern") { pdf.setFillColor(47, 85, 212); pdf.rect(0, 0, 210, 4, "F"); }
     // Hlavička: tvoje logo alebo názov firmy vľavo, „Faktúra“ a číslo vpravo.
     const logo = await imageToPng(p.logo_data, 1200, 500);
-    if (!image(logo, L, 16, 48, 16)) text(m.supplier.name, L, 25, 14, true, { maxWidth: 100 });
+    const bounds = logoBounds(p);
+    const logoHeight = image(logo, L, 16, bounds.width, bounds.height);
+    if (!logoHeight) text(m.supplier.name, L, 25, 14, true, { maxWidth: 100 });
     text(t.invoice, R, 19, 9, false, { align: "right", color: muted });
     text(inv.number, R, 28, 18, true, { align: "right", color: accent });
 
     // Dátumy v jednom riadku.
-    let y = 42;
+    let y = Math.max(42, 16 + logoHeight + 8);
     const ruled = m.style !== "minimal";
     if (ruled) hr(y);
     const colW = W / 4;
@@ -183,7 +192,7 @@ ${p.stamp_data ? `<img class="doc-stamp invoice-stamp" src="${esc(p.stamp_data)}
 
     // Platba: rámček so QR kódom a údajmi pre prevod.
     const qrModel = m.qr ? await qrMatrix(inv) : null;
-    const boxH = qrModel ? 44 : 34;
+    const boxH = qrModel ? 44 : 42;
     y = ensure(y, boxH + 4);
     if (m.style === "minimal") hr(y);
     else { pdf.setFillColor(...(m.style === "modern" ? [238, 242, 255] : soft)); pdf.setDrawColor(...(m.style === "modern" ? [199, 210, 254] : rule)); pdf.setLineWidth(0.25); pdf.roundedRect(L, y, W, boxH, 3, 3, "FD"); }
@@ -257,14 +266,18 @@ ${p.stamp_data ? `<img class="doc-stamp invoice-stamp" src="${esc(p.stamp_data)}
     minimal: [["Minimalistická", "Minimalistická"], ["Bez farieb a rámčekov, iba linky.", "Bez barev a rámečků, jen linky."]]
   };
   const txs = ([sk, cs]) => (state.locale === "CZ" ? cs : sk);
-  async function templatePreviews() {
-    const opts = $$(".tpl-option");
-    if (!opts.length || opts[0].querySelector(".tpl-preview")) return;
+  function sampleInvoice() {
     const cz = state.currency === "CZK";
     const price = cz ? 31000 : 1240, due = new Date(Date.now() + 14 * 864e5).toISOString().slice(0, 10);
     const profile = profileData();
     const sample = { id: "sample", number: "20260001", variable_symbol: "20260001", customer: txs(["Ukážkový odberateľ s.r.o.", "Ukázkový odběratel s.r.o."]), issued_on: today(), delivered_on: today(), due_on: due, currency: cz ? "CZK" : "EUR", subtotal: price, vat_rate: 0, vat_amount: 0, amount: price, iban: profile.iban || "", qr_enabled: true, status: "waiting" };
     const items = [{ description: txs(["Návrh vizuálnej identity", "Návrh vizuální identity"]), quantity: 1, unit: "ks", unit_price: price, total: price }];
+    return {sample,items};
+  }
+  async function templatePreviews(force = false) {
+    const opts = $$(".tpl-option");
+    if (!opts.length || (!force && opts[0].querySelector(".tpl-preview"))) return;
+    const profile = profileData(), {sample,items} = sampleInvoice();
     opts[0].parentElement.classList.add("tpl-strip");
     opts.forEach((label) => {
       const value = label.querySelector("input")?.value || "classic";
@@ -274,7 +287,9 @@ ${p.stamp_data ? `<img class="doc-stamp invoice-stamp" src="${esc(p.stamp_data)}
       box.setAttribute("aria-hidden", "true");
       box.innerHTML = invoiceDocument(sample, items, { ...profile, invoice_template: value })
         .replace(' id="invoiceDocument"', "").replace(' id="invoiceQr"', "").replace('class="invoice-paper doc', 'class="invoice-paper doc doc-a4');
-      label.querySelector(".tpl-swatch")?.replaceWith(box);
+      const old=label.querySelector(".tpl-swatch,.tpl-preview");
+      if (old && previewObserver) previewObserver.unobserve(old);
+      old?.replaceWith(box);
       if (previewObserver) previewObserver.observe(box);
       const strong = label.querySelector(":scope > strong"), span = label.querySelector(":scope > strong + span");
       if (strong) strong.textContent = txs(name);
@@ -293,6 +308,22 @@ ${p.stamp_data ? `<img class="doc-stamp invoice-stamp" src="${esc(p.stamp_data)}
   /* Náhľad sa prepočíta aj keď sa sekcia nastavení na mobile neskôr odkryje. */
   const previewObserver = "ResizeObserver" in window ? new ResizeObserver(() => fitPreviews()) : null;
   window.addEventListener("resize", fitPreviews, { passive: true });
+  invoiceLogoUI.refresh=()=>templatePreviews(true);
+  invoiceLogoUI.resize=(img,logo_scale)=>{
+    const bounds=logoBounds({logo_scale});
+    img.style.setProperty("--logo-width",bounds.width / 1.7+"cqw");
+    img.style.setProperty("--logo-height",bounds.height / 1.7+"cqw");
+  };
+  invoiceLogoUI.preview=(target,profile)=>{
+    const {sample,items}=sampleInvoice();
+    sample.qr_enabled=Boolean(sample.iban);
+    target.innerHTML=invoiceDocument(sample,items,profile).replace(' id="invoiceDocument"', "").replace(' id="invoiceQr"', "").replace('class="invoice-paper doc', 'class="invoice-paper doc doc-a4');
+    const slot=target.querySelector(".doc-qr");
+    if(slot)qrData(sample).then(src=>{
+      if(!src || !slot.isConnected)return;
+      const image=new Image();image.src=src;image.alt="";slot.prepend(image);
+    }).catch(()=>{});
+  };
   const settingsRender = renderView;
   renderView = function (kind) { const out = settingsRender.apply(this, arguments); if (kind === "settings") setTimeout(templatePreviews, 0); return out; };
 })();

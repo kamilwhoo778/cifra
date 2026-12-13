@@ -26,7 +26,9 @@ test("Czech settings have no Slovak leftovers", () => {
   for (const sk of ["Branding dokumentov", "Logo sa zobrazí v náhľade a PDF.", "Voliteľný obrázok do spodnej časti dokumentu."]) {
     assert.ok(core.includes(`"${sk}"`) || !core.includes(sk), `${sk} must be locale-switched`);
   }
-  assert.match(core, /Logo se zobrazí v náhledu a PDF\./);
+  const gallery = fs.readFileSync("work/logo-library.js","utf8");
+  assert.match(gallery, /tx\("Logo na faktúre","Logo na faktuře"\)/);
+  assert.match(gallery, /tx\("Veľkosť loga","Velikost loga"\)/);
   assert.match(core, /Vzhled faktury/);
 });
 

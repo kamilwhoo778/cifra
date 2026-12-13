@@ -84,9 +84,10 @@
 .instructions p{max-width:39ch;color:var(--ink-2);font-size:clamp(17px,1.43vw,21px);line-height:1.52;margin-top:12px}
 .notebook{width:min(87%,71svh);margin:auto;position:relative;transform-origin:50% 100%;container-type:inline-size}
 .hinge{position:relative;aspect-ratio:16/10.4;perspective:500cqw;perspective-origin:50% 100%}
-.keyboard{position:absolute;transform:scaleY(0);bottom:2.8cqw;left:-7%;width:114%;height:20.48cqw;transform-origin:50% 100%;background:linear-gradient(#999ba3,#e5e6eb);clip-path:polygon(6.14% 0,93.86% 0,100% 100%,0 100%)}
-.keyboard:before{content:"";position:absolute;inset:5% 8% 40%;background:repeating-linear-gradient(#b1b3bb 0 3%,transparent 3% 20%),repeating-linear-gradient(90deg,#36373b 0 6%,#b1b3bb 6% 6.66%)}
-.keyboard:after{content:"";position:absolute;inset:63% 34% 4%;border:1px solid #aaabb2;border-radius:1cqw}
+.notebook:before{content:"";display:block;padding-top:10.4%}
+.keyboard{position:absolute;transform:scaleY(.507);bottom:2.86cqw;left:-7%;width:114%;height:20.48cqw;transform-origin:50% 100%;background:linear-gradient(#979aa4,#dadbe2 56%,#c7c9d0);clip-path:polygon(6.14% 0,93.86% 0,100% 100%,0 100%)}
+.keyboard svg{display:block;width:100%;height:100%}
+.keyboard .key{fill:#303138;stroke:#1b1c22;stroke-width:1}
 .lid{position:absolute;inset:0;transform-origin:bottom center;padding:2.6% 1.4% 1.4%;background:linear-gradient(155deg,#33353b,#0d0e11 58%);border-radius:2.6cqw 2.6cqw .65cqw .65cqw;box-shadow:0 0 0 1px #87898e,inset 0 0 0 1px #ddd,0 16px 42px -26px #0e133b55}
 .screen{background:#101116;position:relative;overflow:hidden;border-radius:1cqw;width:100%;height:100%}
 .deck{position:relative;width:114%;margin-left:-7%;height:2.9cqw;border-radius:.3cqw .3cqw 3cqw 3cqw;background:linear-gradient(#eef0f4,#babdc5 30%,#acaeb4 59%,#62646c 92%,#484952);box-shadow:0 .7cqw 1.55cqw -.55cqw #11152c70}
@@ -136,8 +137,31 @@
  .chapter-title{margin-bottom:20px}
 }
 @media(prefers-reduced-motion:reduce),print{.hero{min-height:0}}
-#cena{background:#f1f5ff}
-#cena .checks,#cena .checks li{border-color:#d6dfee}
-#qr-platba a{display:block;color:var(--blue);font-size:15px;text-underline-offset:4px;margin-top:3px}
 .no-editor .pin,.no-editor .anchors,.no-editor .walkthrough:after{display:none}
 .no-editor .instructions li{grid-area:auto;opacity:1!important;padding:20px 0}
+
+.try-invoice{display:none}
+.rolling:not(.no-editor) .try-invoice{display:inline-flex;align-items:center;gap:12px;padding:0;min-height:44px;margin-top:12px;background:none;border:0;color:var(--blue);font:630 17px var(--display);cursor:pointer}
+.try-invoice svg{width:17px}
+.try-invoice:hover,.task-exit:hover{text-decoration:underline;text-underline-offset:4px}
+.step-copy{display:grid;grid-template-columns:1fr}
+.step-copy .instructions{grid-area:1/1}.step-copy .try-invoice{grid-area:2/1}
+.try-invoice{justify-self:start}
+.challenge:not([hidden]){display:grid;align-content:start;gap:14px;grid-area:1/1/3/2}
+.playing .step-copy>:not(.challenge){visibility:hidden}
+.playing .anchors button[data-done]{color:var(--paid)}
+.playing .anchors button[data-done]:after{content:"✓"}
+.task-title,.task-actions{display:flex;align-items:center;gap:12px;flex-wrap:wrap}
+.task-title{justify-content:space-between}
+.task-count{color:var(--ink);font:650 16px var(--display);font-variant-numeric:tabular-nums}
+.task-exit{min-height:42px;padding:0 6px;background:none;border:0;color:var(--muted);font:550 16px var(--text);cursor:pointer}
+.task-prompt{font:650 clamp(20px,1.8vw,26px)/1.2 var(--display);letter-spacing:-.03em;outline:none}
+.task-hint{margin:8px 0 0;color:var(--ink-2);font-size:16px;line-height:1.4}
+.task-hint:empty{display:none}
+.task-actions button{min-height:46px;font:600 16px var(--display);border:1px solid #c6ccdb;color:var(--ink);background:white;border-radius:8px;cursor:pointer;padding:9px 16px}
+.task-actions button:hover,.task-actions button:focus-visible{border-color:var(--blue);color:var(--blue)}
+.task-actions button:only-child{color:white;background:var(--blue);border-color:var(--blue)}
+.task-actions button:disabled{opacity:.55}
+@media(max-height:650px){.challenge:not([hidden]){gap:7px}.task-actions button{min-height:42px;padding:7px 10px}.task-hint{margin-top:4px}.rolling:not(.no-editor) .try-invoice{margin-top:3px}}
+@media(max-height:520px){.task-prompt{font-size:18px}.task-title,.task-actions{gap:6px}.task-count,.task-exit,.task-hint,.task-actions button{font-size:14px}.step-copy{margin-top:14px}.chapters{padding-block:12px}}
+@media(max-height:520px){.notebook{width:min(86%,43svh)}}
