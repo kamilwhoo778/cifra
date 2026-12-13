@@ -16,7 +16,7 @@ const ui=fs.readFileSync('work/vystav-ui.css','utf8');
 const brand=fs.readFileSync('brand.css','utf8');
 const landingCss=fs.readFileSync('landing.css','utf8');
 const fontsCss=fs.readFileSync('work/nacas-fonts.css','utf8');
-const fontHints=['hanken-v1','bricolage-v1'].map(face=>`<link rel="preload" href="/assets/fonts/${face}.woff2" as="font" type="font/woff2" crossorigin>`).join('');
+const fontHints=['inter-v1','figtree-v1'].map(face=>`<link rel="preload" href="/assets/fonts/${face}.woff2" as="font" type="font/woff2" crossorigin>`).join('');
 const landingJs=fs.readFileSync('work/landing-v6.js','utf8');
 const {prune,usedClasses}=require('./css-prune.js');
 const appCssRaw=['app.css','enhancements.css','compliance-theme.css','light-polish.css','audit.css','work/nacas-identity.css','work/app-polish.css','work/app-pro.css'].map(file=>fs.readFileSync(file,'utf8')).join(String.fromCharCode(10));
@@ -28,10 +28,10 @@ const logoData='data:image/svg+xml;base64,'+Buffer.from(logoSrc).toString('base6
 const iconData='data:image/svg+xml;base64,'+fs.readFileSync('assets/brand/nacas-icon.svg').toString('base64');
 const qr=fs.readFileSync('work/vendor-qrcode.js','utf8');
 // PDF písma idú do samostatného súboru a načítajú sa až pri prvom PDF (nie pri každom otvorení aplikácie).
-const pdfFonts={regular:fs.readFileSync('assets/fonts/HankenGrotesk-Regular.ttf').toString('base64'),bold:fs.readFileSync('assets/fonts/HankenGrotesk-Bold.ttf').toString('base64')};
+const pdfFonts={regular:fs.readFileSync('assets/fonts/Inter-Regular.ttf').toString('base64'),bold:fs.readFileSync('assets/fonts/Inter-Bold.ttf').toString('base64')};
 fs.writeFileSync('assets/vendor/pdf-fonts.js','window.NACAS_PDF_FONTS='+JSON.stringify(pdfFonts)+';\n');
 // Knižnice tretích strán sú pripnuté a hostované u nás (assets/vendor), žiadne CDN za behu.
-const V={supabase:'/assets/vendor/supabase-2.120.0.js',jspdf:'/assets/vendor/jspdf-2.5.1.umd.min.js',xlsx:'/assets/vendor/xlsx-0.18.5.full.min.js',bysquare:'/assets/vendor/bysquare-pay-4.1.4.mjs',pdfFonts:'/assets/vendor/pdf-fonts.js?v=hanken1'};
+const V={supabase:'/assets/vendor/supabase-2.120.0.js',jspdf:'/assets/vendor/jspdf-2.5.1.umd.min.js',xlsx:'/assets/vendor/xlsx-0.18.5.full.min.js',bysquare:'/assets/vendor/bysquare-pay-4.1.4.mjs',pdfFonts:'/assets/vendor/pdf-fonts.js?v=inter1'};
 const loader='(()=>{const once={};const load=src=>once[src]||(once[src]=new Promise((ok,fail)=>{const s=document.createElement("script");s.src=src;s.onload=ok;s.onerror=()=>{delete once[src];fail(new Error(src))};document.head.appendChild(s)}));window.nacasLoadPdf=()=>Promise.all([load('+JSON.stringify(V.jspdf)+'),load('+JSON.stringify(V.pdfFonts)+')]);window.nacasLoadXlsx=()=>load('+JSON.stringify(V.xlsx)+')})();';
 const libs='<script>window.NACAS_APP_CSS='+JSON.stringify(appCss.replaceAll('__NACAS_ICON__',iconData))+';window.NACAS_BRAND_ICON='+JSON.stringify(iconData)+';'+loader+'</script><script src="'+V.supabase+'"></script><script>'+qr+'</script><script type="module">import { encode, PaymentOptions, CurrencyCode } from "'+V.bysquare+'"; window.bySquare={encode,PaymentOptions,CurrencyCode}; window.dispatchEvent(new Event("bysquare-ready"));</script><script>'+finance+'</script><script>'+coreWithPolish+'</script><script>'+landingJs+'</script>';
 const branded=base.replaceAll('__NACAS_LOGO__',logoData).replaceAll('__NACAS_ICON__',iconData);

@@ -87,6 +87,6 @@ test('currency stays per document and all entry points use the same local fonts'
   assert.doesNotMatch(fs.readFileSync('app.html','utf8'),/data-pm-cur|data-chart-currency|state\.currency\b/);
   for(const path of ['app.html','404.html',...['','sk/'].flatMap(lang=>['index.html','qr-platba/index.html','vzor-faktury/index.html'].map(p=>lang+p))]){
     const html=fs.readFileSync(path,'utf8');
-    for(const font of ['bricolage-v1','hanken-v1'])assert.ok(html.includes('/assets/fonts/'+font+'.woff2'),path+' '+font);
+    for(const font of ['figtree-v1','inter-v1'])assert.ok(html.includes('/assets/fonts/'+font+'.woff2'),path+' '+font);
   }
 });

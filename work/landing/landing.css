@@ -509,7 +509,7 @@ fieldset.field{border:0;margin:0;padding:0}
 .section,.band-dark{padding-block:48px}
 .steps{margin-top:28px}
 }
-.nav a,.nav button,.footer,.btn,.faq p,.lead,.prose,.tool-grid,.num{font-family:var(--text)}
+.nav a,.nav button,.footer,.faq p,.lead,.prose,.tool-grid,.num{font-family:var(--text)}
 .nav .nav-links a,.nav .nav-login,.footer a{font-weight:550}
 .nav .nav-links a,.nav .nav-login{font-size:16px}
 .section h2,.page-hero h1,.band-dark h2,.final h2{letter-spacing:-.012em;line-height:1.12;font-weight:640}

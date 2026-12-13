@@ -92,7 +92,7 @@
 
 /* =====================================================================
    Typografia aplikácie: jedna stupnica, dve písma.
-   Nadpisy a sumy: Bricolage Grotesque. Všetko ostatné: Hanken Grotesk.
+   Nadpisy, tlačidlá a sumy: Figtree. Všetko ostatné: Inter.
    Žiadne strojové písmo. Veľkosti: 32 · 20 · 17 · 15 · 14 · 13 · 12 px.
    ===================================================================== */
 :root {
@@ -434,7 +434,8 @@ html body #app .pro-big{font-weight:650;letter-spacing:-.028em}
 html body #app :is(.pro-label,.pro-stat span,.pro-sub,.pro-stat small){line-height:1.35}
 html body #app .pro-stat small{color:#596980}
 html body #app .pro-stat.is-late small{color:#b33428}
-html body :is(#auth,#app,#dialog,.logo-editor,.cmdk-panel,.undo-toast) :is(button,input,textarea,select){font-family:var(--font-body)!important}
+html body :is(#auth,#app,#dialog,.logo-editor,.cmdk-panel,.undo-toast) :is(input,textarea,select){font-family:var(--font-body)!important}
+html body :is(#auth,#app,#dialog,.logo-editor,.cmdk-panel,.undo-toast) :is(.btn,button.primary,.btn-primary){font-family:var(--font-display)!important;font-weight:600}
 @media(min-width:960px){
   html body #app .sidebar .side-nav button,html body #app .btn,html body #dialog .btn{font-size:15px!important}
   html body #app .pro-stat span,html body #dialog .field label,html body #app .field label{font-size:14px!important}

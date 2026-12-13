@@ -55,7 +55,7 @@ Zdroj marketingového webu je v `work/landing/`: texty (`copy.js`, `copy-extra.j
 
 - **Logo:** slovná značka NAČAS s ciferníkom v Č (`assets/brand/nacas-logo.svg`), symbol samostatne (`assets/brand/nacas-icon.svg`, `favicon.svg`). Rovnaké na webe, v aplikácii aj v OG obrázkoch.
 - **Farby:** Načas Blue `#3157D5` (jediný akcent, aj v logu), Deep Ink `#172033`, Warm Paper `#F6F5F1` (web), App Background `#F7F8FA`; stavové farby len pre stav faktúry.
-- **Písmo:** Bricolage Grotesque (nadpisy, sumy), Hanken Grotesk (rozhranie). Obe self-hosted v `assets/fonts` vrátane latin-ext pre č, ř, ľ, ŕ.
+- **Písmo:** Figtree (nadpisy, tlačidlá, sumy), Inter (rozhranie a text od 16 px nižšie). Obe self-hosted v `assets/fonts` vrátane latin-ext pre č, ř, ľ, ŕ.
 - **Tlačidlá:** primárne (jedno na plochu) → sekundárne → textové → ikonové; nebezpečné akcie sú tichý text alebo v ponuke. Výšky 32 / 40 / 44 px.
 - **Pohyb:** Posúvaním sa faktúra vysunie z obálky. Po otvorení notebooku sa automaticky spustí ukážka editora. Podrobnosti sú v [POHYB.md](POHYB.md). Stránka rešpektuje `prefers-reduced-motion`.
 - Vrstva identity v aplikácii: `work/nacas-identity.css` (prepisuje staršie témy na jednu paletu).

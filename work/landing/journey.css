@@ -167,9 +167,9 @@
 @media(max-height:520px){.notebook{width:min(86%,43svh)}}
 
 /* Načas · obálka so známkou a čitateľné názvy krokov. */
-.hero h1{font-size:clamp(64px,6.1vw,88px);line-height:1.04;font-weight:675;letter-spacing:.002em;word-spacing:.018em;font-variation-settings:"opsz" 60}
+.hero h1{font-size:clamp(64px,6.1vw,88px);line-height:1.04;font-weight:650;letter-spacing:-.025em;word-spacing:0;font-variation-settings:"opsz" 60}
 .hero .lead{max-width:34ch;font-size:clamp(18px,1.58vw,22px);line-height:1.48}
-.hero .btn{font-family:var(--text);font-weight:650;gap:18px;border-radius:var(--radius-control)}
+.hero .btn{font-family:var(--display);font-weight:650;gap:18px;border-radius:var(--radius-control)}
 .hero .btn .arrow{transition:transform .16s ease}
 @media(hover:hover) and (prefers-reduced-motion:no-preference){.hero .btn:hover .arrow{transform:translateX(3px)}}
 .hero .sheet-doc{border-radius:11px;border-color:#dbe0e9;box-shadow:0 6px 18px -12px #182f6730}
@@ -212,3 +212,5 @@
 @media(max-width:960px){.chapter-title h2{font-variation-settings:"opsz" 28;letter-spacing:-.018em}}
 @media(min-width:961px){.hero .lead{max-width:35ch;text-wrap:balance}}
 @media(max-width:650px){.hero .lead{text-wrap:balance}}
+/* Tlačidlá vo Figtree (hlavné písmo), text okolo v Inter. */
+html body .btn{font-family:var(--display)}

@@ -44,11 +44,12 @@ Nepoužívame tyrkysové akcenty, gradienty ani náhodné dekoratívne farby. St
 
 ## 4. Typografia
 
-- **Bricolage Grotesque** používame na nadpisy v rezoch 600 až 720. Veľké titulky využívajú optickú os písma.
-- **Hanken Grotesk** v rezoch 400 až 700 používame na texty, ovládacie prvky a finančné údaje. V PDF používame rezy Regular a Bold s rovnakou šírkou číslic.
+- **Figtree** používame na nadpisy, tlačidlá a veľké sumy v rezoch 600 až 700. Hovorí za značku.
+- **Inter** v rezoch 400 až 600 používame na text, popisky, polia a tabuľky od 16 px nižšie. V PDF používame rezy Regular a Bold s rovnakou šírkou číslic.
+- Hranica: od 18 px vyššie Figtree, od 16 px nižšie Inter. Rovnaký princíp ako Revolut (Aeonik Pro a Inter) alebo Wise (Wise Sans a Inter).
 - Čísla vo faktúrach používajú tabuľkové číslice, kde ich prehliadač podporuje.
 - Na webe má čítaný text 17 až 21 px, v aplikácii 15 až 16 px. Štítky a údaje v tabuľkách majú vlastnú mierku podľa dostupného priestoru.
-- Titulky majú rozostup písmen od −0,018 em po 0,002 em. Dĺžne a mäkčene musia mať voľný priestor aj medzi riadkami.
+- Titulky vo Figtree majú rozostup písmen od −0,03 em po −0,015 em. Dĺžne a mäkčene musia mať voľný priestor aj medzi riadkami.
 
 ## 5. Jazyk značky
 

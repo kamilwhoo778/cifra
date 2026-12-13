@@ -1,6 +1,6 @@
 /* Načas · jednotná identita aplikácie (posledná vrstva).
    Farby a písmo podľa BRAND.md: Načas Blue #3157D5, Deep Ink #121e41, App Background #F7F8FA,
-   Bricolage Grotesque na nadpisy a čísla, Hanken Grotesk na rozhranie. Prepisuje staré témy (tmavá „ops“, „light“, „ui“),
+   Figtree na nadpisy, tlačidlá a čísla, Inter na rozhranie a text. Prepisuje staré témy (tmavá „ops“, „light“, „ui“),
    aby celá aplikácia vyzerala rovnako na každom zariadení. */
 
 :root, .app {

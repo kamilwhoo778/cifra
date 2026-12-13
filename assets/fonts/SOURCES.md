@@ -2,7 +2,7 @@
 
 Obe rodiny sú uložené na vlastnom serveri a majú licenciu SIL Open Font License 1.1.
 
-- [Bricolage Grotesque](https://github.com/google/fonts/tree/main/ofl/bricolagegrotesque) od autorov projektu Bricolage Grotesque. Web používa variabilnú hrúbku aj optickú veľkosť, os šírky je nastavená na 100. Licencia je v LICENSE_BRICOLAGE.
-- [Hanken Grotesk](https://github.com/google/fonts/tree/main/ofl/hankengrotesk) od autorov projektu Hanken Grotesk. Pre web používame variabilné písmo, pre PDF statické TTF inštancie s hrúbkou 400 a 700. Licencia je v LICENSE_HANKEN.
+- [Figtree](https://github.com/google/fonts/tree/main/ofl/figtree) od autorov projektu Figtree. Nadpisy, tlačidlá a veľké sumy. Web používa variabilnú hrúbku 300 až 900. Licencia je v LICENSE_FIGTREE.
+- [Inter](https://github.com/google/fonts/tree/main/ofl/inter) od autorov projektu Inter. Text, popisky, polia a tabuľky od 16 px nižšie. Web používa variabilnú hrúbku 300 až 700 s optickou veľkosťou nastavenou na 14. Pre PDF statické TTF inštancie s hrúbkou 400 a 700. Licencia je v LICENSE_INTER.
 
-Súbory WOFF2 a statické inštancie sme vytvorili cez fontTools. Pri výmene písma zmeň aj verziu jeho adresy kvôli vyrovnávacej pamäti prehliadačov.
+Súbory obsahujú latinku, češtinu a slovenčinu (U+0000 až U+017F a bežné interpunkčné znaky). Vytvorené cez fontTools (varLib.instancer a subset). Pri výmene písma zmeň aj verziu jeho adresy kvôli vyrovnávacej pamäti prehliadačov.
