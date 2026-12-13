@@ -1,29 +1,29 @@
-:root:has(.hero-grid){--warm:#f6f8fc;--blue:#2456ea;--ink:#10182b}
-body .nav.is-scrolled,body .nav{background:#f8faffd9;backdrop-filter:blur(22px) saturate(155%);-webkit-backdrop-filter:blur(22px) saturate(155%)}
-.hero:has(.demo){background:radial-gradient(ellipse 52% 64% at 82% 55%,#a7c7ff 0%,#dce7ff 49%,transparent 90%),linear-gradient(150deg,#fafbff,#f1f5ff)}
-.hero:has(.demo):before{display:none}
-.hero .stop{display:block;background:linear-gradient(115deg,#1244db,#4689ff 40%,#6958e8);background-clip:text;color:transparent}
-.hero .sheet-doc{border:1px solid white;background:linear-gradient(130deg,#fff,#ffffffed);box-shadow:0 40px 72px -24px #173a863d,0 8px 18px #3450970d;border-radius:24px}
-.hero .paper-stack:before{transform:rotate(4deg);opacity:.5}
-.hero .qr-wrap{position:relative}
-.scan-line{position:absolute;inset:0 0 auto;height:2px;background:#276aff;box-shadow:0 0 10px 2px #4e97ff99}
-.receipt{position:absolute;right:4%;bottom:-32px;display:flex;align-items:center;gap:12px;padding:13px 20px;border-radius:21px;background:#ffffffed;border:1px solid white;box-shadow:0 16px 38px #12317226;font-size:14px;color:#164435}
-.receipt b{display:block;font-size:17px}
-.receipt i{display:grid;place-items:center;width:36px;height:36px;border-radius:50%;background:#05855a;color:white;font:600 20px system-ui}
-.hero .demo{perspective:1200px}
-.hero .btn-primary,.nav .btn-primary,.final .btn-primary{border-radius:100px;box-shadow:inset 0 1px 2px #ffffff57,0 6px 16px #2654cd25}
-.journey{position:relative}
-.journey.pinned{height:205svh}
-.pinned .hero{position:sticky;top:72px;height:calc(100svh - 72px);display:grid;align-items:center;padding:0}
-.track{position:absolute;bottom:5%;left:50%;transform:translateX(-50%);display:flex;gap:24px;color:#58657d;font-size:14px;font-weight:550;white-space:nowrap}
-.track button{background:linear-gradient(var(--blue),var(--blue)) left top/var(--fill,0%) 2px no-repeat,linear-gradient(#14244820,#14244820) left top/100% 2px no-repeat;border:0;color:inherit;font:inherit;min-height:44px;padding:10px 18px;cursor:pointer}
-.track button:hover,.track button:focus-visible{color:var(--blue)}
-.track [aria-current]{border-color:var(--blue);color:var(--blue)}
-@media(prefers-reduced-motion:no-preference){
-.hero .btn:active{scale:.97}
-@
-@media(min-width:1080px) and (max-height:850px){
- .hero h1{font-size:min(7vw,10svh);margin-top:0}
- .hero .lead,.hero .hero-cta{margin-top:18px}
- .track{bottom:2%}
+.hero .demo{display:grid;grid-template-columns:minmax(0,1fr);justify-items:center;gap:22px}
+.hero .paper-stack{width:93%}
+.hero .sheet-doc{border:1px solid #dfe3ed;border-radius:16px;box-shadow:0 22px 50px -22px #17244832,0 3px 8px #17244806}
+.demo .doc-status .chip{transition:none}
+.demo .chip-waiting{color:#2849ac;background:#edf2ff}
+.demo.is-paid .doc-total{color:var(--paid)}
+.payment-art{position:relative;line-height:0}
+.payment-art .finder,.payment-art .receipt{position:absolute;inset:0;width:100%;height:100%;opacity:0}
+.payment-art .finder{stroke:var(--blue);fill:none;stroke-width:3;stroke-linecap:round}
+.payment-art .laser{position:absolute;inset:0 3% 3px;opacity:0}
+.payment-art .laser:before{content:"";display:block;height:3px;border-radius:4px;background:#3767ff;box-shadow:0 0 8px 1px #558bffb3}
+.journey{display:flex;width:88%;gap:12px;align-items:center}
+.journey button{cursor:pointer;min-height:44px;background:transparent;border:0;color:var(--muted);font:550 14px var(--text);padding:0;white-space:nowrap}
+.journey .stage{flex:1;position:relative;padding-top:6px}
+.stage:before,.stage:after{content:"";position:absolute;inset:3px 0 auto;height:3px;border-radius:2px;background:#d9dfe9}
+.stage:after{background:var(--blue);transform-origin:left;transform:scaleX(var(--progress,0))}
+.journey .stage:last-of-type:after{background:var(--paid)}
+.journey button:hover,.journey [aria-current]{color:var(--ink)}
+.journey .playback{display:grid;place-items:center;width:44px;flex:none;border:1px solid var(--rule);border-radius:50%;background:white;color:var(--ink)}
+.journey .playback:hover{color:var(--blue);border-color:var(--blue)}
+@media(max-width:600px){
+.hero .demo{gap:16px}
+.hero .paper-stack,.journey{width:100%}
+.journey{gap:7px}
+.journey button{font-size:clamp(11px,3.3vw,14px)}
 }
+
+.demo .qr-wrap{min-width:88px}
+.demo .qr-cap{font-size:11px}

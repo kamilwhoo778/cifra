@@ -1,17 +1,17 @@
 /* Načas · jednotná identita aplikácie (posledná vrstva).
-   Farby a písmo podľa BRAND.md: Načas Blue #3157D5, Deep Ink #172033, App Background #F7F8FA,
+   Farby a písmo podľa BRAND.md: Načas Blue #3157D5, Deep Ink #121e41, App Background #F7F8FA,
    Instrument Sans na nadpisy a čísla, Inter na rozhranie. Prepisuje staré témy (tmavá „ops“, „light“, „ui“),
    aby celá aplikácia vyzerala rovnako na každom zariadení. */
 
 :root, .app {
-  --n-blue: #3157d5;
+  --n-blue: #254bdb;
   --n-blue-hover: #2446b8;
   --n-blue-soft: #edf1fd;
-  --n-ink: #172033;
+  --n-ink: #121e41;
   --n-ink-2: #344054;
   --n-muted: #667085;
   --n-faint: #98a2b3;
-  --n-canvas: #f7f8fa;
+  --n-canvas: #f8f8f4;
   --n-surface: #ffffff;
   --n-surface-2: #f2f4f7;
   --n-rule: #e4e8ef;
@@ -19,8 +19,8 @@
   --n-paid: #087a55;  --n-paid-soft: #e8f6ef;
   --n-wait: #a65c00;  --n-wait-soft: #fdf3e1;
   --n-late: #c43d36;  --n-late-soft: #fdeeed;
-  --n-radius: 14px;
-  --n-radius-lg: 20px;
+  --n-radius: 9px;
+  --n-radius-lg: 14px;
 
   /* všetky staršie sady premenných smerujú na jednu paletu */
   --color-paper: var(--n-surface); --color-paper-2: var(--n-canvas); --color-ink: var(--n-ink); --color-ink-2: var(--n-ink-2);

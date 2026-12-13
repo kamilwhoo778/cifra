@@ -15,8 +15,8 @@ for (const k of Object.keys(BASE)) {
 }
 /* Menej je viac: krátky hero, dve funkcie + QR, 4 body v cene, 4 otázky. */
 const LEAD = {
-  sk: "Vyplníš odberateľa a položky, Načas doplní QR platbu, DPH aj splatnosť. Klient zaplatí jedným naskenovaním v banke.",
-  cs: "Vyplníš odběratele a položky, Načas doplní QR platbu, DPH i splatnost. Klient zaplatí jedním naskenováním v bance."
+  sk: "Vystav faktúru zadarmo. Načas doplní DPH, splatnosť aj QR kód. Klient ho naskenuje v bankovej aplikácii a zaplatí.",
+  cs: "Vystav fakturu zdarma. Načas doplní DPH, splatnost i QR kód. Klient ho naskenuje v bankovní aplikaci a zaplatí."
 };
 for (const k of Object.keys(COPY)) {
   const c = COPY[k];
@@ -87,7 +87,6 @@ function head(t, { title, description, canonical, noindex = false, alternates = 
 <html lang="${t.lang}">
 <head>
 <meta charset="utf-8">
-<script>if(!matchMedia("(prefers-reduced-motion: reduce)").matches&&"IntersectionObserver"in window)document.documentElement.classList.add("rv")</script>
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>${esc(title)}</title>
 <meta name="description" content="${esc(description)}">
@@ -157,8 +156,18 @@ function invoiceDoc(t) {
         <div class="doc-parties"><div>${cz ? "Dodavatel" : "Dodávateľ"}<strong>${cz ? "Tvoje firma" : "Tvoja firma"}</strong></div><div>${cz ? "Odběratel" : "Odberateľ"}<strong>${esc(d.client)}</strong></div></div>
         <div class="doc-line"><span>${esc(d.item)}</span><span class="num">${esc(d.amount)}</span></div>
         <div class="doc-foot">
-          <div class="doc-meta"><span>${esc(d.due)} <span class="num">${esc(d.dueDate)}</span> · <span class="num">${esc(d.vs)}</span></span><span>${esc(d.total)}<strong class="doc-total num">${esc(d.amount)}</strong></span></div>
-          <div class="qr-wrap">${qrSvg(cz ? 77 : 42, d.qr)}<span class="qr-cap">${esc(d.qr)}</span></div>
+          <div class="doc-meta"><span>${esc(d.due)} <span class="num">${esc(d.dueDate)}</span> · <span class="num">${esc(d.vs)}</span></span><span><span class="amount-label">${esc(d.total)}</span><strong class="doc-total num">${esc(d.amount)}</strong></span></div>
+          <div class="qr-wrap">
+            <div class="payment-art" aria-hidden="true">
+              ${qrSvg(cz ? 77 : 42, d.qr)}
+              <svg class="finder" viewBox="0 0 100 100"><path d="M18 3H9Q3 3 3 9V18 M82 3H91Q97 3 97 9V18 M3 82V91Q3 97 9 97H18 M97 82V91Q97 97 91 97H82"/></svg>
+              <i class="laser"></i>
+              <svg class="receipt" viewBox="0 0 100 100">
+                <circle cx="50" cy="50" r="48" fill="#e1f6ed"/>
+                <circle cx="50" cy="50" r="35" fill="#087a55"/>
+                <path d="M33 51l11 11 23-25" stroke="white" fill="none" stroke-width="6" stroke-linecap="round" stroke-linejoin="round" pathLength="1" stroke-dasharray="1"/>
+              </svg>
+            </div><span class="qr-cap">${esc(d.qr)}</span></div>
         </div>
       </div></div>`;
 }
@@ -169,6 +178,7 @@ function hero(t) {
   return `<section class="hero" aria-labelledby="hero-title">
   <div class="wrap hero-grid">
     <div>
+      <p class="audience">${t.lang==="cs"?"Online fakturace pro OSVČ":"Online fakturácia pre živnostníkov"}</p>
       <h1 id="hero-title">${h1}</h1>
       <p class="lead">${esc(t.hero.lead)}</p>
       <div class="hero-cta">
@@ -176,7 +186,7 @@ function hero(t) {
       </div>
       <p class="hero-note">${ICON.check}${esc(t.hero.note)}</p>
     </div>
-    <figure class="demo">
+    <figure class="demo is-paid">
       ${invoiceDoc(t)}
     </figure>
   </div>
@@ -266,7 +276,6 @@ ${qrBand(t)}
   </div>
 </section>
 </main>
-<div class="cta-bar" data-cta-bar aria-hidden="true"><a class="btn btn-primary" href="/app?mode=signup" data-cta tabindex="-1">${esc(t.hero.cta)}${ICON.arrow}</a></div>
 ${footer(t)}
 ${script(t)}
 <script>${fs.readFileSync(path.join(__dirname,"journey.js"),"utf8")}</script>
@@ -297,7 +306,6 @@ if(/access_token|refresh_token|error_description|type=recovery|type=signup|type=
 const reduce=matchMedia("(prefers-reduced-motion: reduce)").matches;
 const desk=!reduce&&matchMedia("(hover: hover) and (pointer: fine) and (min-width: 961px)").matches,touch=matchMedia("(pointer: coarse)").matches;
 ${MOTION}
-if(!reduce&&"IntersectionObserver"in window){const sel=".hero-grid>*,.facts li,.section>.wrap>h2,.section-head>*,.feature-copy,.feature .out,.feature>div,.band-grid>div,.steps li,.qr-card,.price-grid>*,.tool,.faq details,.cta-box,.page-hero .wrap>*,.prose>*,.split>div,.inv-grid>*";const els=[...new Set(d.querySelectorAll(sel))].filter(e=>!e.closest(".nav,.sheet,.cta-bar,.footer"));els.forEach(e=>e.classList.add("rv-i"));d.documentElement.classList.add("rv");const show=(e,k)=>{e.style.setProperty("--s",Math.min(k,5));e.classList.add("is-in");io.unobserve(e)};const io=new IntersectionObserver(es=>{let k=0;es.forEach(en=>{if(!en.isIntersecting&&en.boundingClientRect.top>=0)return;if(!en.isIntersecting){en.target.classList.add("is-in","is-now");io.unobserve(en.target);return}show(en.target,k++)})},{threshold:.12,rootMargin:"0px 0px -6% 0px"});els.forEach(e=>io.observe(e));setTimeout(()=>els.forEach(e=>e.classList.add("is-in")),6000)}
 try{if(Object.keys(localStorage).some(k=>/^sb-.*-auth-token$/.test(k))){d.querySelectorAll("[data-cta]").forEach(a=>{a.href="/app";a.firstChild.textContent=${JSON.stringify(t.nav.open)}});d.querySelectorAll("[data-guest]").forEach(a=>a.hidden=true)}}catch(e){}
 d.addEventListener("click",e=>{if(e.target.closest('a[href^="/app"]'))try{localStorage.setItem("cifra-locale",${JSON.stringify(t.lang === "cs" ? "CZ" : "SK")})}catch(x){}});
 const nav=d.querySelector("[data-nav]"),btn=d.querySelector(".menu-btn"),sheet=d.getElementById("menu");
@@ -310,9 +318,6 @@ matchMedia("(min-width:1041px)").addEventListener("change",e=>{if(e.matches)setM
 const pv=d.getElementById("ochrana-udajov");
 if(pv){const openPrivacy=()=>{if(location.hash==="#ochrana-udajov")pv.open=true};openPrivacy();addEventListener("hashchange",openPrivacy);
 d.querySelectorAll("[data-open-privacy]").forEach(a=>a.addEventListener("click",()=>{pv.open=true}))}
-const bar=d.querySelector("[data-cta-bar]"),heroCta=d.querySelector(".hero .btn-primary");
-if(bar&&heroCta&&"IntersectionObserver"in window){const seen=new Set();const upd=()=>{const show=!seen.size;bar.classList.toggle("is-on",show);bar.setAttribute("aria-hidden",!show);bar.querySelector("a").tabIndex=show?0:-1};
-const bo=new IntersectionObserver(es=>{es.forEach(e=>{e.isIntersecting?seen.add(e.target):seen.delete(e.target)});upd()});d.querySelectorAll("main [data-cta],.final,.footer").forEach(x=>bo.observe(x))}
 const qd=d.querySelector("[data-qr-demo]");
 if(qd&&touch){let x0=null,y0=0;qd.addEventListener("touchstart",e=>{x0=e.touches[0].clientX;y0=e.touches[0].clientY},{passive:true});qd.addEventListener("touchend",e=>{if(x0===null)return;const dx=e.changedTouches[0].clientX-x0,dy=e.changedTouches[0].clientY-y0;x0=null;if(Math.abs(dx)>40&&Math.abs(dx)>Math.abs(dy)*1.5){const off=d.querySelector('[data-qr][aria-pressed="false"]');if(off)off.click()}},{passive:true});const cap=qd.querySelector(".qr-cap");if(cap)cap.textContent+=${JSON.stringify(t.lang === "cs" ? " · potáhni prstem pro druhou zemi" : " · potiahni prstom pre druhú krajinu")}}
 if(qd){const data={sk:JSON.parse(qd.dataset.sk),cz:JSON.parse(qd.dataset.cz)};
