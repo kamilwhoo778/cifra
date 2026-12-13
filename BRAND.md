@@ -44,11 +44,11 @@ Nepoužívame tyrkysové akcenty, gradienty ani náhodné dekoratívne farby. St
 
 ## 4. Typografia
 
-- Display a marketingové nadpisy: **Instrument Sans**, 600–700.
-- Rozhranie a text: **Inter**, 400–700.
+- **Bricolage Grotesque** používame na nadpisy v rezoch 600 až 720. Veľké titulky využívajú optickú os písma.
+- **Hanken Grotesk** v rezoch 400 až 700 používame na texty, ovládacie prvky a finančné údaje. V PDF používame rezy Regular a Bold s rovnakou šírkou číslic.
 - Čísla vo faktúrach používajú tabuľkové číslice, kde ich prehliadač podporuje.
-- Bežný text má minimálne 16 px, pomocný text 14 px. Menší text je vyhradený iba pre zákonné alebo dokumentové metadáta.
-- Nadpisy majú tesnejší rytmus, nie extrémne hrubé rezy ani násilné zalamovanie.
+- Na webe má čítaný text 17 až 21 px, v aplikácii 15 až 16 px. Štítky a údaje v tabuľkách majú vlastnú mierku podľa dostupného priestoru.
+- Titulky majú rozostup písmen od −0,018 em po 0,002 em. Dĺžne a mäkčene musia mať voľný priestor aj medzi riadkami.
 
 ## 5. Jazyk značky
 

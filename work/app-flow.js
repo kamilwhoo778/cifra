@@ -163,7 +163,7 @@
       if (!form.isConnected || (!wide() && !box.classList.contains("show-paper"))) return;
       let data;
       try { data = readInvoiceForm(form); } catch { return; }
-      const inv = { ...data, id: "preview", status: "waiting", currency: data.currency || state.currency };
+      const inv = { ...data, id: "preview", status: "waiting", currency: data.currency || domesticCurrency() };
       const regions = [".doc-title", ".doc-dates", ".doc-parties", ".doc-items", ".doc-grand", ".doc-pay-info", ".doc-note"];
       const before = regions.map(sel => $(sel,target)?.textContent);
       const oldHeight = $(".doc-items", target)?.offsetHeight;

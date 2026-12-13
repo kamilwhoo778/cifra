@@ -14,7 +14,7 @@ html body #app .side-nav button.active{
   color:#1845b6!important;
   box-shadow:inset 0 0 0 1px #2456ea12;
 }
-html body #app .side-nav button{border-radius:8px!important}
+html body #app .side-nav button{border-radius:var(--radius-control)!important}
 @media (hover:hover) and (prefers-reduced-motion:no-preference){
   #app :is(.side-nav button,tbody tr){transition:background-color .18s ease,color .18s ease}
   #app .side-nav button:not(.active):hover{background-color:#7896dd18!important}
@@ -36,7 +36,7 @@ html body #app .side-nav button{border-radius:8px!important}
   #dialog .has-preview .dialog-head{gap:8px!important;align-items:center}
   #dialog .has-preview .dialog-head>div{flex:1;min-width:0}
   #dialog .has-preview .dialog-head p{display:none}
-  #dialog .preview-toggle{display:block;flex:none;min-height:44px;background:#eef4ff;color:#1949be;border:0;border-radius:14px;padding:0 14px;font:600 14px system-ui;cursor:pointer}
+  #dialog .preview-toggle{display:block;flex:none;min-height:44px;background:#eef4ff;color:#1949be;border:0;border-radius:var(--radius-control);padding:0 14px;font:600 14px var(--font-body);cursor:pointer}
   #dialog .preview-toggle[aria-expanded=true]{background:#2456ea;color:white}
   #dialog .has-preview:not(.show-paper) .invoice-preview,
   #dialog .has-preview.show-paper #invoiceForm{display:none!important}
@@ -67,8 +67,8 @@ html body #app .side-nav button{border-radius:8px!important}
   #dialog .invoice-preview-label{position:sticky;top:0;z-index:2;backdrop-filter:blur(16px);border-radius:12px;padding:4px 8px;background:#eef4fbe6}
   #dialog .invoice-preview-label .paper-size{
     width:auto!important;min-width:66px;height:34px!important;margin-left:auto;
-    padding:0 10px;border:1px solid #d6deed;border-radius:10px;
-    background:white;color:#1f49b5;font:600 13px system-ui;cursor:pointer
+    padding:0 10px;border:1px solid #d6deed;border-radius:var(--radius-control);
+    background:white;color:#1f49b5;font:600 13px var(--font-body);cursor:pointer
   }
   #dialog .invoice-preview-doc{zoom:.72}
   #dialog .paper-large .invoice-preview-doc{zoom:1;min-width:690px}
@@ -83,7 +83,7 @@ html body #app .side-nav button{border-radius:8px!important}
 }
 html body #auth.auth,html body #app .topbar{background:#f8f8f4!important}
 html body #auth .auth-card,html body #app :is(.panel,.metric){border-radius:14px!important;border:1px solid #e1e4eb!important;box-shadow:0 2px 5px #121e4105!important}
-html body :is(#app,#auth,.dialog-backdrop) .btn{border-radius:8px!important;box-shadow:none!important;min-height:42px}
+html body :is(#app,#auth,.dialog-backdrop) .btn{border-radius:var(--radius-control)!important;box-shadow:none!important;min-height:42px}
 html body :is(#app,#auth,.dialog-backdrop) .btn-primary{background:#254bdb!important;color:white!important}
 html body :is(#app,#auth,.dialog-backdrop) .btn-primary:hover{background:#1435af!important}
 html body #auth #forgotPassword[hidden]{display:none!important}
@@ -94,7 +94,7 @@ html body #app .page:has(.is-empty .invoice-empty .btn) .page-intro .page-action
 html body #app .app-data-panel.is-empty:has(.invoice-empty) .panel-head{display:none!important}
 html body #app .page[data-empty] .workspace-grid{grid-template-columns:1fr!important;width:100%!important;max-width:none!important}
 html body #app .page[data-empty] .onboarding-panel{width:100%!important;max-width:none!important;grid-column:1/-1!important}
-html body #app .quick-item{border-radius:9px!important;box-shadow:none!important}
+html body #app .quick-item{border-radius:var(--radius-control)!important;box-shadow:none!important}
 html body #app .page[data-empty] .onboarding-panel .panel-head p{display:none!important}
 html body #app .page[data-kind="clients"]:has(.client-directory:not(:has(.client-row))) .page-intro p{display:none!important}
 @media(max-width:640px){

@@ -11,20 +11,20 @@
 .logo-row strong,.logo-editor .logo-row label{font-size:16px;font-weight:600}
 .logo-tiles{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:10px}
 .logo-tiles:empty{display:none}
-.logo-tiles .logo-tile{background:white;border:1px solid #d4dae5;border-radius:8px;cursor:pointer;min-width:0;width:100%;height:auto;aspect-ratio:1.07;padding:8px;display:grid;place-items:center;grid-template-rows:minmax(0,1fr)}
+.logo-tiles .logo-tile{background:white;border:1px solid #d4dae5;border-radius:var(--radius-control);cursor:pointer;min-width:0;width:100%;height:auto;aspect-ratio:1.07;padding:8px;display:grid;place-items:center;grid-template-rows:minmax(0,1fr)}
 .logo-tiles .logo-tile[aria-pressed=true]{border:2px solid #254bdb;padding:7px}
 .logo-tiles .logo-tile:hover{border-color:#254bdb}
 .logo-tile img{width:100%;height:100%;min-height:0;object-fit:contain}
 .logo-editor,.logo-editor *{box-sizing:border-box}
-dialog.logo-editor{margin:auto;position:fixed;inset:0;width:min(1100px,96vw);max-width:none;height:min(880px,94dvh);max-height:none;overflow:hidden;padding:0;border:0;border-radius:16px;background:#fff;color:#152341;font:400 16px/1.45 var(--font-body,Inter,sans-serif);box-shadow:0 12px 60px #0e173326}
+dialog.logo-editor{margin:auto;position:fixed;inset:0;width:min(1100px,96vw);max-width:none;height:min(880px,94dvh);max-height:none;overflow:hidden;padding:0;border:0;border-radius:16px;background:#fff;color:#152341;font:400 16px/1.45 var(--font-body,system-ui,sans-serif);box-shadow:0 12px 60px #0e173326}
 dialog.logo-editor[open]{display:flex;flex-direction:column}
 .logo-editor::backdrop{background:rgb(13 23 48 / 52%)}
 .logo-editor>header,.logo-editor>footer{display:flex;align-items:center;padding:16px 28px;gap:12px;flex-shrink:0}
 .logo-editor>header{justify-content:space-between;border-bottom:1px solid #e1e5ed}
 .logo-editor>footer{justify-content:flex-end;border-top:1px solid #e1e5ed}
-.logo-editor>header h2,.logo-controls h3{margin:0;color:#142241;font:650 25px/1.2 var(--font-display,Inter,sans-serif);letter-spacing:-.03em}
+.logo-editor>header h2,.logo-controls h3{margin:0;color:#142241;font:650 25px/1.2 var(--font-display,system-ui,sans-serif);letter-spacing:-.03em}
 .logo-controls h3{font-size:20px}
-.logo-editor button,.logo-buttons .logo-edit{font:600 16px/1.2 var(--font-body,Inter,sans-serif);color:#182747;cursor:pointer;background:white;border-radius:8px;min-height:44px;padding:0 16px;border:1px solid #d4dae5}
+.logo-editor button,.logo-buttons .logo-edit{font:600 16px/1.2 var(--font-body,system-ui,sans-serif);color:#182747;cursor:pointer;background:white;border-radius:var(--radius-control);min-height:44px;padding:0 16px;border:1px solid #d4dae5}
 .logo-editor button:hover,.logo-buttons .logo-edit:hover{background:#f4f6fb}
 .logo-editor button:focus-visible,.logo-editor input:focus-visible,.logo-buttons button:focus-visible,.logo-tile:focus-visible{outline:3px solid #7996ff;outline-offset:3px}
 .logo-editor>header button{border:0;font:400 29px/1 sans-serif;width:44px;padding:0}
@@ -39,7 +39,7 @@ dialog.logo-editor[open]{display:flex;flex-direction:column}
 .logo-actual .invoice-paper.doc.doc-a4{min-height:1159.7px;padding:62px 78px!important;margin:0;border:none!important;overflow:visible}
 .logo-actual .invoice-paper.doc.doc-a4.doc-style-modern{border-top:15.6px solid #2f55d4!important;padding-top:46.4px!important}
 .logo-actual .doc-head{min-height:70px;margin-bottom:32px}
-.logo-editor>header .logo-zoom{display:inline-flex;align-items:center;justify-content:center;gap:8px;width:auto;min-width:44px;margin-left:auto;padding-inline:10px;font:600 15px var(--font-body,Inter,sans-serif);color:#254bdb}
+.logo-editor>header .logo-zoom{display:inline-flex;align-items:center;justify-content:center;gap:8px;width:auto;min-width:44px;margin-left:auto;padding-inline:10px;font:600 15px var(--font-body,system-ui,sans-serif);color:#254bdb}
 .logo-zoom[aria-pressed=true] .zoom-plus{display:none}
 .logo-controls{padding:32px 28px;overflow:auto;overscroll-behavior:contain;min-width:0}
 .logo-controls .logo-tiles{margin:22px 0 16px}

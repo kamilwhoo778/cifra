@@ -92,7 +92,7 @@
 
 /* =====================================================================
    Typografia aplikácie: jedna stupnica, dve písma.
-   Nadpisy a sumy: Instrument Sans („Nacas Display“). Všetko ostatné: Inter („Nacas Text“).
+   Nadpisy a sumy: Bricolage Grotesque. Všetko ostatné: Hanken Grotesk.
    Žiadne strojové písmo. Veľkosti: 32 · 20 · 17 · 15 · 14 · 13 · 12 px.
    ===================================================================== */
 :root {
@@ -105,7 +105,7 @@
   font-family: var(--font-body) !important;
   font-size: var(--t-body);
   line-height: 1.5;
-  font-feature-settings: "cv11", "ss01";
+  font-kerning: normal;
   -webkit-font-smoothing: antialiased;
 }
 .app *, .dialog-backdrop *, .auth-card * { font-family: inherit; }
@@ -416,4 +416,26 @@ html body .app .tpl-option.is-active { border-color: var(--accent) !important; b
 /* Mobil: všetky položky spodnej lišty rovnako vysoké, ikony a popisky v jednej línii. */
 @media (max-width: 959px) {
   html body .app .sidebar :is(.side-nav button, .mobile-nav-more) { height: 52px !important; min-height: 52px !important; padding: 6px 2px 4px !important; justify-content: flex-start !important; align-self: start !important; }
+}
+
+/* Nadpisy nesú charakter značky, sumy používajú číslice rovnakej šírky. */
+html body #app .page-intro h1,html body #auth h1{
+  font-family:var(--font-display)!important;font-size:clamp(29px,2.6vw,36px)!important;
+  font-weight:650!important;letter-spacing:-.014em!important;line-height:1.16!important
+}
+html body #app .page h2,html body #dialog .dialog-head h2,html body #app .settings-section h2{
+  font-family:var(--font-display)!important;font-weight:635!important;letter-spacing:-.017em!important
+}
+html body #app :is(.amount,.pro-big,.pro-stat strong,.finance-summary dd,.chart-values strong,.client-track strong),
+html body #dialog .foot-total strong,html body .invoice-paper.doc,html body .invoice-paper.doc *{
+  font-family:var(--font-body)!important;font-variant-numeric:lining-nums tabular-nums
+}
+html body #app .pro-big{font-weight:650;letter-spacing:-.028em}
+html body #app :is(.pro-label,.pro-stat span,.pro-sub,.pro-stat small){line-height:1.35}
+html body #app .pro-stat small{color:#596980}
+html body #app .pro-stat.is-late small{color:#b33428}
+html body :is(#auth,#app,#dialog,.logo-editor,.cmdk-panel,.undo-toast) :is(button,input,textarea,select){font-family:var(--font-body)!important}
+@media(min-width:960px){
+  html body #app .sidebar .side-nav button,html body #app .btn,html body #dialog .btn{font-size:15px!important}
+  html body #app .pro-stat span,html body #dialog .field label,html body #app .field label{font-size:14px!important}
 }

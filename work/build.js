@@ -15,30 +15,30 @@ const coreWithPolish=core.slice(0,coreEnd)+polishJs+'\n'+core.slice(coreEnd);
 const ui=fs.readFileSync('work/vystav-ui.css','utf8');
 const brand=fs.readFileSync('brand.css','utf8');
 const landingCss=fs.readFileSync('landing.css','utf8');
-const font=file=>'/assets/fonts/'+file;
-const fontsCss=fs.readFileSync('work/nacas-fonts.css','utf8').replaceAll('__FONT_IS_LATIN__',font('instrument-sans-latin-wght-normal.woff2')).replaceAll('__FONT_INTER_SKCZ__',font('inter-skcz-wght-normal.woff2')).replaceAll('__FONT_IS_EXT__',font('instrument-sans-latin-ext-wght-normal.woff2')).replaceAll('__FONT_INTER_LATIN__',font('inter-latin-wght-normal.woff2')).replaceAll('__FONT_INTER_EXT__',font('inter-latin-ext-wght-normal.woff2'));
+const fontsCss=fs.readFileSync('work/nacas-fonts.css','utf8');
+const fontHints=['hanken-v1','bricolage-v1'].map(face=>`<link rel="preload" href="/assets/fonts/${face}.woff2" as="font" type="font/woff2" crossorigin>`).join('');
 const landingJs=fs.readFileSync('work/landing-v6.js','utf8');
 const {prune,usedClasses}=require('./css-prune.js');
 const appCssRaw=['app.css','enhancements.css','compliance-theme.css','light-polish.css','audit.css','work/nacas-identity.css','work/app-polish.css','work/app-pro.css'].map(file=>fs.readFileSync(file,'utf8')).join(String.fromCharCode(10));
 // Triedy, ktoré aplikácia naozaj používa (markup bez landing page + JS). Ostatné v3–v6/landing pravidlá sú mŕtve.
 const usedSet=usedClasses(base.replace(/<style[\s\S]*?<\/style>/g,''),core,finance,polishJs);
-const appCss=prune(appCssRaw,usedSet)+'\n'+fs.readFileSync('work/app-surfaces.css','utf8')+'\n'+fs.readFileSync('work/logo-library.css','utf8')+'\n'+fs.readFileSync('work/overview.css','utf8');
+const appCss=prune(appCssRaw,usedSet)+'\n'+fs.readFileSync('work/app-surfaces.css','utf8')+'\n'+fs.readFileSync('work/logo-library.css','utf8')+'\n'+fs.readFileSync('work/overview.css','utf8')+'\n'+fs.readFileSync('work/platform.css','utf8');
 const logoSrc=fs.readFileSync('assets/brand/nacas-logo.svg','utf8');
 const logoData='data:image/svg+xml;base64,'+Buffer.from(logoSrc).toString('base64');
 const iconData='data:image/svg+xml;base64,'+fs.readFileSync('assets/brand/nacas-icon.svg').toString('base64');
 const qr=fs.readFileSync('work/vendor-qrcode.js','utf8');
 // PDF písma idú do samostatného súboru a načítajú sa až pri prvom PDF (nie pri každom otvorení aplikácie).
-const pdfFonts={regular:fs.readFileSync('assets/fonts/LiberationSans-Regular.ttf').toString('base64'),bold:fs.readFileSync('assets/fonts/LiberationSans-Bold.ttf').toString('base64')};
+const pdfFonts={regular:fs.readFileSync('assets/fonts/HankenGrotesk-Regular.ttf').toString('base64'),bold:fs.readFileSync('assets/fonts/HankenGrotesk-Bold.ttf').toString('base64')};
 fs.writeFileSync('assets/vendor/pdf-fonts.js','window.NACAS_PDF_FONTS='+JSON.stringify(pdfFonts)+';\n');
 // Knižnice tretích strán sú pripnuté a hostované u nás (assets/vendor), žiadne CDN za behu.
-const V={supabase:'/assets/vendor/supabase-2.120.0.js',jspdf:'/assets/vendor/jspdf-2.5.1.umd.min.js',xlsx:'/assets/vendor/xlsx-0.18.5.full.min.js',bysquare:'/assets/vendor/bysquare-pay-4.1.4.mjs',pdfFonts:'/assets/vendor/pdf-fonts.js'};
+const V={supabase:'/assets/vendor/supabase-2.120.0.js',jspdf:'/assets/vendor/jspdf-2.5.1.umd.min.js',xlsx:'/assets/vendor/xlsx-0.18.5.full.min.js',bysquare:'/assets/vendor/bysquare-pay-4.1.4.mjs',pdfFonts:'/assets/vendor/pdf-fonts.js?v=hanken1'};
 const loader='(()=>{const once={};const load=src=>once[src]||(once[src]=new Promise((ok,fail)=>{const s=document.createElement("script");s.src=src;s.onload=ok;s.onerror=()=>{delete once[src];fail(new Error(src))};document.head.appendChild(s)}));window.nacasLoadPdf=()=>Promise.all([load('+JSON.stringify(V.jspdf)+'),load('+JSON.stringify(V.pdfFonts)+')]);window.nacasLoadXlsx=()=>load('+JSON.stringify(V.xlsx)+')})();';
 const libs='<script>window.NACAS_APP_CSS='+JSON.stringify(appCss.replaceAll('__NACAS_ICON__',iconData))+';window.NACAS_BRAND_ICON='+JSON.stringify(iconData)+';'+loader+'</script><script src="'+V.supabase+'"></script><script>'+qr+'</script><script type="module">import { encode, PaymentOptions, CurrencyCode } from "'+V.bysquare+'"; window.bySquare={encode,PaymentOptions,CurrencyCode}; window.dispatchEvent(new Event("bysquare-ready"));</script><script>'+finance+'</script><script>'+coreWithPolish+'</script><script>'+landingJs+'</script>';
 const branded=base.replaceAll('__NACAS_LOGO__',logoData).replaceAll('__NACAS_ICON__',iconData);
-const styled=branded.replace('</head>',()=>'<style id="nacas-fonts">'+fontsCss+'</style><style id="nacas-product-ui">'+ui+'\n'+brand.replaceAll('__NACAS_ICON__',iconData)+'</style></head>');
+const styled=branded.replace('</head>',()=>fontHints+'<style id="nacas-fonts">'+fontsCss+'</style><style id="nacas-product-ui">'+ui+'\n'+brand.replaceAll('__NACAS_ICON__',iconData)+'</style></head>');
 const out=styled.replace('</body>',()=>libs+'</body>');
 // Aplikácia beží na /app (app.html); úvodná stránka je samostatná statická landing page.
-const appOut=out.replace('<html lang="sk">','<html lang="sk" data-app-only="1">').replace('<meta charset="UTF-8" />','<meta charset="UTF-8" />\n  <meta name="robots" content="noindex" />').replace('href="tokens.css"','href="/tokens.css"').replace('</head>','<style>[data-app-only] #landing{display:none!important}</style></head>');
+const appOut=out.replace('<html lang="sk">','<html lang="sk" data-app-only="1">').replace('<meta charset="UTF-8" />','<meta charset="UTF-8" />\n  <meta name="robots" content="noindex" />').replace('href="tokens.css"','href="/tokens.css?v=2"').replace('</head>','<style>[data-app-only] #landing{display:none!important}</style></head>');
 if(!appOut.includes('data-app-only="1"')) throw new Error('App-only marker was not applied.');
 for(const f of ['app.html','outputs/faktury-dashboard.html']) fs.writeFileSync(f,appOut,'utf8');
 const landingSizes=require('./landing/build-landing.js').build();

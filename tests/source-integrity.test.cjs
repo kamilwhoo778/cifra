@@ -37,3 +37,19 @@ test("client empty-state actions and notification popover are wired", () => {
   assert.match(core, /\$\$\("\[data-create=\'client\'\]",page\)\.forEach/);
   assert.doesNotMatch(core, /Všetky upozornenia máš prečítané/);
 });
+
+test("app and public pages share the same radius for buttons and action links", () => {
+  const tokens = fs.readFileSync("tokens.css", "utf8");
+  assert.match(tokens, /--radius-control:\s*8px;/);
+  const controls = tokens.slice(tokens.indexOf("@layer nacas-controls"));
+  assert.match(controls, /button\b/);
+  assert.match(controls, /\.btn\b/);
+  assert.match(controls, /border-radius:\s*var\(--radius-control\)\s*!important/);
+  const app = fs.readFileSync("app.html", "utf8");
+  assert.ok(/href="\/tokens\.css(?:\?[^"]*)?"/.test(app));
+  const pages = ["", "sk/"].flatMap(lang =>
+    ["index.html", "qr-platba/index.html", "vzor-faktury/index.html"].map(page => lang+page));
+  for (const page of [...pages, "404.html"]) {
+    assert.ok(fs.readFileSync(page, "utf8").includes(controls.trim()), page);
+  }
+});

@@ -30,7 +30,7 @@ for (const k of Object.keys(COPY)) {
 const TOOL_ALT = {
 qr: { sk: "/sk/qr-platba/", cs: "/qr-platba/" }, tpl: { sk: "/sk/vzor-faktury/", cs: "/vzor-faktury/" } };
 const MOTION = fs.readFileSync(path.join(__dirname, "motion.js"), "utf8").replace(/\/\*[\s\S]*?\*\//g, "").trim();
-const css = fs.readFileSync(path.join(__dirname, "landing.css"), "utf8").replace(/\/\*[\s\S]*?\*\//g, "").replace(/\s*\n\s*/g, "").trim();
+const css = fs.readFileSync(path.join(ROOT,"tokens.css"),"utf8") + fs.readFileSync(path.join(ROOT,"work/nacas-fonts.css"),"utf8") + fs.readFileSync(path.join(__dirname, "landing.css"), "utf8").replace(/\/\*[\s\S]*?\*\//g, "").replace(/\s*\n\s*/g, "").trim();
 /* Slovenská a česká typografia: jednopísmenové predložky a spojky nenechávame na konci riadka. */
 const typo = (v) => String(v).replace(/(^|[\s(])([kKsSvVzZaAiIoOuU])\s+/g, "$1$2\u00a0");
 const esc = (v) => typo(v).replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/>/g, "&gt;").replace(/"/g, "&quot;");
@@ -111,19 +111,17 @@ ${noindex ? '<meta name="robots" content="noindex">' : `<link rel="canonical" hr
 <meta name="twitter:card" content="summary_large_image">
 <link rel="icon" type="image/svg+xml" href="/favicon.svg">
 <link rel="apple-touch-icon" href="/assets/apple-touch-icon.png">
-<link rel="preload" href="/assets/fonts/instrument-sans-latin-wght-normal.woff2" as="font" type="font/woff2" crossorigin>
-<link rel="preload" href="/assets/fonts/instrument-sans-latin-ext-wght-normal.woff2" as="font" type="font/woff2" crossorigin>
-<link rel="preload" href="/assets/fonts/inter-latin-wght-normal.woff2" as="font" type="font/woff2" crossorigin>
-<link rel="preload" href="/assets/fonts/inter-skcz-wght-normal.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="preload" href="/assets/fonts/bricolage-v1.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="preload" href="/assets/fonts/hanken-v1.woff2" as="font" type="font/woff2" crossorigin>
 <style>${css}</style>
-${canonical === SITE + t.path ? '<link rel="stylesheet" href="/assets/journey.css?v=3">' : ''}
+${canonical === SITE + t.path ? '<link rel="stylesheet" href="/assets/journey.css?v=5">' : ''}
 ${schema}
 </head>`;
 }
 
 function nav(t) {
   const n = t.nav, home = t.path, other = t.lang === "sk" ? "cs" : "sk";
-  const links = [[home + "#funkcie", n.features], [home + "#otazky", n.faq]];
+  const links = [[home + "#funkcie", t.features.h2], [home + "#otazky", n.faq]];
   return `<a class="skip" href="#obsah">${esc(t.skip)}</a>
 <header class="nav" data-nav>
   <div class="wrap nav-inner">
@@ -177,18 +175,27 @@ function hero(t) {
       <h1 id="hero-title">${h1}</h1>
       <p class="lead">${esc(t.hero.lead)}</p>
       <div class="hero-cta">
-        <a class="btn btn-primary" href="/app?mode=signup" data-cta>${t.lang==="cs"?"Vystavit fakturu zdarma":"Vystaviť faktúru zadarmo"}</a>
+        <a class="btn btn-primary" href="/app?mode=signup" data-cta>${t.lang==="cs"?"Vystavit fakturu zdarma":"Vystaviť faktúru zadarmo"} ${ICON.arrow}</a>
       </div>
     </div>
     <figure class="demo is-paid">
       <div class="mail">
         <div class="mail-back" aria-hidden="true"></div>
         ${invoiceDoc(t)}
-        <div class="mail-front" aria-hidden="true"><img src="/assets/brand/nacas-logo.svg" alt=""></div>
+        <div class="mail-front" aria-hidden="true"><img class="wordmark" src="/assets/brand/nacas-logo.svg" alt=""><img class="stamp" src="/assets/brand/postage.svg" width="100" height="120" alt=""></div>
       </div>
     </figure>
   </div>
 </section></div>`;
+}
+
+function stepIcon(i) {
+  const paths=[
+    '<rect x="3" y="5" width="22" height="18" rx="3"/><circle cx="10" cy="12" r="2.5"/><path d="M6 19c.6-4 7.4-4 8 0m3-8h4m-4 5h3"/>',
+    '<path d="M5 24V4h12l5 5v4M17 4v5h5M9 10h4m-4 4h6m-6 4h2M15 20l7-7 3 3-7 7-4 1Z"/>',
+    '<path d="M3 12 25 4l-7 21-5-9Zm10 4L25 4M13 16v7l3-2"/>'
+  ];
+  return `<svg class="step-symbol" viewBox="0 0 28 28" width="28" height="28" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linejoin="round" stroke-linecap="round" aria-hidden="true">${paths[i]}</svg>`;
 }
 
 function walkthrough(t) {
@@ -208,7 +215,7 @@ function walkthrough(t) {
       <div class="chapter-title">
         <h2 id="funkcie-title">${esc(t.features.h2)}</h2>
         <div class="anchors" role="group" aria-label="${esc(t.features.h2)}">
-          ${chapters.map(([h],i)=>`<button type="button" data-chapter="${i}">${esc(h)}</button>`).join("")}
+          ${chapters.map(([h],i)=>`<button type="button" data-chapter="${i}">${stepIcon(i)}${esc(h)}</button>`).join("")}
         </div>
       </div>
       <div class="sequence">
@@ -227,7 +234,7 @@ function walkthrough(t) {
         <button type="button" class="demo-toggle" aria-label="${cz?'Pozastavit ukázku':'Pozastaviť ukážku'}">
           <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M8 5v14M16 5v14"/></svg>
         </button>
-        <ol class="instructions">${chapters.map(([h,p],i)=>`<li><div><h3>${esc(h)}</h3><p>${esc(p)}</p></div></li>`).join("")}</ol>
+        <ol class="instructions">${chapters.map(([h,p],i)=>`<li><div><h3>${stepIcon(i)}${esc(h)}</h3><p>${esc(p)}</p></div></li>`).join("")}</ol>
         <button type="button" class="try-invoice">${cz?"Vyzkoušet si fakturaci":"Vyskúšať si fakturáciu"} ${ICON.arrow}</button>
         <div class="challenge" hidden>
           <div class="task-title"><strong class="task-count"></strong>
@@ -252,7 +259,7 @@ ${walkthrough(t)}
 <section class="section section-warm" id="otazky" aria-labelledby="otazky-title">
   <div class="wrap">
     <div class="split">
-      <div><h2 id="otazky-title">${esc(t.faq.h2)}</h2><p class="split-note">${esc(t.lang === "cs" ? "Nenašel jsi odpověď?" : "Nenašiel si odpoveď?")} <a href="mailto:kamil.hortik@gmail.com">${esc(t.lang === "cs" ? "Napiš nám" : "Napíš nám")}</a>.</p></div>
+      <div><h2 id="otazky-title">${esc(t.faq.h2)}</h2><p class="split-note">${esc(t.lang === "cs" ? "Nenašel jsi odpověď?" : "Nenašiel si odpoveď?")} <a href="mailto:kamil.hortik@gmail.com">${esc(t.lang === "cs" ? "Napiš nám" : "Napíš nám")}</a>.</p><img src="/assets/brand/postcard.svg" alt="" class="postcard" loading="lazy" width="300" height="154"></div>
       <div class="faq">${t.faq.items.map(([q, a]) => `<details><summary>${esc(q)}</summary><p>${esc(a)}</p></details>`).join("")}
       <details class="privacy" id="ochrana-udajov">
         <summary>${esc(t.trust.privacyTitle)}</summary>
@@ -278,7 +285,7 @@ function footer(t) {
   <div class="wrap">
     <div class="footer-grid">
       <div class="footer-brand"><a class="logo" href="${home}" aria-label="Načas">${logoSvg()}</a><p>${esc(f.tagline)}</p></div>
-      ${col(f.product, [[home + "#funkcie", n.features], [home + "#otazky", n.faq], ["/app?mode=login", n.login]])}
+      ${col(f.product, [[home + "#funkcie", t.features.h2], [home + "#otazky", n.faq], ["/app?mode=login", n.login]])}
       ${col(f.tools, [[t.qrPage.path, n.qr], [t.templatePage.path, n.template]])}
     </div>
     <div class="footer-base"><span>© ${new Date().getFullYear()} ${esc(f.rights)}</span><a href="${home}#ochrana-udajov" data-open-privacy>${esc(f.privacy)}</a><a href="mailto:kamil.hortik@gmail.com">${cs ? "Napiš nám" : "Napíš nám"}</a></div>

@@ -24,6 +24,7 @@ work/*
 !work/logo-library.js
 !work/overview.js
 !work/overview.css
+!work/platform.css
 !work/logo-library.css
 !work/css-prune.js
 *.log

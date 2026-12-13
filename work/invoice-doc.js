@@ -267,7 +267,7 @@ ${p.stamp_data ? `<img class="doc-stamp invoice-stamp" src="${esc(p.stamp_data)}
   };
   const txs = ([sk, cs]) => (state.locale === "CZ" ? cs : sk);
   function sampleInvoice() {
-    const cz = state.currency === "CZK";
+    const cz = domesticCurrency() === "CZK";
     const price = cz ? 31000 : 1240, due = new Date(Date.now() + 14 * 864e5).toISOString().slice(0, 10);
     const profile = profileData();
     const sample = { id: "sample", number: "20260001", variable_symbol: "20260001", customer: txs(["Ukážkový odberateľ s.r.o.", "Ukázkový odběratel s.r.o."]), issued_on: today(), delivered_on: today(), due_on: due, currency: cz ? "CZK" : "EUR", subtotal: price, vat_rate: 0, vat_amount: 0, amount: price, iban: profile.iban || "", qr_enabled: true, status: "waiting" };

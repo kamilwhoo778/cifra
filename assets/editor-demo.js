@@ -11,7 +11,7 @@ ${t.note?`<section class="doc-note"><h3>${a.note}</h3><p>${n(t.note)}</p></secti
 ${l.stamp_data?`<img class="doc-stamp invoice-stamp" src="${n(l.stamp_data)}" alt="">`:""}
 <footer class="doc-foot"><span>${n([t.supplier.name,l.ico&&`${a.ico} ${l.ico}`,l.email,l.website].filter(Boolean).join(" · "))}</span></footer>
 </article>`};let T=ve(h,[]);if(!i)for(let[e,o]of Object.entries({"Vytvoriť faktúru":"Vytvořit fakturu",Odberateľ:"Odběratel",odberateľa:"odběratele","Dátum splatnosti":"Datum splatnosti","Položky faktúry":"Položky faktury","Uložiť faktúru":"Uložit fakturu","služby alebo produktu":"služby nebo produktu","Jednotková cena":"Cena za kus",Množstvo:"Množství",Spolu:"Celkem",Celkom:"Celkem"}))T=T.replaceAll(e,o);P.innerHTML=`<style>:host{display:block;position:absolute;inset:0;container-type:inline-size;color:#172444;pointer-events:none}
-*{box-sizing:border-box;margin:0;padding:0;letter-spacing:-.02em}
+*{box-sizing:border-box;margin:0;padding:0;letter-spacing:0}
 main,.workspace{position:absolute;inset:0;background:#fff;font:500 1.94cqw/1.3 var(--text);font-variant-numeric:tabular-nums}
 .dialog{width:60%;padding:3cqw}
 .dialog-head p,.close-button,.form-more,.line-head,.line-cell:nth-child(3),.line-remove,#addLine,.invoice-totals>div:not(.total),#cancelDialog{display:none}
