@@ -44,7 +44,9 @@ test("VAT payers get their standard rate by default", () => {
 
 test("email dialog asks for a missing address and stays open on failure", () => {
   assert.match(core, /name="to" required/);
-  assert.match(core, /if\(ok\)closeDialog\(\)/);
+  // The dialog only closes once the form is valid; a failed share keeps it open with a message.
+  assert.match(core, /if\(!form\.reportValidity\(\)\)return;/);
+  assert.match(core, /if\(error\?\.name!=="AbortError"\)report\(/);
   assert.doesNotMatch(core, /· Načas`/);
 });
 

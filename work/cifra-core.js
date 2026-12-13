@@ -307,95 +307,111 @@ async function copyPublicInvoiceLink(inv){
     notify(t("copyLinkDone"))
   }catch(error){console.error("copy link",error);notify(t("copyLinkFailed"))}
 }
+// Faktúra odchádza z e-mailu používateľa: Načas pripraví správu s odkazom na
+// verejnú faktúru, alebo na zariadeniach so zdieľaním súborov pošle PDF do
+// zvolenej aplikácie. Odosielanie cez Resend (sendInvoiceEmail) ostáva
+// pripravené na chvíľu, keď bude overená doména odosielateľa.
+function publicInvoiceUrl(inv){return inv?.public_token?`${location.origin}/faktura/${inv.public_token}`:""}
+function mailDraftUrl(to,subject,body){
+  return "mailto:"+encodeURIComponent(String(to||"").trim()).replace("%40","@")+"?subject="+encodeURIComponent(subject)+"&body="+encodeURIComponent(body)
+}
 function reminderTemplateDefaults(inv){
   const cz=state.locale==="CZ",p=profileData(),name=p.company_name||p.full_name||"Načas";
-  const amountText=money(inv.amount,inv.currency),dueText=displayDate(inv.due_on||inv.due),vs=inv.variable_symbol||inv.number;
+  const amountText=money(inv.amount,inv.currency),dueText=displayDate(inv.due_on||inv.due),vs=inv.variable_symbol||inv.number,url=publicInvoiceUrl(inv);
   const subject=cz?`Připomínka: faktura ${inv.number} po splatnosti`:`Pripomienka: faktúra ${inv.number} po splatnosti`;
+  const link=url?(cz?`\n\nFakturu najdete zde:\n${url}`:`\n\nFaktúru nájdete tu:\n${url}`):"";
   const body=cz
-    ?`Dobrý den,\n\npřipomínám fakturu ${inv.number} na částku ${amountText}, splatnou ${dueText} (variabilní symbol ${vs}).\n\nPokud je již uhrazená, tento e-mail prosím ignorujte.\n\nDěkuji,\n${name}`
-    :`Dobrý deň,\n\npripomínam faktúru ${inv.number} na sumu ${amountText}, splatnú ${dueText} (variabilný symbol ${vs}).\n\nAk je už uhradená, tento e-mail prosím ignorujte.\n\nĎakujem,\n${name}`;
+    ?`Dobrý den,\n\npřipomínám fakturu ${inv.number} na částku ${amountText}, splatnou ${dueText} (variabilní symbol ${vs}).${link}\n\nPokud je již uhrazená, tento e-mail prosím ignorujte.\n\nDěkuji,\n${name}`
+    :`Dobrý deň,\n\npripomínam faktúru ${inv.number} na sumu ${amountText}, splatnú ${dueText} (variabilný symbol ${vs}).${link}\n\nAk je už uhradená, tento e-mail prosím ignorujte.\n\nĎakujem,\n${name}`;
   return {subject,body}
 }
 function invoiceEmailTemplateDefaults(inv){
   const cz=state.locale==="CZ",p=profileData(),name=p.company_name||p.full_name||"Načas";
-  const amountText=money(inv.amount,inv.currency),vs=inv.variable_symbol||inv.number;
+  const amountText=money(inv.amount,inv.currency),vs=inv.variable_symbol||inv.number,url=publicInvoiceUrl(inv);
   const subject=cz?`Faktura ${inv.number} · ${name}`:`Faktúra ${inv.number} · ${name}`;
-  const body=cz
-    ?`Dobrý den,\n\nv příloze posílám fakturu ${inv.number} na částku ${amountText}.\nVariabilní symbol: ${vs}\n\nDěkuji,\n${name}`
-    :`Dobrý deň,\n\nv prílohe posielam faktúru ${inv.number} na sumu ${amountText}.\nVariabilný symbol: ${vs}\n\nĎakujem,\n${name}`;
+  const body=url
+    ?(cz
+      ?`Dobrý den,\n\nposílám fakturu ${inv.number} na částku ${amountText}.\nVariabilní symbol: ${vs}\n\nFakturu si můžete prohlédnout a stáhnout zde:\n${url}\n\nDěkuji,\n${name}`
+      :`Dobrý deň,\n\nposielam faktúru ${inv.number} na sumu ${amountText}.\nVariabilný symbol: ${vs}\n\nFaktúru si môžete pozrieť a stiahnuť tu:\n${url}\n\nĎakujem,\n${name}`)
+    :(cz
+      ?`Dobrý den,\n\nv příloze posílám fakturu ${inv.number} na částku ${amountText}.\nVariabilní symbol: ${vs}\n\nDěkuji,\n${name}`
+      :`Dobrý deň,\n\nv prílohe posielam faktúru ${inv.number} na sumu ${amountText}.\nVariabilný symbol: ${vs}\n\nĎakujem,\n${name}`);
   return {subject,body}
+}
+function canShareFiles(){
+  try{return typeof navigator.share==="function"&&!!navigator.canShare?.({files:[new File(["%PDF-"],"faktura.pdf",{type:"application/pdf"})]})}catch{return false}
 }
 function emailDialogMarkup(inv,kind){
   const cz=state.locale==="CZ",{subject,body}=kind==="invoice"?invoiceEmailTemplateDefaults(inv):reminderTemplateDefaults(inv),email=esc(inv.customer_email||"");
   const title=kind==="invoice"?(cz?"Odeslat fakturu":"Odoslať faktúru"):(cz?"Připomínka platby":"Pripomienka platby");
-  const cta=kind==="invoice"?(cz?"Odeslat fakturu":"Odoslať faktúru"):(cz?"Odeslat připomínku":"Odoslať pripomienku");
-  return `<section class="dialog" role="dialog" aria-modal="true" aria-labelledby="reminderDialogTitle"><header class="dialog-head"><div><h2 id="reminderDialogTitle">${title}</h2></div><button class="close-button" type="button" id="closeDialog" aria-label="Zavrieť">×</button></header><form id="reminderForm"><div class="form-body"><div class="form-grid"><div class="field full"><label>${cz?"E-mail odběratele":"E-mail odberateľa"}<input type="email" name="to" required value="${email}" autocomplete="off"></label></div><div class="field full"><label>${cz?"Předmět":"Predmet"}<input name="subject" maxlength="240" value="${esc(subject)}" required></label></div><div class="field full"><label>${cz?"Zpráva":"Správa"}<textarea name="body" maxlength="12000" rows="6" required>${esc(body)}</textarea></label></div><div class="field full"><label class="field-checkbox"><input type="checkbox" name="attach_pdf" checked> ${cz?"Přiložit PDF faktury":"Priložiť PDF faktúry"}</label></div></div><p data-mail-status role="alert" hidden></p><div data-manual hidden>
-   <p>${cz?"Můžeš otevřít rozepsanou zprávu ve své poště. PDF přilož ručně.":"Môžeš otvoriť rozpísanú správu vo svojej pošte. PDF prilož ručne."}</p>
-   <button type="button" class="btn btn-light" data-mail-pdf>${cz?"Stáhnout PDF":"Stiahnuť PDF"}</button>
-   <button type="button" class="btn btn-light" data-mail-app>${cz?"Otevřít poštu":"Otvoriť poštu"}</button>
-   </div></div><footer class="dialog-foot"><button class="btn btn-light" type="button" id="cancelDialog">${cz?"Zrušit":"Zrušiť"}</button><button class="btn btn-primary" type="submit">${cta}</button></footer></form></section>`
+  const cta=cz?"Otevřít v e-mailu":"Otvoriť v e-maile";
+  const share=canShareFiles()?`<button class="btn btn-light" type="button" data-mail-share>${cz?"Sdílet PDF":"Zdieľať PDF"}</button>`:"";
+  const note=publicInvoiceUrl(inv)
+    ?(cz?"Zpráva se otevře ve vaší e-mailové aplikaci a odejde z vaší adresy. Odkaz vede na fakturu s PDF a QR platbou.":"Správa sa otvorí vo vašej e-mailovej aplikácii a odíde z vašej adresy. Odkaz vedie na faktúru s PDF a QR platbou.")
+    :(cz?"Faktura se ještě synchronizuje, proto zpráva zatím nemá odkaz. Stáhněte PDF a přiložte ho.":"Faktúra sa ešte synchronizuje, preto správa zatiaľ nemá odkaz. Stiahnite PDF a priložte ho.");
+  return `<section class="dialog" role="dialog" aria-modal="true" aria-labelledby="reminderDialogTitle"><header class="dialog-head"><div><h2 id="reminderDialogTitle">${title}</h2></div><button class="close-button" type="button" id="closeDialog" aria-label="Zavrieť">×</button></header><form id="reminderForm"><div class="form-body"><div class="form-grid"><div class="field full"><label>${cz?"E-mail odběratele":"E-mail odberateľa"}<input type="email" name="to" required value="${email}" autocomplete="off"></label></div><div class="field full"><label>${cz?"Předmět":"Predmet"}<input name="subject" maxlength="240" value="${esc(subject)}" required></label></div><div class="field full"><label>${cz?"Zpráva":"Správa"}<textarea name="body" maxlength="12000" rows="8" required>${esc(body)}</textarea></label></div></div><p class="mail-note">${note}</p><p data-mail-status role="alert" hidden></p><div class="mail-extra"><button type="button" class="btn btn-light" data-mail-pdf>${cz?"Stáhnout PDF":"Stiahnuť PDF"}</button>${share}</div></div><footer class="dialog-foot"><button class="btn btn-light" type="button" id="cancelDialog">${cz?"Zrušit":"Zrušiť"}</button><button class="btn btn-primary" type="submit">${cta}</button></footer></form></section>`
 }
 function openInvoiceEmailDialog(inv,kind="reminder"){
   dialog.innerHTML=emailDialogMarkup(inv,kind);presentDialog();localizeDom();
   $("#closeDialog",dialog).onclick=()=>closeDialog();
   $("#cancelDialog",dialog).onclick=()=>closeDialog();
   const form=$("#reminderForm",dialog),cz=state.locale==="CZ";
-  const submit=$('button[type="submit"]',form),status=$("[data-mail-status]",form);
-  const fields=form.elements,manual=$("[data-manual]",form);
-  const report=message=>{
-    status.textContent=message;
-    status.hidden=false;
-    manual.hidden=false;
-    status.scrollIntoView({block:"nearest"});
-  };
-  const draft=()=>{
-    const email=fields.to.value.trim();
-    const params="subject="+encodeURIComponent(fields.subject.value.trim())+"&body="+encodeURIComponent(fields.body.value.trim());
-    return "mailto:"+encodeURIComponent(email).replace("%40","@")+"?"+params;
-  };
-  $("[data-mail-app]",form).onclick=()=>{
-    if(!form.reportValidity())return;
-    location.href=draft();
-  };
+  const status=$("[data-mail-status]",form),fields=form.elements,shareButton=$("[data-mail-share]",form);
+  const report=message=>{status.textContent=message;status.hidden=false;status.scrollIntoView({block:"nearest"})};
+  form.oninput=()=>{status.hidden=true};
   $("[data-mail-pdf]",form).onclick=()=>downloadInvoicePdf(inv);
-  const original=fields.body.value;
-  const without=original.replace("v prílohe posielam faktúru","posielam údaje k faktúre").replace("v příloze posílám fakturu","posílám údaje k faktuře");
-  const attempt={};
-  form.oninput=()=>{
-    attempt.requestId=attempt.pdfBase64=null;
-    manual.hidden=status.hidden=true;
-  };
-  fields.attach_pdf.onchange=()=>{
-    if(fields.body.value===original||fields.body.value===without)fields.body.value=fields.attach_pdf.checked?original:without;
-  };
+  // Uloží zmenenú adresu odberateľa do faktúry, aby ostala aj pre ďalšie odoslanie.
+  async function keepRecipient(email){
+    if(!email||email===inv.customer_email)return true;
+    if(!state.session||!supabaseClient){inv.customer_email=email;try{upsertLocal("invoices",inv)}catch{}return true}
+    const {data,error}=await supabaseClient.from("invoices").update({customer_email:email}).eq("id",inv.id).select("customer_email").single();
+    if(error||data?.customer_email!==email)return false;
+    inv.customer_email=email;upsertLocal("invoices",inv);return true
+  }
+  // Pripomienka sa eviduje vo chvíli, keď ju používateľ otvorí na odoslanie.
+  async function markReminder(){
+    if(kind!=="reminder")return;
+    const sentAt=new Date().toISOString();
+    try{
+      if(state.session&&supabaseClient){const {error}=await supabaseClient.from("invoices").update({reminder_sent_at:sentAt}).eq("id",inv.id);if(error)return}
+      inv.reminder_sent_at=sentAt;upsertLocal("invoices",inv)
+    }catch{}
+  }
+  // PDF sa pripraví vopred, aby zdieľanie ostalo priamou reakciou na ťuknutie.
+  let pdfFile=null;
+  if(shareButton){
+    shareButton.disabled=true;
+    downloadInvoicePdf(inv,false).then(async dataUri=>{
+      if(!dataUri)return;
+      const blob=await (await fetch(dataUri)).blob();
+      pdfFile=new File([blob],`faktura-${plain(inv.number).replace(/[^a-zA-Z0-9._-]/g,"-")}.pdf`,{type:"application/pdf"});
+      if(navigator.canShare?.({files:[pdfFile]}))shareButton.disabled=false;else shareButton.remove()
+    }).catch(()=>shareButton.remove());
+    shareButton.onclick=async()=>{
+      if(!pdfFile)return;
+      const subject=fields.subject.value.trim(),body=fields.body.value.trim();
+      try{
+        await navigator.share({files:[pdfFile],title:subject,text:body});
+        await markReminder();
+        closeDialog();
+        notify(cz?"Faktura je připravená k odeslání.":"Faktúra je pripravená na odoslanie.",4000)
+      }catch(error){if(error?.name!=="AbortError")report(cz?"Sdílení se nepodařilo. Použij Otevřít v e-mailu.":"Zdieľanie sa nepodarilo. Použi Otvoriť v e-maile.")}
+    };
+  }
   form.onsubmit=async event=>{
     event.preventDefault();
-    if(form.dataset.submitting==="true")return;
-    const email=fields.to.value.trim(),subject=fields.subject.value.trim(),body=fields.body.value.trim(),attachPdf=fields.attach_pdf.checked;
-    if(!subject||!body||!email){report(cz?"Doplň adresu, předmět a zprávu.":"Doplň adresu, predmet a správu.");return}
-    form.dataset.submitting="true";
-    const controls=[...fields].filter(el=>!el.disabled);
-    controls.forEach(el=>el.disabled=true);
-    const label=submit.textContent;
-    submit.textContent=cz?"Odesílám…":"Odosielam…";
-    manual.hidden=status.hidden=true;
-    try{
-      if(!state.session||!supabaseClient){report(cz?"Přihlas se znovu.":"Prihlás sa znova.");return}
-      if(email!==inv.customer_email){
-        const {data,error}=await supabaseClient.from("invoices").update({customer_email:email}).eq("id",inv.id).select("customer_email").single();
-        if(error||data?.customer_email!==email){report(cz?"Adresu se nepodařilo uložit. Zkontroluj synchronizaci faktury.":"Adresu sa nepodarilo uložiť. Skontroluj synchronizáciu faktúry.");return}
-        inv.customer_email=email;
-        upsertLocal("invoices",inv);
-      }
-      if(!form.isConnected)return;
-      const ok=await sendInvoiceEmail(inv,{kind,subject,body,attachPdf,attempt,report});
-      if(!form.isConnected)return;
-      if(ok)closeDialog()
-    }catch(error){
-      report(cz?"Zkontroluj připojení a synchronizaci faktury.":"Skontroluj pripojenie a synchronizáciu faktúry.")
-    }finally{
-      form.dataset.submitting="false";controls.forEach(el=>el.disabled=false);submit.textContent=label
-    }
+    if(!form.reportValidity())return;
+    const email=fields.to.value.trim(),subject=fields.subject.value.trim(),body=fields.body.value.trim();
+    const draft=mailDraftUrl(email,subject,body);
+    // Otvorenie pošty musí nasledovať hneď po kliknutí, preto sa uloženie
+    // adresy a evidencia pripomienky dokončia až po ňom.
+    closeDialog();
+    const opener=document.createElement("a");
+    opener.href=draft;opener.hidden=true;document.body.append(opener);opener.click();opener.remove();
+    notify(cz?"Zpráva je připravená ve tvé poště.":"Správa je pripravená v tvojej pošte.",4000);
+    if(!await keepRecipient(email))notify(cz?"Adresu se nepodařilo uložit do faktury.":"Adresu sa nepodarilo uložiť do faktúry.",5000);
+    await markReminder();
+    if(state.activeInvoice&&String(state.activeInvoice.id)===String(inv.id))openInvoiceDetail(inv.id)
   };
   if(window.matchMedia("(pointer:fine)").matches)(inv.customer_email?fields.subject:fields.to).focus()
 }

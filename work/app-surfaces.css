@@ -106,7 +106,5 @@ html body #app .quick-item p{font-size:14px!important}
 html body #app .topbar{background:#fff!important}
 }
 #reminderForm [data-mail-status]{margin:16px 0 8px;color:#962832;font-weight:600;line-height:1.45}
-#reminderForm [data-manual] p{margin:8px 0 12px}
-#reminderForm [data-manual] .btn{margin:0 6px 6px 0}
-#reminderForm .field-checkbox{display:flex;align-items:center;gap:12px}
-#reminderForm input[type=checkbox]{width:18px;height:18px;accent-color:#254bdb}
+#reminderForm .mail-note{margin:14px 0 0;color:#5f6b80;font-size:14px;line-height:1.5}
+#reminderForm .mail-extra{display:flex;flex-wrap:wrap;gap:8px;margin-top:12px}

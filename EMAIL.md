@@ -1,5 +1,13 @@
 # Odosielanie faktúr a pripomienok
 
+## Ako to funguje teraz
+
+Faktúry a pripomienky odchádzajú z e-mailu používateľa, nie z Načas. Tlačidlo **Otvoriť v e-maile** otvorí jeho poštu s vyplnenou adresou, predmetom a textom. Text obsahuje odkaz na verejnú faktúru (`/faktura/…`), kde si klient pozrie faktúru, stiahne PDF a zaplatí cez QR. Na zariadeniach, ktoré vedia zdieľať súbory (iPhone, Android, Safari na Macu, Chrome na Windows), tlačidlo **Zdieľať PDF** pošle PDF priamo do Mailu, Gmailu alebo WhatsAppu. Pri pripomienke sa čas uloží vo chvíli, keď ju používateľ otvorí na odoslanie.
+
+Na tento spôsob netreba doménu ani Resend. Odosielanie priamo z Načas cez Resend (nižšie) je v kóde pripravené (`sendInvoiceEmail`) a dá sa znova zapojiť, keď bude overená doména odosielateľa.
+
+## Odosielanie cez Resend (po overení domény)
+
 Úprava webu cez GitHub a Cloudflare Pages aktualizuje formulár v aplikácii. Server pre e-maily je samostatná funkcia Supabase `send-reminder`. Po zmene jej zdrojového kódu ju treba nasadiť aj do Supabase.
 
 ## Nasadenie
