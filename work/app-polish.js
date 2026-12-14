@@ -38,41 +38,138 @@
   }
 
   /* ---------- Nastavenia: krátka navigácia sekcií ---------- */
+  // Only edits for this account are kept in memory. An explicit save is still required.
+  let pendingSettings,selectedSection=0;
+  window.addEventListener("nacas-session-end",()=>{pendingSettings=null;selectedSection=0});
   function settingsNav(page) {
-    const form = $("#settingsForm", page);
-    if (!form || $(".settings-nav", page)) return;
-    const h1 = $(".page-intro h1", page), lead = $(".page-intro p", page);
-    if (h1) h1.textContent = tx("Nastavenia", "Nastavení");
-    if (lead) lead.textContent = tx("Údaje firmy, logo a vzhľad faktúry. Použijú sa v PDF aj v QR platbe.", "Údaje firmy, logo a vzhled faktury. Použijí se v PDF i v QR platbě.");
-    const sections = $$(".settings-section", form);
-    if (sections.length < 2) return;
-    const nav = document.createElement("nav");
-    nav.className = "settings-nav";
-    nav.setAttribute("aria-label", tx("Sekcie nastavení", "Sekce nastavení"));
-    sections.forEach((s, i) => {
-      s.id = s.id || "nastavenia-" + (i + 1);
-      const h = $("h2", s);
-      const a = document.createElement("a");
-      a.href = "#" + s.id;
-      a.textContent = h ? h.textContent : String(i + 1);
-      if (i === 0) a.setAttribute("aria-current", "true");
-      a.addEventListener("click", (e) => {
-        e.preventDefault();
-        s.scrollIntoView({ behavior: matchMedia("(prefers-reduced-motion: reduce)").matches ? "auto" : "smooth", block: "start" });
-      });
-      nav.append(a);
+    const form=$("#settingsForm",page);
+    if(!form||$(".settings-nav",page))return;
+    const sections=$$(".settings-section",form), owner=localKey("profile");
+    if(sections.length!==3)return;
+    const intro=$(".page-intro",page);
+    $("h1",intro).textContent=tx("Nastavenia","Nastavení");
+    $("p",intro)?.remove();
+    const nav=document.createElement("nav");
+    nav.className="settings-nav";
+    nav.setAttribute("role","tablist");
+    nav.setAttribute("aria-label",tx("Sekcie nastavení","Sekce nastavení"));
+    const titles=["Firma","Logo",tx("Šablóna","Šablona")];
+    const tabs=sections.map((s,i)=>{
+      s.id="settings-panel-"+i;
+      s.setAttribute("role","tabpanel");
+      const b=document.createElement("button");
+      b.type="button";b.id="settings-tab-"+i;
+      b.setAttribute("role","tab");
+      b.setAttribute("aria-controls",s.id);
+      s.setAttribute("aria-labelledby",b.id);
+      b.textContent=titles[i];
+      b.addEventListener("click",()=>select(i));
+      nav.append(b);
+      return b;
     });
-    form.closest(".panel")?.before(nav);
-    if ("IntersectionObserver" in window) {
-      const links = $$("a", nav);
-      const io = new IntersectionObserver((entries) => {
-        entries.forEach((en) => {
-          if (!en.isIntersecting) return;
-          links.forEach((l) => l.toggleAttribute("aria-current", l.getAttribute("href") === "#" + en.target.id));
-        });
-      }, { rootMargin: "-20% 0px -70% 0px" });
-      sections.forEach((s) => io.observe(s));
+    function select(i,focus=false){
+      selectedSection=i;
+      tabs.forEach((b,j)=>{
+        b.setAttribute("aria-selected",String(i===j));b.tabIndex=i===j?0:-1;
+        sections[j].hidden=j!==i;
+      });
+      if(focus)tabs[i].focus();
+      if(i===2)requestAnimationFrame(()=>{
+        const active=$(".tpl-option.is-active",form);
+        if(active?.isConnected&&active.parentElement.scrollWidth>active.parentElement.clientWidth){
+          active.parentElement.scrollLeft=active.offsetLeft-active.parentElement.offsetLeft-(active.parentElement.clientWidth-active.offsetWidth)/2;
+        }
+      });
     }
+    nav.onkeydown=e=>{
+      const i={ArrowLeft:(selectedSection+2)%3,ArrowRight:(selectedSection+1)%3,Home:0,End:2}[e.key];
+      if(i!=null){e.preventDefault();select(i,true)}
+    };
+    form.closest(".panel").before(nav);
+    select(selectedSection);
+    form.showField=el=>{
+      const i=sections.indexOf(el?.closest(".settings-section"));
+      if(i>=0&&i!==selectedSection)select(i);
+    };
+    form.addEventListener("invalid",e=>form.showField(e.target),true);
+
+    const footer=document.createElement("div"),save=$('[type=submit]',form),cancel=document.createElement("button");
+    footer.className="settings-actions";
+    cancel.type="button";cancel.className="btn btn-light";
+    cancel.textContent=tx("Zahodiť zmeny","Zahodit změny");
+    cancel.onclick=()=>{
+      if(form.dataset.submitting==="true")return;
+      pendingSettings=null;
+      const resume=form.dataset.forInvoice,backTo=form.dataset.returnInvoice;
+      if(resume){invoiceLogoUI.askForProfile(resume==="new",backTo);return}
+      renderView("settings");
+      document.getElementById("settings-tab-"+selectedSection)?.focus();
+    };
+    footer.append(cancel,save);form.append(footer);
+
+    const stamp=form.elements.stamp_file,preview=$(".asset-preview",form);
+    const upload=document.createElement("button");
+    upload.type="button";upload.className="btn btn-light stamp-upload";
+    upload.onclick=()=>stamp.click();
+    stamp.closest("label").after(upload);
+    stamp.hidden=true;
+    const remove=document.createElement("button");
+    remove.type="button";remove.className="text-button danger";
+    remove.textContent=tx("Odstrániť pečiatku","Odstranit razítko");
+    let image=state.profile?.stamp_data||"",stampRead=0;
+    function drawStamp(){
+      upload.textContent=image?tx("Vymeniť obrázok","Vyměnit obrázek"):tx("Nahrať pečiatku","Nahrát razítko");
+      preview.replaceChildren();preview.hidden=!image;
+      if(!image)return;
+      const img=new Image();img.src=image;img.alt=tx("Pečiatka firmy","Razítko firmy");
+      preview.append(img,remove);
+    }
+    drawStamp();
+    const changes=pendingSettings?.owner===owner?pendingSettings:null;
+    const record=()=>{
+      pendingSettings={owner,image,values:Object.fromEntries([...new FormData(form)].filter(([k,v])=>k&&typeof v==="string"))};
+      form.dataset.dirty="true";
+    };
+    if(changes){
+      for(const [name,value] of Object.entries(changes.values)){
+        const control=form.elements.namedItem(name);
+        if(control)control.value=value;
+      }
+      $$(".tpl-option",form).forEach(label=>label.classList.toggle("is-active",$("input",label).checked));
+      image=changes.image;drawStamp();updateAccountHint(form);
+      form.dataset.dirty="true";
+    }
+    form.addEventListener("input",e=>{if(e.target.name&&e.target!==stamp)record()});
+    form.addEventListener("change",e=>{if(e.target.name&&e.target!==stamp)record()});
+    stamp.accept="image/png,image/jpeg,image/webp,image/svg+xml";
+    stamp.onchange=async()=>{
+      const file=stamp.files[0];if(!file)return;
+      const revision=++stampRead;
+      save.disabled=true;
+      try{
+        if(file.size>10*1024*1024||!/^image\/(?:png|jpeg|webp|svg\+xml)$/i.test(file.type))throw Error("stamp");
+        const data=await readImageFile(file,900,500);
+        if(!data)throw Error("stamp");
+        if(revision!==stampRead||!form.isConnected)return;
+        image=data;drawStamp();record();
+      }catch{
+        if(form.isConnected&&revision===stampRead)notify(tx("Vyber platný obrázok pečiatky do 10 MB.","Vyber platný obrázek razítka do 10 MB."));
+      }finally{
+        if(revision===stampRead){stamp.value="";save.disabled=false}
+      }
+    };
+    remove.onclick=()=>{++stampRead;stamp.value="";image="";save.disabled=false;drawStamp();record();upload.focus()};
+    form.pendingStamp=()=>image;
+    form.beginSave=()=>{
+      const sent=pendingSettings;
+      return ()=>{
+        if(sent!==pendingSettings)return false;
+        pendingSettings=null;
+        delete form.dataset.dirty;
+        if(!form.isConnected&&$("#settingsForm"))renderView("settings");
+        return true;
+      };
+    };
   }
 
   /* ---------- Hlavička: logo na mobile, zvonček len keď je čo ukázať ---------- */

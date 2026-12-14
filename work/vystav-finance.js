@@ -60,5 +60,54 @@
     };
   }
 
-  return { toMinor, fromMinor, calculateInvoice };
+  function validLineNumber(value, quantity=false) {
+    const raw=String(value??"").trim().replace(",",".");
+    if (!/^(?:\d{1,3}(?:[ \u00a0\u202f]\d{3})+|\d+)(?:\.\d+)?$/.test(raw)) return false;
+    const [whole, fraction=""]=raw.replace(/\s/g,"").split(".");
+    const maxScale=quantity?3:2;
+    return whole.replace(/^0+/,"").length <= (quantity?9:10)
+      && fraction.replace(/0+$/,"").length <= maxScale && (!quantity || Number(whole+"."+fraction)>0);
+  }
+
+  function invoiceStatus(invoice, today) {
+    if(invoice.status==="paid"||invoice.status==="draft")return invoice.status;
+    const due=String(invoice.due_on||invoice.due||"").slice(0,10);
+    if(/^\d{4}-\d\d-\d\d$/.test(due))return due<today?"late":"waiting";
+    return invoice.status==="late"?"late":"waiting";
+  }
+
+  function paymentDay(invoice){
+    return String(invoice.paid_on||invoice.paid_at||invoice.issued_on||invoice.issued||"").slice(0,10);
+  }
+
+  // Use calendar months. Clamp the 29th–31st to February without time zone or DST drift.
+  function nextInvoiceDate(issued){
+    const text=String(issued||"").slice(0,10);
+    if(!/^\d{4}-\d{2}-\d{2}$/.test(text))return "";
+    const [y,m,d]=text.split("-").map(Number);
+    const date=new Date(Date.UTC(y,m-1,d));
+    if(date.toISOString().slice(0,10)!==text)return "";
+    const end=new Date(Date.UTC(y,m+1,0)).getUTCDate();
+    return new Date(Date.UTC(y,m,Math.min(end,d))).toISOString().slice(0,10);
+  }
+
+  function recurringInvoices(invoices,today){
+    const all=new Map();
+    const linked=new Set(invoices.map(i=>i.recurrence_id).filter(Boolean));
+    const issued=i=>String(i.issued_on||i.issued||"").slice(0,10);
+    for(const i of invoices){
+      if((!i.is_recurring&&!i.recurrence_id)||i.status==="draft")continue;
+      // Older records lack an explicit series. Keep unrelated customers,
+      // amounts and currencies separate even before the DB migration.
+      const legacy=[i.client_id||String(i.customer||"").toLowerCase().trim(),i.currency,toMinor(i.amount)];
+      const key=i.recurrence_id||(linked.has(i.id)?i.id:JSON.stringify(legacy));
+      const old=all.get(key);
+      if(!old||issued(i)>issued(old)||issued(i)===issued(old)&&String(i.created_at)>String(old.created_at))all.set(key,i);
+    }
+    const due=i=>nextInvoiceDate(issued(i));
+    return [...all.values()].filter(i=>i.is_recurring && due(i) && due(i)<=today)
+      .sort((a,b)=>issued(a).localeCompare(issued(b)));
+  }
+
+  return { toMinor, fromMinor, calculateInvoice, validLineNumber, invoiceStatus, paymentDay, nextInvoiceDate, recurringInvoices };
 });

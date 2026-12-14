@@ -67,7 +67,7 @@ async function quickPayment(event) {
 }
 function refreshPaymentView(id) {
   const detail=location.hash.match(/^#faktura\/(.+)$/);
-  if(detail) {openInvoiceDetail(detail[1]);return;}
+  if(detail) {if(detail[1]===String(id))openInvoiceDetail(detail[1]);return;}
   const page=$(".app .page"), query=$("#invoiceSearch",page)?.value;
   const kind=$("[data-nav].active")?.dataset.nav || "dashboard";
   if(!["dashboard","invoices","reports"].includes(kind))return;
@@ -241,7 +241,7 @@ function renderInsights(page) {
         const description=`${months[i]} ${prefs.year}, ${income} ${label(m,"income")}, odvody ${unavailable?"—":label(m,"fees")}`;
         return `<button type="button" aria-label="${description}" aria-pressed="false" data-month="${i}" ${prefs.year===current && i+1>Number(now.slice(5,7))?"disabled":""}><span><i ${bar(m.income)}></i><i ${bar(m.fees)}></i></span><b>${months[i]}</b></button>`;
       }).join("")}</div>` : `<p class="insight-empty">${tx("Za tento rok zatiaľ neeviduješ žiadne platby v","Za tento rok zatím neeviduješ žádné platby v")} ${code}.</p>`}
-    </div><div class="client-chart">
+    </div><div class="client-chart" ${clients.length?"":"hidden"}>
       <h3>${tx("Najväčší klienti podľa úhrad","Největší klienti podle úhrad")}</h3>
       ${clients.length ? clients.map(c=>`<div class="client-track"><span title="${esc(c.name)}">${esc(c.name)}</span><strong>${fmt(c.amount,c.converted)}</strong><div><i style="width:${Math.max(0,c.amount/Math.max(1,clients[0].amount)*100)}%"></i></div></div>`).join("") : `<p class="insight-empty">${tx("Zatiaľ bez uhradených faktúr.","Zatím bez uhrazených faktur.")}</p>`}
     </div></div>

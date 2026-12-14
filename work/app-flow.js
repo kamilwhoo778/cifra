@@ -24,40 +24,55 @@
     const btn = undoBox.querySelector("button");
     btn.textContent = tx("Späť", "Zpět");
     let done = false;
-    const finish = (undo) => {
+    const finish = (undo,leaving=false) => {
       if (done) return; done = true;
       clearTimeout(undoTimer); undoBox.classList.remove("show"); pending = null;
-      undo ? onUndo?.() : onCommit?.();
+      undoBox.inert=true;
+      return undo ? onUndo?.() : onCommit?.(leaving);
     };
-    pending = () => finish(false);
+    pending = leaving => finish(false,leaving);
+    undoBox.inert=false;
+    toast?.classList.remove("show");
     btn.onclick = () => finish(true);
     undoBox.classList.add("show");
     undoTimer = setTimeout(() => finish(false), 6000);
   }
   let pending = null;
-  const flushUndo = () => pending?.();
-  window.addEventListener("pagehide", flushUndo);
+  const flushUndo = (leaving=false) => pending?.(leaving);
+  window.addEventListener("pagehide",()=>flushUndo(true));
+  window.addEventListener("nacas-session-end",()=>flushUndo(true));
   document.addEventListener("keydown", (e) => {
-    if ((e.metaKey || e.ctrlKey) && e.key.toLowerCase() === "z" && undoBox?.classList.contains("show") && !/^(INPUT|TEXTAREA)$/.test(e.target.tagName)) {
+    if ((e.metaKey || e.ctrlKey) && e.key.toLowerCase() === "z" && undoBox?.classList.contains("show") && !e.shiftKey && !e.target.isContentEditable && !/^(INPUT|TEXTAREA|SELECT)$/.test(e.target.tagName)) {
       e.preventDefault(); undoBox.querySelector("button").click();
     }
   });
-  const rerender = (id) => {
-    const m = location.hash.match(/^#faktura\/(.+)$/);
-    if (m && state.invoices.some((i) => String(i.id) === m[1])) openInvoiceDetail(m[1]);
-    else renderView(({ "#faktury": "invoices", "#klienti": "clients", "#polozky": "items", "#financie": "reports", "#nastavenia": "settings" })[location.hash] || "dashboard");
-  };
+  function refreshRecords(table,id) {
+    if(!state.session||app.classList.contains("hidden")||dialog.classList.contains("open"))return;
+    if(state.activeInvoice){
+      if(table==="invoices"&&String(state.activeInvoice.id)===String(id)&&!state.invoices.some(i=>String(i.id)===String(id))){
+        history.replaceState({nacasView:"faktury"},"",location.pathname+location.search+"#faktury");
+        renderView("invoices");
+      }
+      return;
+    }
+    const kind=$(".page")?.dataset.kind;
+    if(table==="invoices"){
+      if(["dashboard","invoices","reports"].includes(kind))refreshPaymentView(id);
+      if(kind==="clients")renderView("clients");
+    }else if(table===kind||table==="contributions"&&["dashboard","reports"].includes(kind))renderView(kind);
+  }
 
   if (typeof updateInvoiceStatus === "function") {
     const baseStatus = updateInvoiceStatus;
     updateInvoiceStatus = async function (id, status) {
+      const owner=ownerRecord("invoices",id);
       const prev = state.invoices.find((x) => String(x.id) === String(id))?.status;
       const out = await baseStatus.apply(this, arguments);
-      if (out && status === "paid" && prev && prev !== "paid") {
+      if (out && status === "paid" && prev && prev !== "paid" && owner===ownerRecord("invoices",id)) {
         const inv = state.invoices.find((x) => String(x.id) === String(id));
         undoToast(tx(`Faktúra ${inv?.number || ""} je uhradená.`, `Faktura ${inv?.number || ""} je uhrazená.`),
           async () => {
-            if (state.invoices.find(x => x.id === inv?.id)?.status !== "paid") return;
+            if (owner!==ownerRecord("invoices",id)||state.invoices.find(x => x.id === inv?.id)?.status !== "paid") return;
             if (await baseStatus(id, prev, true)) refreshPaymentView(id);
           });
       }
@@ -65,28 +80,38 @@
     };
   }
 
-  if (typeof removeRecord === "function") {
-    const baseRemove = removeRecord;
-    removeRecord = async function (table, id) {
-      const list = state[table] || [];
-      const index = list.findIndex((x) => String(x.id) === String(id));
-      if (index < 0) return baseRemove.apply(this, arguments);
-      const [record] = list.splice(index, 1);
-      const name = record.number || record.name || "";
-      if (table === "invoices" && location.hash.startsWith("#faktura/")) history.back(); else rerender();
-      undoToast(
-        table === "contributions" ? tx("Odvod je odstránený.", "Odvod je odstraněn.") : table === "invoices" ? tx(`Faktúra ${name} je zmazaná.`, `Faktura ${name} je smazaná.`) : tx(`„${name}“ je zmazané.`, `„${name}“ je smazané.`),
-        () => { state[table].splice(Math.min(index, state[table].length), 0, record); rerender(); },
-        async () => {
-          state[table].splice(Math.min(index, state[table].length), 0, record); // jadro si záznam samo odstráni a zosynchronizuje
-          const confirmBefore = window.confirm;
-          window.confirm = () => true;
-          const view = renderView;
-          renderView = () => {}; // jadro by po zmazaní prepnulo obrazovku; používateľ medzitým mohol odísť inam
-          try { await baseRemove(table, id); } finally { window.confirm = confirmBefore; renderView = view; rerender(); }
-        });
+  // Remove from the current view immediately. Defer the actual, scoped
+  // request until Undo expires. Nothing else on the page is blocked.
+  removeRecord=async function(table,id){
+    const key=ownerRecord(table,id);
+    if(activePayments.has(key)||activeRemovals.has(key))return;
+    const list=state[table],index=list?.findIndex(row=>String(row.id)===String(id));
+    if(index==null||index<0)return;
+    const [record]=list.splice(index,1);
+    const name=record.number||record.name||"";
+    activeRemovals.add(key);
+    const restore=()=>{
+      activeRemovals.delete(key);
+      if(key!==ownerRecord(table,id))return;
+      if(!state[table].some(row=>String(row.id)===String(id))){
+        state[table].splice(Math.min(index,state[table].length),0,record);
+        writeLocal(table,state[table]);
+      }
+      if(table==="invoices")syncNotificationIndicatorV5();
+      refreshRecords(table,id);
     };
-  }
+    if(table==="invoices")syncNotificationIndicatorV5();
+    refreshRecords(table,id);
+    const message=table==="contributions"?tx("Odvod je odstránený.","Odvod je odstraněn.")
+      :table==="invoices"?tx(`Faktúra ${name} je odstránená.`,`Faktura ${name} je odstraněna.`)
+      :tx(`Odstránené: ${name}`,`Odstraněno: ${name}`);
+    undoToast(message,restore,async leaving=>{
+      try{
+        if(key!==ownerRecord(table,id))return;
+        if(!await commitRemoval(table,id,leaving))restore();
+      }finally{activeRemovals.delete(key)}
+    });
+  };
 
   /* ---------- Živý náhľad a rozpísaná faktúra ---------- */
   const draftKey = () => localKey("invoice-draft");
@@ -97,11 +122,92 @@
     return { at: Date.now(), fields, lines };
   }
   function restore(form, d) {
-    const add = $("#addLine", form);
-    while ($$("[data-line]", form).length < d.lines.length && add) add.click();
-    $$("[data-line]", form).forEach((row, i) => Object.entries(d.lines[i] || {}).forEach(([n, v]) => { const e = $(`[name="${n}"]`, row); if (e) e.value = v; }));
-    Object.entries(d.fields).forEach(([n, v]) => { const e = form.elements[n]; if (!e || e instanceof RadioNodeList) return; e.type === "checkbox" ? (e.checked = v) : (e.value = v); });
-    $$("input, select", form).forEach((e) => e.dispatchEvent(new Event("input", { bubbles: true })));
+    const f=form.elements, rows=$("#lineRows",form);
+    for(const input of Array.from(f)){
+      if(input.closest("[data-line]")||!input.name||input.type==="file")continue;
+      if(!Object.hasOwn(d.fields,input.name))continue;
+      const value=d.fields[input.name];
+      if(input.type==="checkbox")input.checked=Boolean(value);
+      else if(typeof value==="string")input.value=value;
+      input.setCustomValidity("");
+    }
+    if(f.client_id?.value&&!state.clients.some(c=>String(c.id)===f.client_id.value&&c.name.trim()===f.customer.value.trim()))f.client_id.value="";
+    if(state.invoices.some(i=>String(i.number)===f.number.value)){
+      const custom=f.variable_symbol.value!==f.number.value;
+      f.number.value=nextNumber();
+      if(!custom)f.variable_symbol.value=f.number.value;
+      notify(tx("Pôvodné číslo je už obsadené. Doplnili sme nové.","Původní číslo už je obsazené. Doplnili jsme nové."));
+    }
+    for(const [name,ref] of [["variable_symbol","number"],["delivered","issued"]]){
+      if(f[name].value===f[ref].value)delete f[name].dataset.edited;
+      else f[name].dataset.edited="1";
+    }
+    rows.innerHTML=d.lines.map(line=>lineValue(line,f.currency.value)).join("");
+    enhanceMobileForms(rows);
+    localizeDom();
+    form.dispatchEvent(new Event("draft-restored"));
+    form.dispatchEvent(new Event("input",{bubbles:true}));
+  }
+
+  function enableDraft(form) {
+    const key=draftKey();
+    let draft, timer, dirty=false, closed=false, saved=false, warned=false, bar;
+    let lastStored;
+    try{
+      lastStored=localStorage.getItem(key);
+      draft=JSON.parse(lastStored||"null");
+      if(!draft||!Number.isFinite(draft.at)||Date.now()-draft.at>=7*864e5||
+        !draft.fields||!Array.isArray(draft.lines)||!draft.lines.length||
+        !draft.lines.every(line=>line&&typeof line==="object"))draft=null;
+    }catch{draft=null}
+    const discard=()=>{
+      try{if(localStorage.getItem(key)===lastStored)localStorage.removeItem(key)}catch{}
+      lastStored=null;
+    };
+    const persist=()=>{
+      clearTimeout(timer);
+      if(!dirty||saved||closed)return;
+      const data=snapshot(form);
+      if(!data.fields.customer?.trim()&&!data.fields.note?.trim()&&!data.lines.some(line=>line.description?.trim()||num(line.unit_price)>0)){
+        if(!bar?.isConnected)discard();
+        return;
+      }
+      try{
+        lastStored=JSON.stringify(data);
+        localStorage.setItem(key,lastStored);
+        dirty=false;
+        bar?.remove();
+      }catch{
+        if(!warned)notify(tx("Rozpísanú faktúru sa nepodarilo uložiť do zariadenia.","Rozepsanou fakturu se nepodařilo uložit do zařízení."),5200);
+        warned=true;
+      }
+    };
+    if(draft){
+      bar=document.createElement("div");
+      bar.className="draft-bar";
+      bar.innerHTML=`<span>${tx("Rozpísaná faktúra","Rozepsaná faktura")}${draft.fields.customer?" · "+esc(draft.fields.customer):""}</span><button type="button" class="text-button" data-draft-restore>${tx("Obnoviť","Obnovit")}</button><button type="button" class="text-button" data-draft-drop>${tx("Zahodiť","Zahodit")}</button>`;
+      $(".form-body",form)?.prepend(bar);
+      $("[data-draft-restore]",bar).onclick=()=>{bar.remove();restore(form,draft)};
+      $("[data-draft-drop]",bar).onclick=()=>{discard();bar.remove()};
+    }else if(lastStored)discard();
+    const schedule=()=>{dirty=true;clearTimeout(timer);timer=setTimeout(persist,350)};
+    const visibility=()=>{if(document.visibilityState==="hidden")persist()};
+    form.addEventListener("input",schedule);
+    form.addEventListener("change",schedule);
+    form.addEventListener("submit",persist);
+    window.addEventListener("pagehide",persist);
+    document.addEventListener("visibilitychange",visibility);
+    form.addEventListener("invoice-saved",()=>{saved=true;clearTimeout(timer);discard()},{once:true});
+    const cleanup=()=>{
+      if(closed)return;
+      persist();closed=true;
+      observer.disconnect();
+      window.removeEventListener("pagehide",persist);
+      document.removeEventListener("visibilitychange",visibility);
+    };
+    const observer=new MutationObserver(()=>{if(!form.isConnected)cleanup()});
+    observer.observe(dlg,{childList:true});
+    form.addEventListener("invoice-close",cleanup,{once:true});
   }
 
   function enhanceInvoiceDialog() {
@@ -111,22 +217,7 @@
     const isNew = !form.dataset.editId;
     const box = form.closest(".dialog");
 
-    // Rozpísaná faktúra
-    if (isNew) {
-      let draft = null;
-      try { draft = JSON.parse(localStorage.getItem(draftKey()) || "null"); } catch {}
-      if (draft && Date.now() - draft.at < 7 * 864e5 && (draft.fields.customer || draft.lines.some((l) => l.description))) {
-        const bar = document.createElement("div");
-        bar.className = "draft-bar";
-        bar.innerHTML = `<span>${tx("Máš rozpísanú faktúru", "Máš rozepsanou fakturu")}${draft.fields.customer ? ` · ${esc(draft.fields.customer)}` : ""}</span><button type="button" class="btn btn-light btn-small" data-draft-restore>${tx("Obnoviť", "Obnovit")}</button><button type="button" class="text-button" data-draft-drop>${tx("Zahodiť", "Zahodit")}</button>`;
-        $(".form-body", form)?.prepend(bar);
-        $("[data-draft-restore]", bar).onclick = () => { restore(form, draft); bar.remove(); };
-        $("[data-draft-drop]", bar).onclick = () => { localStorage.removeItem(draftKey()); bar.remove(); };
-      }
-      let t;
-      form.addEventListener("input", () => { clearTimeout(t); t = setTimeout(() => localStorage.setItem(draftKey(), JSON.stringify(snapshot(form))), 400); });
-      form.addEventListener("submit", () => { clearTimeout(t); setTimeout(() => { if (!document.getElementById("invoiceForm")) localStorage.removeItem(draftKey()); }, 1500); });
-    }
+    if(isNew&&!form.dataset.copy)enableDraft(form);
 
     // Keep a single form mounted so switching views preserves input and scroll.
     if (!box) return;
@@ -163,11 +254,11 @@
       if (!form.isConnected || (!wide() && !box.classList.contains("show-paper"))) return;
       let data;
       try { data = readInvoiceForm(form); } catch { return; }
-      const inv = { ...data, id: "preview", status: "waiting", currency: data.currency || domesticCurrency() };
+      const inv = { ...data, id: "preview", status: data.status || "waiting", currency: data.currency || domesticCurrency() };
       const regions = [".doc-title", ".doc-dates", ".doc-parties", ".doc-items", ".doc-grand", ".doc-pay-info", ".doc-note"];
       const before = regions.map(sel => $(sel,target)?.textContent);
       const oldHeight = $(".doc-items", target)?.offsetHeight;
-      target.innerHTML = invoiceDocument(inv, data.items || []);
+      target.innerHTML = invoiceDocument(inv, data.items || []).replace(' id="invoiceDocument"', '');
       if (wide() && !reduced.matches && target.animate) {
         const shift = oldHeight - $(".doc-items", target)?.offsetHeight;
         if (shift) {

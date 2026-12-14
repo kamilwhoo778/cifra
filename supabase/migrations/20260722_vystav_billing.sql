@@ -1,4 +1,4 @@
-﻿-- Vystav billing expansion. Run once in Supabase SQL Editor.
+-- Vystav billing expansion. Run once in Supabase SQL Editor.
 alter table public.profiles add column if not exists dic text;
 alter table public.profiles add column if not exists ic_dph text;
 alter table public.profiles add column if not exists address text;

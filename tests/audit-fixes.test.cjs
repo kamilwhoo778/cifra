@@ -14,11 +14,12 @@ test("invoices remember the payment date, and every status path writes it", () =
   const definitions = core.match(/updateInvoiceStatus\s*=\s*async function|async function updateInvoiceStatus/g) || [];
   assert.equal(setters.length, definitions.length, "each updateInvoiceStatus must set paid_on");
   assert.doesNotMatch(core, /\.update\(\{status\}\)/);
-  assert.match(pro, /i\.paid_on \|\|/);
+  assert.match(pro, /paymentDay\(i\)/);
+  assert.match(read("work/vystav-finance.js"),/invoice\.paid_on\|\|invoice\.paid_at/);
 });
 
 test("switching language keeps the chosen currency", () => {
-  const fn = core.match(/function switchLocale\(next\)\{[^}]*\}/)[0];
+  const fn = read("work/account.js").match(/function switchLocale\(next\)\{[\s\S]*?\n\}/)[0];
   assert.doesNotMatch(fn, /state\.currency=/);
 });
 
@@ -38,8 +39,8 @@ test("saving an invoice keeps a new customer and opens the invoice", () => {
   assert.match(pro, /await openInvoiceDetail\(saved\.id\)/);
 });
 
-test("VAT payers get their standard rate by default", () => {
-  assert.match(core, /defVat=.*profileData\(\)\.ic_dph\?\(state\.locale==="CZ"\?21:23\):0/);
+test("VAT payers get their country’s standard rate regardless of interface language", () => {
+  assert.match(core, /defVat=.*profileData\(\)\.ic_dph\?\(defaultAccountCountry\(\)==="CZ"\?21:23\):0/);
 });
 
 test("email dialog asks for a missing address and stays open on failure", () => {

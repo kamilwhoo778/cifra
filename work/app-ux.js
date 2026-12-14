@@ -17,7 +17,9 @@
   /* ---------- Adresy obrazoviek ---------- */
   let fromPop = false;
   let shown = ""; // adresa obrazovky, ktorá je práve vykreslená
-  let bootHash = location.hash;
+  const isView = h => /^#(?:prehlad|faktury|klienti|polozky|financie|nastavenia|faktura\/[a-zA-Z0-9_-]+)$/.test(h);
+  let bootHash = isView(location.hash)?location.hash:"";
+  window.addEventListener("nacas-session-end",()=>{bootHash="";shown="";if(palette&&!palette.hidden)closePalette()});
   const setHash = (hash) => {
     if (fromPop || bootHash || !appVisible() || location.protocol === "file:") return;
     if (location.hash === "#" + hash) return;
@@ -40,7 +42,8 @@
     };
   }
   function applyHash(hash = location.hash) {
-    const h = decodeURIComponent(hash.slice(1));
+    if(!isView(hash))return false;
+    const h = hash.slice(1);
     if (!h || !appVisible()) return false;
     const m = h.match(/^faktura\/(.+)$/);
     fromPop = true;
@@ -53,12 +56,21 @@
   }
   // Späť pri otvorenom dialógu iba zatvorí dialóg (rieši jadro), inak prepne obrazovku.
   // Zatvorenie dialógu tiež volá Späť: vtedy sa adresa nemení a obrazovku znova nevykresľujeme (inak by stránka skočila hore).
-  window.addEventListener("popstate", () => { if (!dialogOpen() && location.hash !== shown) applyHash(); }, true);
+  window.addEventListener("popstate", () => {
+    if(!dialogOpen()&&appVisible()&&!isContactRoute()&&!isInvoiceRoute()&&location.hash!==shown&&!applyHash()&&state.session){
+      history.replaceState(null,"",location.pathname+location.search+"#prehlad");
+      renderView("dashboard");
+    }
+  }, true);
   if (typeof loadData === "function") {
     const baseLoad = loadData;
     loadData = async function () {
       const out = await baseLoad.apply(this, arguments);
-      if (bootHash) { const h = bootHash; bootHash = ""; if (applyHash(h)) history.replaceState(null, "", location.pathname + location.search + h); }
+      if (bootHash&&state.session&&appVisible()){
+        const h=bootHash;bootHash="";
+        const valid=applyHash(h);
+        history.replaceState(null,"",location.pathname+location.search+(valid?h:"#prehlad"));
+      }
       return out;
     };
   }
@@ -73,25 +85,15 @@
       if (hint) hint.textContent = isCz()
         ? `${n} ${n === 1 ? "faktura" : n >= 2 && n <= 4 ? "faktury" : "faktur"}`
         : `${n} ${n === 1 ? "faktúra" : n >= 2 && n <= 4 ? "faktúry" : "faktúr"}`;
-      $$(".invoice-table tbody tr", page).forEach((tr) => {
-        const open = $("[data-open-invoice]", tr);
-        if (!open || tr.dataset.rowLink) return;
-        tr.dataset.rowLink = "1";
-        tr.classList.add("is-link");
-        tr.addEventListener("click", (e) => { if (!e.target.closest("button, a, input, label")) open.click(); });
-      });
-      if (pendingFilter != null) {
-        const search = $("#invoiceSearch", page);
-        if (search) { search.value = pendingFilter; search.dispatchEvent(new Event("input", { bubbles: true })); }
-        pendingFilter = null;
-      }
+
+
     }
     if (kind === "clients") enhanceClients(page);
   }
 
   const clientInvoices = (client) => state.invoices.filter((i) =>
     (i.client_id && String(i.client_id) === String(client.id)) || (!i.client_id && norm(i.customer) === norm(client.name)));
-  const isLate = (i) => i.status !== "paid" && (i.status === "late" || (i.due_on && i.due_on < today()));
+  const isLate = i=>invoiceStatus(i)==="late";
 
   function enhanceClients(page) {
     $$(".client-row", page).forEach((row) => {
@@ -99,7 +101,7 @@
       const client = state.clients.find((c) => String(c.id) === String(id));
       if (!client || $(".client-stats", row)) return;
       const inv = clientInvoices(client);
-      const open = inv.filter((i) => i.status !== "paid");
+      const open = inv.filter((i) => byInvoiceStatus(i,"waiting"));
       const late = inv.filter(isLate).length;
 
       const parts = inv.length
@@ -122,22 +124,19 @@
         listBtn.className = "btn btn-light btn-small";
         listBtn.type = "button";
         listBtn.textContent = tx("Faktúry", "Faktury");
-        listBtn.onclick = () => showInvoicesFor(client.name);
+        listBtn.onclick = () => showInvoicesFor(client);
         newBtn.after(listBtn);
       }
     });
   }
 
-  let pendingFilter = null;
-  function showInvoicesFor(name) { pendingFilter = name; renderView("invoices"); }
+  function showInvoicesFor(client) { showInvoiceList("all",{client}); }
   async function newInvoiceFor(client) {
     await openDialog();
     const f = document.getElementById("invoiceForm");
     if (!f || !client) return;
-    f.elements.customer.value = client.name;
-    f.elements.customer.dispatchEvent(new Event("input", { bubbles: true }));
-    f.elements.customer.dispatchEvent(new Event("change", { bubbles: true }));
-    (f.elements.description || f.elements.due)?.focus();
+    f.selectClient?.(client);
+    (f.querySelector("[name=description]") || f.elements.due)?.focus();
   }
 
   /* ---------- Hľadanie a príkazy (Ctrl/⌘+K) ---------- */
@@ -148,7 +147,7 @@
       { group: tx("Akcie", "Akce"), label: tx("Nová faktúra", "Nová faktura"), hint: "N", run: () => openDialog() },
       { group: tx("Akcie", "Akce"), label: tx("Nový klient", "Nový odběratel"), run: () => openRecordDialog("clients") },
       { group: tx("Akcie", "Akce"), label: tx("Nová položka", "Nová položka"), run: () => openRecordDialog("items") },
-      ...Object.keys(ROUTES).map((k) => ({ group: tx("Prejsť na", "Přejít na"), label: navLabel(k), run: () => renderView(k) })),
+      ...Object.keys(ROUTES).map((k) => ({ group: tx("Prejsť na", "Přejít na"), label: navLabel(k), run: () => k==="invoices"?showInvoiceList():renderView(k) })),
     ];
   }
   function navLabel(kind) {
@@ -162,7 +161,7 @@
     const inv = state.invoices.filter((i) => norm([i.number, i.customer, i.variable_symbol].join(" ")).includes(nq)).slice(0, 6).map(invoiceItem);
     const cl = state.clients.filter((c) => norm([c.name, c.email, c.ico].join(" ")).includes(nq)).slice(0, 5).map((c) => ({
       group: tx("Klienti", "Odběratelé"), label: c.name, meta: [c.email, c.ico && "IČO " + c.ico].filter(Boolean).join(" · "),
-      run: () => (clientInvoices(c).length ? showInvoicesFor(c.name) : newInvoiceFor(c)),
+      run: () => (clientInvoices(c).length ? showInvoicesFor(c) : newInvoiceFor(c)),
     }));
     return [...inv, ...cl, ...acts];
   }
@@ -208,6 +207,7 @@
     if (!appVisible()) return;
     if (!palette) build();
     lastFocus = document.activeElement;
+    input.setAttribute("aria-label",tx("Hľadať","Hledat"));
     input.placeholder = tx("Hľadaj faktúru, klienta alebo akciu…", "Hledej fakturu, odběratele nebo akci…");
     input.value = q; active = 0; draw();
     palette.hidden = false;
@@ -230,6 +230,7 @@
   document.addEventListener("keydown", (e) => {
     if (!appVisible()) return;
     const k = e.key.toLowerCase();
+    if (dialogOpen() || document.querySelector("dialog[open],.support-backdrop.open")) return;
     if ((e.metaKey || e.ctrlKey) && k === "k") { e.preventDefault(); palette && !palette.hidden ? closePalette() : openPalette(); return; }
     if (e.metaKey || e.ctrlKey || e.altKey || typing(e.target) || dialogOpen() || (palette && !palette.hidden)) return;
     if (k === "/") { e.preventDefault(); openPalette(); }

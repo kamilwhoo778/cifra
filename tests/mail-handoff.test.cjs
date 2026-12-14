@@ -14,6 +14,8 @@ function load(locale = 'SK') {
     profileData: () => ({ company_name: 'Studio Lena' }),
     money: (amount, currency) => `${amount} ${currency}`,
     displayDate: (d) => d,
+    pendingIdsV6: () => new Set(),
+    invoicePaymentSymbol: (inv) => String(inv.variable_symbol ?? '').trim() || (/^\d{1,10}$/.test(String(inv.number)) ? String(inv.number) : ''),
   };
   return new Function(...Object.keys(globals),
     source + ';return {publicInvoiceUrl,mailDraftUrl,reminderTemplateDefaults,invoiceEmailTemplateDefaults}')(...Object.values(globals));

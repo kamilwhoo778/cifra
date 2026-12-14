@@ -12,6 +12,7 @@ module.exports = function buildDemo(root) {
   }
   const core=read('../cifra-core.js');
   const shared=[
+    between(core,'function invoicePaymentSymbol(', 'function paymentMeta('),
     between(core,'function lineValue(','function recalcForm('),
     between(core,'function invoiceLocale(','function invoiceCustomer('),
     between(read('../invoice-doc.js'),'const L10N =','/* ---------- PDF')

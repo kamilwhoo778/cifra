@@ -2,8 +2,7 @@
 (() => {
   const cz = () => state.locale === "CZ";
   const tx = (sk, cs) => (cz() ? cs : sk);
-  const dueOf = (i) => String(i.due_on || i.due || "");
-  const isLate = (i) => i.status === "late" || (i.status !== "paid" && dueOf(i) && dueOf(i) < today());
+  const isLate = i=>invoiceStatus(i)==="late";
   const plural = (n, one, few, many) => `${n} ${n === 1 ? one : n >= 2 && n <= 4 ? few : many}`;
   const invoicesWord = (n) => cz() ? plural(n, "faktura", "faktury", "faktur") : plural(n, "faktúra", "faktúry", "faktúr");
 
@@ -20,6 +19,8 @@
     if (!menu || menu.querySelector(".pm-prefs")) return;
     const seg = (label, attr, opts, cur) => `<div class="pm-row"><span>${label}</span><div class="pm-seg">${opts.map(([v, t]) => `<button type="button" data-pm-${attr}="${v}" aria-pressed="${v === cur}">${t}</button>`).join("")}</div></div>`;
     const box = document.createElement("div");
+    box.setAttribute("role","group");
+    box.setAttribute("aria-label","Jazyk");
     box.className = "pm-prefs";
     box.innerHTML = seg(tx("Jazyk", "Jazyk"), "lang", [["SK", "Slovenčina"], ["CZ", "Čeština"]], state.locale);
     (menu.querySelector(".profile-menu-head") || menu.firstElementChild)?.after(box);
@@ -41,7 +42,7 @@
   /* Faktúra po splatnosti sa ukáže ako po splatnosti, aj keď ju nikto ručne neprepol. */
   const baseRows = invoiceRows;
   invoiceRows = function (list) {
-    return baseRows.call(this, (list || []).map((i) => (i.status === "waiting" && isLate(i) ? { ...i, status: "late" } : i)));
+    return baseRows.call(this, (list || []).map((i) => ({ ...i, status: invoiceStatus(i) })));
   };
 
   /* Celý riadok faktúry otvára detail (ako v bežných appkách), akcie zostávajú na svojich tlačidlách. */
@@ -59,17 +60,66 @@
     if (btns.length < 2) return;
     const wrap = document.createElement("div");
     wrap.className = "export-menu";
-    wrap.innerHTML = `<button type="button" class="btn btn-light btn-small export-toggle" aria-haspopup="menu" aria-expanded="false">${tx("Exportovať", "Exportovat")}<svg viewBox="0 0 256 256" width="14" height="14" fill="currentColor" aria-hidden="true"><path d="M213.66,101.66l-80,80a8,8,0,0,1-11.32,0l-80-80A8,8,0,0,1,53.66,90.34L128,164.69l74.34-74.35a8,8,0,0,1,11.32,11.32Z"/></svg></button><div class="export-pop" role="menu" hidden></div>`;
+    const label=tx("Exportovať","Exportovat");
+    wrap.innerHTML=`<button type="button" class="btn btn-light btn-small export-toggle" aria-label="${label}" aria-haspopup="menu" aria-expanded="false">${vIcon("download")}<span>${label}</span></button><div class="export-pop" role="menu" aria-label="${label}" hidden></div>`;
     btns[0].before(wrap);
-    const pop = $(".export-pop", wrap), toggle = $(".export-toggle", wrap);
-    btns.forEach((b) => { b.className = "export-item"; b.setAttribute("role", "menuitem"); b.lastChild && (b.lastChild.textContent = b.textContent.trim() === "CSV" ? " CSV" : " Excel (.xlsx)"); pop.append(b); });
-    const close = () => { pop.hidden = true; toggle.setAttribute("aria-expanded", "false"); };
-    toggle.addEventListener("click", (e) => { e.stopPropagation(); pop.hidden = !pop.hidden; toggle.setAttribute("aria-expanded", String(!pop.hidden)); });
-    pop.addEventListener("click", () => setTimeout(close, 0));
-    document.addEventListener("click", (e) => { if (!e.target.closest(".export-menu")) close(); });
+    const pop=$(".export-pop",wrap),toggle=$(".export-toggle",wrap);
+    btns.forEach(b=>{
+      b.className="export-item";b.setAttribute("role","menuitem");
+      b.textContent=b.dataset.export==="csv"?"CSV":"Excel (.xlsx)";
+      pop.append(b);
+    });
+    let outside;
+    const close=(restore=false)=>{
+      pop.hidden=true;toggle.setAttribute("aria-expanded","false");
+      if(outside)document.removeEventListener("pointerdown",outside);
+      if(restore)toggle.focus({preventScroll:true});
+    };
+    const open=()=>{
+      pop.hidden=false;toggle.setAttribute("aria-expanded","true");
+      outside=e=>{if(!wrap.contains(e.target))close()};
+      document.addEventListener("pointerdown",outside);
+      btns[0].focus({preventScroll:true});
+    };
+    toggle.onclick=e=>{e.stopPropagation();pop.hidden?open():close(true)};
+    pop.onclick=()=>close(true);
+    wrap.onfocusout=e=>{if(e.relatedTarget&&!wrap.contains(e.relatedTarget))close()};
+    wrap.onkeydown=e=>{
+      if(e.key==="Escape"){e.preventDefault();close(true)}
+      if(e.key==="ArrowDown"||e.key==="ArrowUp"){
+        e.preventDefault();
+        if(pop.hidden)open();else btns[(btns.indexOf(document.activeElement)+1)%2].focus();
+      }
+    };
   }
 
   /* Prehľad: jedno hlavné číslo (koľko ti dlhujú), vedľa po splatnosti a uhradené tento mesiac. */
+  function firstInvoice(page) {
+    const ready=invoiceLogoUI.profileReady();
+    const title=ready?tx("Vystav prvú faktúru","Vystav první fakturu"):tx("Najprv doplň svoju firmu","Nejdřív doplň svou firmu");
+    const copy=ready
+      ?tx("Vyber klienta a pridaj položky. Po uložení tu uvidíš, kto už zaplatil.","Vyber odběratele a přidej položky. Po uložení tu uvidíš, kdo už zaplatil.")
+      :tx("Údaje stačí zadať raz. Načas ich doplní do každej faktúry.","Údaje stačí zadat jednou. Načas je doplní do každé faktury.");
+    const label=ready?tx("Nová faktúra","Nová faktura"):tx("Doplniť údaje firmy","Doplnit údaje firmy");
+    const intro=$(".page-intro",page);
+    if(!intro)return;
+    const heading=$("h1",intro);
+    if(heading)intro.replaceChildren(heading.parentElement===intro?heading:heading.parentElement);
+    $("p",intro)?.remove();
+    $$("#newInvoice,[data-create=invoice]",intro).forEach(b=>b.remove());
+    page.replaceChildren(intro);
+    page.insertAdjacentHTML("beforeend",`<section class="panel first-invoice">
+      <div class="first-page" aria-hidden="true"><svg viewBox="0 0 116 132" fill="none">
+        <path d="M22 18L77 8Q85 6 86 14L103 101Q104 108 97 109L41 120Q34 121 32 114L15 27Q13 20 22 18Z" fill="#dbe8fc"/>
+        <rect x="17" y="12" width="79" height="106" rx="7" fill="#fff" stroke="#1460cc" stroke-width="2"/>
+        <path d="M29 40L34 28L39 40M30 37H38M67 30H83M67 36H79" stroke="#1460cc" stroke-width="2.6" stroke-linecap="round"/>
+        <path d="M30 58H53M30 68H43M30 78H52M69 58H83M69 68H83M69 78H83" stroke="#a2b3c9" stroke-width="3" stroke-linecap="round"/>
+        <path d="M29 88H84" stroke="#d0dbeb"/><path d="M60 99H83" stroke="#1460cc" stroke-width="4" stroke-linecap="round"/>
+      </svg></div>
+      <div><h2>${title}</h2><p>${copy}</p><button class="btn btn-primary" type="button" data-start-invoice>${label}</button></div>
+    </section>`);
+    $("[data-start-invoice]",page).onclick=()=>openDialog();
+  }
   function dashboardSummary(page) {
     const old = $(".overview-summary", page);
     $(".overview-finance-link", page)?.remove();
@@ -79,10 +129,10 @@
     if (!all.length) { old?.remove(); $(".pro-summary", page)?.remove(); return; }
     const open = all.filter((i) => i.status !== "paid"), late = open.filter(isLate);
     const month = today().slice(0, 7);
-    const paid = all.filter((i) => i.status === "paid" && String(i.paid_on || i.paid_at || i.issued_on || i.issued || "").slice(0, 7) === month);
+    const paid = all.filter((i) => i.status === "paid" && paymentDay(i).slice(0,7)===month);
     const html = `<section class="pro-summary" aria-label="${tx("Stav platieb", "Stav plateb")}">
       <button type="button" class="pro-hero" data-pro-filter="waiting">
-        <span class="pro-label">${tx("Čaká na úhradu", "Čeká na úhradu")}</span>
+        <span class="pro-label">${tx("Neuhradené spolu", "Neuhrazeno celkem")}</span>
         <strong class="pro-big">${totalsMarkup(open)}</strong>
         <span class="pro-sub">${open.length ? invoicesWord(open.length) : tx("Všetko je uhradené", "Vše je uhrazeno")}</span>
       </button>
@@ -96,11 +146,7 @@
     else $(".page-intro", page)?.insertAdjacentHTML("afterend", html);
     $$("[data-pro-filter]", page).forEach((b) => b.addEventListener("click", () => {
       const key = b.dataset.proFilter;
-      renderView("invoices");
-      setTimeout(() => {
-        const idx = { waiting: 1, late: 2, paid: 3 }[key];
-        $$(".status-filter button")[idx]?.click();
-      }, 30);
+      showInvoiceList(key,key==="paid"?{month}:null);
     }));
   }
 
@@ -113,6 +159,7 @@
     head?.querySelector(":scope > div:first-child")?.classList.add("pro-hidden");
     head?.classList.add("pro-tools-only");
     exportMenu(page);
+    if(state.invoices.length)applyInvoiceFilters(page);
   }
 
   /* Stará lokalizácia prepisovala nadpis detailu faktúry na „Prehľad“ a počet faktúr na výplňový text. */
@@ -122,7 +169,7 @@
     const keep = intro?.classList.contains("detail-intro") ? [$("h1", intro)?.innerHTML, $("p", intro)?.innerHTML] : null;
     const out = baseSync.apply(this, arguments);
     if (keep) { const h = $("h1", intro), p = $("p", intro); if (h && keep[0] != null) h.innerHTML = keep[0]; if (p && keep[1] != null) p.innerHTML = keep[1]; }
-    else if (page && $(".app-data-panel .invoice-table", page) && $(".status-filter", page)) { const n = $(".app-data-panel .panel-head > div:first-child p", page)?.textContent?.trim(); const ip = $(".page-intro p", page); if (n && ip) ip.textContent = n; }
+    else if (page && $(".app-data-panel .invoice-table", page) && $(".status-filter", page)) { const n = $(".app-data-panel .panel-head > div:first-child p", page)?.textContent?.trim(); const ip = $(".page-intro p", page); if (n && ip) ip.textContent=invoiceListCount($$(".invoice-table tbody tr:not([hidden])",page).length); }
     return out;
   };
 
@@ -134,7 +181,7 @@
       const n = dir.querySelectorAll(".client-row").length, ip = $(".page-intro p", page);
       if (n && ip) ip.textContent = cz ? plural(n, "odběratel", "odběratelé", "odběratelů") : plural(n, "klient", "klienti", "klientov");
       dir.querySelectorAll(".client-row-actions [data-delete]").forEach((b) => {
-        if (b.dataset.pro) return;
+        if (b.dataset.pro||b.classList.contains("record-icon")) return;
         b.dataset.pro = "1";
         const label = b.textContent.trim();
         b.setAttribute("aria-label", label); b.title = label;
@@ -144,7 +191,7 @@
     }
     page.querySelectorAll(".data-empty").forEach((el) => {
       if (el.dataset.pro || el.closest("table") || el.querySelector(".invoice-empty")) return;
-      const items = !dir && /polo/i.test(el.textContent);
+      const items = page.dataset.kind==="items"||(!dir && /polo/i.test(el.textContent));
       const clients = Boolean(dir) || /klient|odb/i.test(el.textContent);
       if (!items && !clients) return;
       el.dataset.pro = "1";
@@ -158,45 +205,117 @@
   syncRuntimeCopyV4 = function () { const out = proSync.apply(this, arguments); const page = $(".page"); if (page) listPages(page); return out; };
 
   async function ensureClient(inv) {
-    const name = String(inv.customer || "").trim();
-    if (!name) return null;
-    const key = name.toLocaleLowerCase();
-    const hit = (state.clients || []).find((c) => String(c.name || "").trim().toLocaleLowerCase() === key);
-    if (hit) return hit;
-    const payload = { name, email: inv.customer_email || null };
-    let item = { id: uuid(), ...payload, created_at: new Date().toISOString() };
-    try {
-      if (state.session && supabaseClient && navigator.onLine) { const saved = await saveRemote("clients", payload, null); if (saved) item = { ...item, ...saved }; }
-      else if (state.session) queueMutation({ table: "clients", id: item.id, kind: "upsert", mode: "upsert", payload });
-    } catch (e) { console.error("auto client", e); return null; }
-    upsertLocal("clients", item);
-    state.clients = [item, ...(state.clients || []).filter((c) => String(c.id) !== String(item.id))];
+    const name=inv.customer.trim();
+    if(!name)return null;
+    const matches=state.clients.filter(c=>c.name.trim().toLowerCase()===name.toLowerCase());
+    if(matches.length)return matches.length===1?matches[0]:null;
+    const owner=localKey("clients");
+    let item={id:uuid(),name,email:inv.customer_email||null,created_at:new Date().toISOString()};
+    if(state.session&&supabaseClient){
+      try{
+        if(!navigator.onLine)throw new Error("offline");
+        const {data,error}=await supabaseClient.from("clients").upsert({...item,user_id:state.session.user.id},{onConflict:"id"}).select().single();
+        if(error)throw error;
+        item={...item,...data};
+      }catch(error){
+        if(owner!==localKey("clients"))return null;
+        if(!isRetryableSyncError(error))throw error;
+        if(!queueMutation({table:"clients",id:item.id,kind:"upsert",mode:"upsert",payload:{name,email:item.email}}))throw new Error("Storage unavailable");
+      }
+    }
+    if(owner!==localKey("clients"))return null;
+    upsertLocal("clients",item);
+    state.clients=[item,...state.clients.filter(c=>String(c.id)!==String(item.id))];
     return item;
   }
   const baseSaveInvoice = saveInvoice;
   saveInvoice = async function (inv, id = null) {
-    const duplicate = state.invoices.some((x) => String(x.number).trim() === String(inv.number).trim() && String(x.id) !== String(id));
-    if (!duplicate && !inv.client_id) { const c = await ensureClient(inv); if (c) inv.client_id = c.id; }
-    const out = await baseSaveInvoice.apply(this, [inv, id]);
-    if (duplicate || $("#invoiceForm")) return out;
-    const saved = id ? state.invoices.find((x) => String(x.id) === String(id)) : state.invoices.find((x) => String(x.number).trim() === String(inv.number).trim());
-    // Zatvorenie okna robí history.back(); detail otvoríme až po ňom, inak by ho späť prepísal predchádzajúci pohľad.
-    await new Promise((r) => { let done = false; const fin = () => { if (done) return; done = true; removeEventListener("popstate", fin); setTimeout(r, 0); }; addEventListener("popstate", fin); setTimeout(fin, 400); });
-    if (saved) {
-      await openInvoiceDetail(saved.id);
-      notify(cz() ? `Faktura ${saved.number} je uložená.` : `Faktúra ${saved.number} je uložená.`);
+    const owner=localKey("invoices"),form=$("#invoiceForm");
+    const duplicate=state.invoices.some(x=>x.number.trim()===inv.number&&String(x.id)!==String(id));
+    if(!duplicate&&!inv.client_id){
+      const client=await ensureClient(inv);
+      if(owner!==localKey("invoices")||!form?.isConnected)return;
+      if(!client){
+        notify(tx("Vyber odberateľa zo zoznamu podľa e-mailu alebo IČO.","Vyber odběratele ze seznamu podle e-mailu nebo IČO."));
+        form.elements.customer.focus();return;
+      }
+      inv.client_id=client.id;
     }
-    return out;
+    const result=await baseSaveInvoice(inv,id);
+    if(!result||owner!==localKey("invoices"))return;
+    const saved=result.item;
+    if(!result.showDetail){
+      if(!dialog.classList.contains("open"))refreshPaymentView(saved.id);
+      return saved;
+    }
+    const original=location.hash;
+    await waitForDialogBack();
+    if(original!==location.hash||owner!==localKey("invoices")||dialog.classList.contains("open")||app.classList.contains("hidden"))return;
+    await openInvoiceDetail(saved.id);
+    if(location.hash!=="#faktura/"+saved.id)return;
+    notify(result.pending?networkText("pending"):tx(`Faktúra ${saved.number} je uložená.`,`Faktura ${saved.number} je uložená.`));
+    return saved;
   };
 
+  function recordsDirectory(page,kind){
+    const clients=kind==="clients";
+    const panel=$(".app-data-panel",page);
+    const entries=$$(clients?".client-row":".data-card",page);
+    if(!panel||!entries.length)return;
+    const records=state[kind],keys=clients?["name","email","phone","contact_person","address","city","ico","dic","ic_dph"]:["name","unit","price"];
+    const search=entries.map(row=>{
+      const id=row.querySelector("[data-delete]")?.dataset.id;
+      const record=records.find(item=>String(item.id)===id)||{};
+      if(clients){
+        const stats=$(".client-stats",row);
+        if(stats)row.insertBefore(stats,$(".client-row-actions",row));
+        for(const node of $$(".client-row-main>span,.client-row-main>small",row))if(!node.textContent.trim())node.remove();
+      }
+      const buttons=clients?["[data-edit-client]","[data-delete]"]:["[data-edit-item]","[data-delete]"];
+      buttons.forEach((selector,i)=>{
+        const button=$(selector,row);if(!button)return;
+        const label=i?tx("Odstrániť","Odstranit"):tx("Upraviť","Upravit");
+        button.title=label;
+        button.setAttribute("aria-label",label+" "+(record.name||""));
+        button.className="record-icon"+(i?" danger":"");
+        button.innerHTML=vIcon(i?"trash":"edit");
+      });
+      return {row,value:normalizeQuery(keys.map(k=>record[k]||"").join(" "))};
+    });
+    const lead=$(".page-intro p",page);
+    if(!clients&&lead)lead.textContent=plural(entries.length,"položka","položky",tx("položiek","položek"));
+    panel.classList.add("records-directory");
+    if(entries.length<2)return;
+    const label=clients?tx("Meno, IČO alebo e-mail","Jméno, IČO nebo e-mail"):tx("Hľadať položku","Hledat položku");
+    panel.insertAdjacentHTML("afterbegin",`<div class="record-tools"><input type="search" class="record-search" aria-label="${label}" placeholder="${label}" autocomplete="off"></div>`);
+    panel.insertAdjacentHTML("beforeend",`<div class="filter-empty" hidden><p role="status">${tx("Nenašli sa žiadne výsledky.","Nenašli jsme žádné výsledky.")}</p><button type="button" class="text-button">${tx("Zrušiť hľadanie","Zrušit hledání")}</button></div>`);
+    const input=$(".record-search",panel),empty=$(".filter-empty",panel);
+    input.oninput=()=>{
+      const q=normalizeQuery(input.value);
+      let count=0;
+      for(const {row,value} of search){
+        row.hidden=!!q&&!value.includes(q);
+        if(!row.hidden)count++;
+      }
+      empty.hidden=count!==0;
+    };
+    $("button",empty).onclick=()=>{input.value="";input.oninput();input.focus()};
+  }
   const proRender = renderView;
   renderView = function (kind) {
+    ++detailRevision;
+    state.activeInvoice=null;
+    $(".page")?.removeAttribute("aria-busy");
     const out = proRender.apply(this, arguments);
     const page = $(".page");
     if (page) {
-      if (kind === "dashboard") { dashboardSummary(page); renderInsights(page); }
-      if (kind === "invoices") invoicesPage(page);
+      if(!state.invoices.length && (kind==="invoices"||kind==="dashboard")){
+        firstInvoice(page);
+        if(kind==="dashboard"&&state.contributions.length)renderInsights(page);
+      }else if(kind==="dashboard"){dashboardSummary(page);renderInsights(page)}
+      else if(kind==="invoices")invoicesPage(page);
       listPages(page);
+      if(kind==="clients"||kind==="items")recordsDirectory(page,kind);
       if (["dashboard","reports","clients"].includes(kind)) connectRate(page);
     }
     syncAvatar();
@@ -205,45 +324,110 @@
 
   /* Odberateľ: výber zo zoznamu klientov s hľadaním namiesto holého poľa. */
   function enhanceCustomer(form) {
-    const input = form.elements.customer;
-    if (!input || input.dataset.pro) return;
-    input.dataset.pro = "1";
+    const {customer:input,customer_email:email,client_id:id}=form.elements;
+    if(!input||input.dataset.pro)return;
+    input.dataset.pro="1";
     input.removeAttribute("list");
-    const pop = document.createElement("div");
-    pop.className = "cust-pop";
-    pop.setAttribute("role", "listbox");
-    pop.hidden = true;
+    const pop=document.createElement("div");
+    pop.id="customerResults";
+    pop.className="cust-pop";
+    pop.setAttribute("role","listbox");
+    pop.hidden=true;
     input.parentElement.classList.add("cust-field");
-    input.after(pop);
-    const clients = () => (state.clients || []).filter((c) => c.name);
-    const render = () => {
-      const q = input.value.trim().toLowerCase();
-      const list = clients().filter((c) => !q || String(c.name).toLowerCase().includes(q) || String(c.ico || "").includes(q)).slice(0, 6);
-      const exact = clients().some((c) => String(c.name).toLowerCase() === q);
-      pop.innerHTML = list.map((c) => `<button type="button" role="option" data-pick="${esc(c.name)}"><strong>${esc(c.name)}</strong>${c.ico || c.email ? `<small>${esc([c.ico ? (cz() ? "IČO " : "IČO ") + c.ico : "", c.email || ""].filter(Boolean).join(" · "))}</small>` : ""}</button>`).join("")
-        + (q && !exact ? `<div class="cust-new">${tx("Nový odberateľ", "Nový odběratel")}: <strong>${esc(input.value.trim())}</strong><small>${tx("Uloží sa so faktúrou", "Uloží se s fakturou")}</small></div>` : "");
-      pop.hidden = !pop.innerHTML || exact;
+    input.parentElement.after(pop);
+    pop.parentElement.classList.add("cust-field");
+    input.setAttribute("role","combobox");
+    input.setAttribute("aria-autocomplete","list");
+    input.setAttribute("aria-expanded","false");
+    input.setAttribute("aria-controls",pop.id);
+    let active=-1, emailFromClient=!!id.value, list=[];
+    const norm=value=>String(value||"").normalize("NFD").replace(/[\u0300-\u036f]/g,"").toLowerCase().trim();
+    const hide=()=>{
+      pop.hidden=true;active=-1;
+      input.setAttribute("aria-expanded","false");
+      input.removeAttribute("aria-activedescendant");
     };
-    input.addEventListener("focus", render);
-    input.addEventListener("input", render);
-    input.addEventListener("blur", () => setTimeout(() => { pop.hidden = true; }, 120));
-    input.addEventListener("keydown", (e) => { if (e.key === "Escape" && !pop.hidden) { e.stopPropagation(); pop.hidden = true; } });
-    pop.addEventListener("mousedown", (e) => e.preventDefault());
-    pop.addEventListener("click", (e) => {
-      const b = e.target.closest("[data-pick]");
-      if (!b) return;
-      input.value = b.dataset.pick;
-      input.dispatchEvent(new Event("input", { bubbles: true }));
-      input.dispatchEvent(new Event("change", { bubbles: true }));
-      pop.hidden = true;
-      (form.elements.customer_email?.value ? form.elements.due : form.elements.customer_email)?.focus();
+    const fill=client=>{
+      id.value=client?.id||"";
+      if(client){email.value=client.email||"";emailFromClient=true}
+      else if(emailFromClient){email.value="";emailFromClient=false}
+    };
+    const render=()=>{
+      const q=norm(input.value), exact=state.clients.filter(c=>c.name.trim().toLowerCase()===input.value.trim().toLowerCase());
+      if(exact.length===1&&String(exact[0].id)===id.value)return hide();
+      list=state.clients.filter(c=>!q||[c.name,c.ico,c.email].some(v=>norm(v).includes(q))).slice(0,8);
+      active=-1;
+      input.removeAttribute("aria-activedescendant");
+      pop.innerHTML=list.map((c,i)=>`<button type="button" role="option" tabindex="-1" aria-selected="false" id="customerResult${i}" data-pick="${i}"><strong>${esc(c.name)}</strong><small>${esc([c.ico&&"IČO "+c.ico,c.email].filter(Boolean).join(" · "))}</small></button>`).join("");
+      pop.hidden=!list.length;
+      input.setAttribute("aria-expanded",String(!pop.hidden));
+    };
+    const select=client=>{
+      if(!client)return;
+      input.value=client.name;
+      fill(client);hide();
+      input.setCustomValidity("");
+      form.dispatchEvent(new Event("input",{bubbles:true}));
+      (email.value?form.elements.due:email).focus();
+    };
+    form.selectClient=select;
+    form.addEventListener("draft-restored",()=>{
+      hide();
+      emailFromClient=!!id.value;
+    });
+    email.addEventListener("input",()=>{emailFromClient=false});
+    input.addEventListener("focus",render);
+    input.addEventListener("input",()=>{
+      const match=state.clients.filter(c=>c.name.trim().toLowerCase()===input.value.trim().toLowerCase());
+      if(!match.some(c=>String(c.id)===id.value)){
+        if(match.length===1){
+          if(!id.value&&!emailFromClient&&email.value)id.value=match[0].id;
+          else fill(match[0]);
+        }else fill(null);
+      }
+      render();
+    });
+    input.addEventListener("blur",()=>{setTimeout(hide,160)});
+    input.addEventListener("keydown",event=>{
+      if(event.key==="Escape"&&!pop.hidden){event.preventDefault();event.stopPropagation();hide();return}
+      if(event.key==="Enter"&&!pop.hidden&&active>=0){
+        event.preventDefault();select(list[active]);return;
+      }
+      if(!["ArrowUp","ArrowDown"].includes(event.key))return;
+      if(pop.hidden)render();
+      if(pop.hidden)return;
+      event.preventDefault();
+      active=event.key==="ArrowDown"?(active+1)%list.length:active<=0?list.length-1:active-1;
+      const options=$$("[data-pick]",pop);
+      options.forEach((item,i)=>item.setAttribute("aria-selected",String(i===active)));
+      input.setAttribute("aria-activedescendant",options[active].id);
+      options[active].scrollIntoView({block:"nearest"});
+    });
+    pop.addEventListener("mousedown",e=>e.preventDefault());
+    pop.addEventListener("click",e=>{
+      const item=e.target.closest("[data-pick]");
+      if(item)select(list[Number(item.dataset.pick)]);
     });
   }
-  if (typeof dialog !== "undefined" && dialog) {
-    new MutationObserver(() => { const f = $("#invoiceForm"); if (f) enhanceCustomer(f); }).observe(dialog, { childList: true, subtree: true });
-  }
+  if(dialog)new MutationObserver(()=>{
+    const form=$("#invoiceForm",dialog);if(form)enhanceCustomer(form);
+  }).observe(dialog,{childList:true});
 
-  /* Riadok s firmou v bočnom paneli otvára to isté menu účtu. */
+  // Sidebar account and sign-out are separate targets.
+  const sidebarProfile=$(".app .user-row strong")?.parentElement;
+  if(sidebarProfile){
+    sidebarProfile.tabIndex=0;
+    sidebarProfile.setAttribute("role","button");
+    sidebarProfile.setAttribute("aria-haspopup","dialog");
+    sidebarProfile.onkeydown=e=>{
+      if([" ","Enter"].includes(e.key)){e.preventDefault();sidebarProfile.click()}
+    };
+  }
+  const sidebarExit=$("[data-logout]");
+  if(sidebarExit){
+    sidebarExit.title=tx("Odhlásiť sa","Odhlásit se");
+    sidebarExit.innerHTML='<svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" stroke-width="1.7" aria-hidden="true"><path d="M11 4H5a2 2 0 0 0-2 2v12a2 2 0 0 0 2 2h6m-2-8h12m-5-5 5 5-5 5"/></svg>';
+  }
   document.addEventListener("click", (e) => {
     const row = e.target.closest?.(".app .user-row");
     if (!row || e.target.closest("button, a")) return;
@@ -259,6 +443,7 @@
     input.dataset.lookup = "1";
     const cz = () => state.locale === "CZ";
     const label = input.closest("label") || input.parentElement;
+    input.autocomplete="off";
     // V karte klienta ide IČO ako prvé: zadáš ho a zvyšok sa doplní.
     if (!form.elements.company_name) { const first = form.elements.name?.closest("label"); if (first && first !== label) first.before(label); }
     const row = document.createElement("span");
@@ -273,40 +458,66 @@
     const note = document.createElement("small");
     note.className = "ico-note";
     note.setAttribute("aria-live", "polite");
-    label.after(note);
-    const set = (name, value) => {
-      const el = form.elements[name];
-      if (!el || !value || el.value === value) return;
-      el.value = value;
-      el.dispatchEvent(new Event("input", { bubbles: true }));
-      el.dispatchEvent(new Event("change", { bubbles: true }));
+    label.append(note);
+    let revision=0,controller;
+    const clean=()=>input.value.replace(/\s/g,"");
+    const reset=()=>{
+      revision++;
+      controller?.abort();controller=null;
+      note.className="ico-note";note.textContent="";
+      btn.disabled=false;
     };
-    let busy = false;
-    const run = async (auto) => {
-      const ico = input.value.replace(/\s/g, "");
-      if (!/^\d{6,8}$/.test(ico)) { if (!auto) note.textContent = cz() ? "IČO má 6–8 číslic." : "IČO má 6–8 číslic."; return; }
-      if (busy) return;
-      busy = true; btn.disabled = true; note.className = "ico-note"; note.textContent = cz() ? "Hledám v registru…" : "Hľadám v registri…";
-      try {
-        const country = /^(cz|česk|cesk)/i.test(form.elements.country?.value || "") ? "CZ" : /^(sk|slov)/i.test(form.elements.country?.value || "") ? "SK" : state.locale;
-        const res = await fetch(`/api/firma?ico=${ico}&country=${country}`, { headers: { Accept: "application/json" } });
-        const d = await res.json().catch(() => ({}));
-        if (!res.ok) {
+    input.addEventListener("input",reset);
+    form.elements.country?.addEventListener("input",e=>{if(e.isTrusted)reset()});
+    const run=async auto=>{
+      const ico=clean();
+      if(!/^\d{6,8}$/.test(ico)){
+        if(!auto){note.classList.add("is-error");note.textContent="IČO má 6–8 číslic."}
+        return;
+      }
+      if(btn.disabled)return;
+      const nameKey=form.elements.company_name?"company_name":"name";
+      const fields=[nameKey,"address","city","zip","dic","country"];
+      const before=Object.fromEntries(fields.map(k=>[k,form.elements[k]?.value||""]));
+      const country=countryCode(before.country,state.locale);
+      const seq=++revision;
+      const current=()=>seq===revision&&form.isConnected&&clean()===ico&&form.dataset.submitting!=="true";
+      const request=controller=new AbortController();
+      const timeout=setTimeout(()=>request.abort(),10000);
+      btn.disabled=true;note.className="ico-note";note.textContent=tx("Hľadám v registri…","Hledám v registru…");
+      try{
+        const res=await fetch(`/api/firma?ico=${ico}&country=${country}`,{headers:{Accept:"application/json"},signal:request.signal});
+        const d=await res.json().catch(()=>null);
+        if(!current())return;
+        if(!res.ok||!d?.name||!["CZ","SK"].includes(d.country)||d.ico&&String(d.ico).padStart(8,"0")!==ico.padStart(8,"0")){
           note.classList.add("is-error");
-          note.textContent = res.status === 404 ? (cz() ? "Firmu s tímto IČO jsme v registru nenašli." : "Firmu s týmto IČO sme v registri nenašli.")
-            : (cz() ? "Registr teď neodpovídá, vyplň údaje ručně." : "Register teraz neodpovedá, vyplň údaje ručne.");
+          note.textContent=res.status===404?tx("Firmu s týmto IČO sme nenašli.","Firmu s tímto IČO jsme nenašli."):tx("Register neodpovedá. Vyplň údaje ručne.","Registr neodpovídá. Vyplň údaje ručně.");
           return;
         }
-        set(form.elements.company_name ? "company_name" : "name", d.name);
-        set("address", d.street); set("city", d.city); set("zip", d.zip); set("dic", d.dic);
-        set("country", d.country === "CZ" ? "Česko" : "Slovensko");
-        note.textContent = (cz() ? "Doplněno z " : "Doplnené z ") + (d.source === "ARES" ? "ARES" : (cz() ? "registru právnických osob SR" : "registra právnických osôb")) + (d.dissolved ? (cz() ? " · firma je zaniklá" : " · firma zanikla") : "");
-        if (d.dissolved) note.classList.add("is-error");
-      } catch (e) {
+        const values={[nameKey]:d.name,address:d.street,city:d.city,zip:d.zip,dic:d.dic,country:d.country==="CZ"?"Česko":"Slovensko"};
+        let updated=0;
+        for(const [key,value] of Object.entries(values)){
+          const el=form.elements[key];
+          // A registry response must not overwrite edits made while it was loading.
+          if(!el||!value||el.value!==before[key]||value===el.value||auto&&key!=="country"&&el.value.trim())continue;
+          el.value=value;updated++;
+          el.dispatchEvent(new Event("input",{bubbles:true}));
+          el.dispatchEvent(new Event("change",{bubbles:true}));
+        }
+        note.textContent=d.dissolved?tx("Register eviduje zánik firmy. Skontroluj údaje.","Registr eviduje zánik firmy. Zkontroluj údaje.")
+          :updated?tx("Doplnené z ","Doplněno z ")+(d.source==="ARES"?"ARES":"RPO")+"."
+          :tx("Údaje ostali bez zmeny.","Údaje zůstaly beze změny.");
+        if(d.dissolved)note.classList.add("is-error");
+      }catch(error){
+        if(!current())return;
         note.classList.add("is-error");
-        note.textContent = cz() ? "Nepodařilo se spojit s registrem." : "Nepodarilo sa spojiť s registrom.";
-      } finally { busy = false; btn.disabled = false; }
+        note.textContent=tx("Nepodarilo sa spojiť s registrom. Údaje môžeš vyplniť ručne.","Nepodařilo se spojit s registrem. Údaje můžeš vyplnit ručně.");
+      }finally{
+        clearTimeout(timeout);
+        if(seq===revision){controller=null;btn.disabled=false}
+      }
     };
+
     btn.addEventListener("click", () => run(false));
     input.addEventListener("keydown", (e) => { if (e.key === "Enter") { e.preventDefault(); run(false); } });
     input.addEventListener("change", () => {

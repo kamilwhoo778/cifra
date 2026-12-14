@@ -4,9 +4,13 @@ Webová aplikácia pre vystavovanie faktúr v Česku a na Slovensku. Podporuje f
 
 ## Aktualizácia existujúcej aplikácie
 
-Ak už sú nasadené všetky migrácie do 10. decembra 2026 vrátane, v Supabase SQL Editore spusti [20261213_invoice_logos.sql](supabase/migrations/20261213_invoice_logos.sql). Ak je databáza staršia, najskôr doplň chýbajúce migrácie v poradí podľa názvu. Odvody používajú obe migrácie z 9. decembra a dátum úhrady používa `20261210_invoice_paid_on.sql`. GitHub ani Cloudflare Pages SQL migrácie automaticky nespúšťajú.
+Obsah archívu vlož do koreňa repozitára vrátane priečinkov `work/`, `functions/`, `assets/` a `supabase/`. Projekt zostaví Cloudflare Pages príkazom `npm run build` do priečinka `dist`. Použi Node.js 24.
 
-- V Nastaveniach vyber logo alebo nahraj nové. V náhľade faktúry sa dá nastaviť veľkosť od 40 do 200 %. Každé z najviac piatich log má vlastnú veľkosť. Stlač **Uložiť zmeny**. Verejný odkaz na faktúru používa aktuálne vybrané logo z profilu. Ostatné logá zostanú súkromné. Bez novej migrácie sa knižnica a mierka uchovajú iba v danom prehliadači.
+**Supabase sa aktualizuje samostatne.** V SQL Editore spusti chýbajúce migrácie podľa dátumu. Ak máš verziu s galériou log z 13. decembra, stačí [20261214_invoice_consistency.sql](supabase/migrations/20261214_invoice_consistency.sql). Pre staršiu verziu doplň najskôr aj [20261213_invoice_logos.sql](supabase/migrations/20261213_invoice_logos.sql) a prípadné staršie chýbajúce migrácie. Potom skontroluj nasadenie funkcie `send-reminder` podľa [EMAIL.md](EMAIL.md).
+
+[Zmeny v aplikácii a výsledky testovania](AUDIT.md)
+
+- V Nastaveniach na karte **Logo** vyber logo alebo nahraj nové. V náhľade faktúry sa dá nastaviť veľkosť od 40 do 200 %. Každé z najviac piatich log má vlastnú veľkosť. Stlač **Uložiť zmeny**. Verejný odkaz na faktúru používa aktuálne vybrané logo z profilu. Ostatné logá zostanú súkromné. Bez novej migrácie sa knižnica a mierka uchovajú iba v danom prehliadači.
 - Na Prehľade aj vo Faktúrach označíš faktúru ako uhradenú fajkou pri stave. Uloží sa dnešný dátum. Voľba **Späť** je dostupná šesť sekúnd.
 - Na Prehľade vyber rok. Kliknutím na mesiac zobrazíš sumy za daný mesiac, opätovným kliknutím sa vrátiš k celému roku. Rebríček klientov je za celý vybraný rok. Pri starších uhradených faktúrach bez dátumu platby používa graf ako náhradný dátum deň vystavenia.
 - Cez **Zapísať odvody** na Prehľade alebo vo Financiách zadaj typ, sumu a dátum skutočnej platby. Funguje aj zápis ôsmich číslic bez bodiek, napríklad `08032025`. Minulé platby sa dajú upraviť vo Financiách. Menu zvoľ pri každom zápise samostatne.
@@ -109,12 +113,6 @@ Aplikácia používa funkciu Supabase `send-reminder` s oprávneniami prihlásen
 
 ## Opakované faktúry a verejný odkaz
 
-Migrácia `supabase/migrations/20260807_recurring_and_public_invoices.sql`:
+Zaškrtni **Pripomenúť vystavenie o mesiac**. Na Prehľade sa v príslušný deň objaví voľba **Vystaviť znova**. Ak v ďalšom mesiaci rovnaký deň neexistuje, pripomienka sa zobrazí posledný deň mesiaca. Aplikácia pripraví kópiu na kontrolu s novým číslom, dátumami a pôvodnou dĺžkou splatnosti. Odoslanie vždy potvrdzuje používateľ.
 
-- pridáva `invoices.is_recurring` (checkbox „Opakovaná faktúra" vo formulári faktúry) a `invoices.public_token` (náhodné UUID, jedinečné pre každú faktúru),
-- znovu vytvára `save_invoice_with_items` s podporou `is_recurring`,
-- pridáva funkciu `get_public_invoice(p_token)` — jediné miesto, kde má anonymný návštevník prístup k dátam faktúry, iba na základe presnej zhody tokenu. Žiadna tabuľka nemá RLS politiku pre `anon`, prístup ide vždy len cez túto funkciu.
-
-Táto migrácia nevyžaduje žiadnu novú Edge Function ani nový secret — stačí ju spustiť v Supabase SQL Editore rovnako ako predošlé.
-
-V detaile faktúry pribudlo tlačidlo „Kopírovať verejný odkaz" — skopíruje `/faktura/<token>`, verejne dostupnú, needitovateľnú stránku s náhľadom faktúry a QR platbou, bez prihlásenia.
+V detaile cez **Viac → Kopírovať verejný odkaz** získaš odkaz `/faktura/<token>` na doklad bez prihlásenia. Odkaz môže otvoriť každý, kto ho má. Zdieľaj ho len so zamýšľaným príjemcom. Verejný náhľad a jeho PDF zobrazujú z odberateľa len názov. Kompletné PDF s fakturačnými údajmi klienta stiahni po prihlásení alebo odošli cez **E-mail**. Po označení úhrady sa QR kód skryje.

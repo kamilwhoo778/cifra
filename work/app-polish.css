@@ -11,7 +11,7 @@
 .app .page { transition: opacity .16s ease; }
 
 /* ---------- Jednotné plochy ---------- */
-.app .panel, .app .metrics, .app .data-card, .app .settings-nav a {
+.app .panel, .app .metrics, .app .data-card {
   border-radius: 14px;
 }
 .app .panel, .app .metrics { box-shadow: none !important; border: 1px solid var(--color-rule, #e4e8ef); }
@@ -65,11 +65,7 @@
 }
 .dialog input::placeholder { color: #9aa3b2; opacity: 1; }
 
-/* ---------- Nastavenia: navigácia sekcií ---------- */
-.settings-nav { position: sticky; top: 64px; z-index: 5; display: flex; gap: 6px; margin: 0 0 16px; padding: 6px; overflow-x: auto; background: var(--color-paper-2, #f7f8fa); scrollbar-width: none; }
-.settings-nav::-webkit-scrollbar { display: none; }
-.settings-nav a { flex: none; padding: 8px 14px; border: 1px solid var(--color-rule, #e4e8ef); background: #fff; color: var(--color-ink-2, #3b4457); font-size: 14px; font-weight: 500; text-decoration: none; white-space: nowrap; }
-.settings-nav a[aria-current] { border-color: var(--color-ink, #172033); background: var(--color-ink, #172033); color: #fff; }
+
 .settings-section { scroll-margin-top: 130px; }
 
 @media (prefers-reduced-motion: reduce) { .app .page { transition: none; } }
@@ -196,7 +192,7 @@ html body .app :is(input, select, textarea):focus, html body .dialog-backdrop :i
 
 /* Bočné menu a filtre: rovnaký tvar ako ostatné ovládanie */
 html body .app .sidebar [data-nav] { min-height: var(--h-control); height: var(--h-control); border-radius: var(--r-control) !important; font-size: 14px !important; }
-html body .app .status-filter button, .settings-nav a { height: var(--h-small); min-height: var(--h-small); padding: 0 12px !important; display: inline-flex; align-items: center; gap: 6px; border-radius: var(--r-control) !important; font-size: 13px !important; }
+html body .app .status-filter button { height: var(--h-small); min-height: var(--h-small); padding: 0 12px !important; display: inline-flex; align-items: center; gap: 6px; border-radius: var(--r-control) !important; font-size: 13px !important; }
 html body .app .status { height: 24px; padding: 0 10px; display: inline-flex; align-items: center; border-radius: var(--r-pill) !important; font-size: 12px !important; font-weight: 600 !important; white-space: nowrap; }
 
 /* Prepojenia */
@@ -401,17 +397,6 @@ html body .app .tpl-option.is-active { border-color: var(--accent) !important; b
   html body .app .panel-head .table-tools .search { width: 100% !important; min-width: 0 !important; margin: 0 !important; }
 }
 
-/* Mobil: obsah nastavení ako zoznam riadkov (ako v Nastaveniach na telefóne), nie stiesnené štítky. */
-@media (max-width: 639px) {
-  html body .app .settings-nav { position: static !important; display: block !important; margin: 0 0 20px !important; padding: 0 !important; overflow: hidden !important;
-    background: #fff !important; border: 1px solid var(--line, #e4e8ef) !important; border-radius: var(--r-card, 16px) !important; }
-  html body .app .settings-nav a { display: flex !important; align-items: center; justify-content: space-between; width: 100%; height: auto !important; min-height: 52px !important;
-    padding: 0 16px !important; border: 0 !important; border-radius: 0 !important; background: none !important; color: var(--ink, #172033) !important; font-size: 16px !important; font-weight: 500 !important; }
-  html body .app .settings-nav a + a { border-top: 1px solid var(--line, #e4e8ef) !important; }
-  html body .app .settings-nav a::after { content: ""; width: 8px; height: 8px; border-right: 2px solid #9aa3b2; border-bottom: 2px solid #9aa3b2; transform: rotate(-45deg); }
-  html body .app .settings-nav a:active { background: #f3f4f6 !important; }
-  html body .app .settings-nav a[aria-current] { background: none !important; color: var(--ink, #172033) !important; }
-}
 
 /* Mobil: všetky položky spodnej lišty rovnako vysoké, ikony a popisky v jednej línii. */
 @media (max-width: 959px) {
@@ -431,12 +416,12 @@ html body #dialog .foot-total strong,html body .invoice-paper.doc,html body .inv
   font-family:var(--font-body)!important;font-variant-numeric:lining-nums tabular-nums
 }
 html body #app .pro-big{font-weight:650;letter-spacing:-.028em}
-html body #app :is(.pro-label,.pro-stat span,.pro-sub,.pro-stat small){line-height:1.35}
+html body #app :is(.pro-label,.pro-stat > span,.pro-sub,.pro-stat small){line-height:1.35}
 html body #app .pro-stat small{color:#596980}
 html body #app .pro-stat.is-late small{color:#b33428}
 html body :is(#auth,#app,#dialog,.logo-editor,.cmdk-panel,.undo-toast) :is(input,textarea,select){font-family:var(--font-body)!important}
 html body :is(#auth,#app,#dialog,.logo-editor,.cmdk-panel,.undo-toast) :is(.btn,button.primary,.btn-primary){font-family:var(--font-display)!important;font-weight:600}
 @media(min-width:960px){
   html body #app .sidebar .side-nav button,html body #app .btn,html body #dialog .btn{font-size:15px!important}
-  html body #app .pro-stat span,html body #dialog .field label,html body #app .field label{font-size:14px!important}
+  html body #app .pro-stat > span,html body #dialog .field label,html body #app .field label{font-size:14px!important}
 }
