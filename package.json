@@ -5,10 +5,12 @@
   "description": "Načas invoicing application for Czech and Slovak small businesses",
   "scripts": {
     "build": "node work/build.js",
-    "check": "node --check work/cifra-core.js && node --check work/vystav-finance.js && node --check work/build.js && node --check work/landing-v6.js",
+    "check": "node --check work/cifra-core.js && node --check work/vystav-finance.js && node --check work/build.js && node --check work/landing-v6.js && node --check work/account.js && node --check work/app-flow.js && node --check work/app-polish.js && node --check work/app-pro.js && node --check work/app-ux.js && node --check work/invoice-doc.js && node --check work/logo-library.js && node --check work/overview.js && node --check work/landing/journey.js && node --check scripts/ui/fixture.js",
     "test": "node --test --test-isolation=none tests/*.test.cjs",
     "verify": "npm run check && npm test && npm run build && npm test",
-    "backend:smoke": "node scripts/backend-smoke.cjs"
+    "backend:smoke": "node scripts/backend-smoke.cjs",
+    "test:db": "node scripts/test-database.cjs",
+    "test:ui": "python3 scripts/ui/smoke.py"
   },
   "engines": {
     "node": ">=20"

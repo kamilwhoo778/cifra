@@ -31,7 +31,7 @@ function logoPayload({logos,active}) {
   };
 }
 function mergeLogoProfile(local,remote) {
-  const merged={...local,...remote,stamp_data:remote.stamp_data||local.stamp_data||""};
+  const merged={...local,...remote,stamp_data:remote.stamp_data??local.stamp_data??""};
   // Legacy deployments sync only the active image. Preserve the local collection
   // when the new columns are added, until it is saved to Supabase.
   if (!Object.hasOwn(remote,"logo_data")) return merged;
@@ -85,8 +85,7 @@ async function persistLogos(draft,owner) {
   }
   if (state.session?.user?.id !== owner) throw Error("session");
   const next={...profileData(),...fields};
-  try {writeLocal("profile",next)}
-  catch(e) {if (legacy||!owner) throw e}
+  if(writeLocal("profile",next)===false&&(legacy||!owner))throw Error("storage");
   state.profile=next;
   return legacy;
 }

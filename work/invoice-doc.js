@@ -26,20 +26,24 @@ const invoiceLogoUI = {};
   /* Spoločný model dokumentu: z neho kreslí HTML aj PDF, takže vyzerajú rovnako. */
   function model(inv, items, profile) {
     const p = profile || profileData();
-    const t = lab(inv);
-    const c = invoiceCustomer(inv);
+    const paid=inv.status==="paid";
+    const cz=invoiceLocale(inv)==="CZ";
+    const t=paid ? {...lab(inv),total:cz?"Uhrazeno":"Uhradené",payment:cz?"Platební údaje":"Platobné údaje"} : lab(inv);
+    const c = profile ? {} : invoiceCustomer(inv);
     const ids = (r = {}) => [r.ico && `${t.ico} ${r.ico}`, r.dic && `${t.dic} ${r.dic}`, r.ic_dph && `${t.icdph} ${r.ic_dph}`].filter(Boolean);
     const addr = (r = {}) => [r.address, [r.zip, r.city].filter(Boolean).join(" "), r.country].filter(Boolean);
     const stored = inv.iban || p.iban || "";
-    const meta = paymentMeta(inv);
+    const meta = paymentMeta(inv,p);
     const iban = meta.iban || paymentIban(stored);
     const vatRate = Number(inv.vat_rate || 0);
     const issued = inv.issued_on || inv.issued;
+    const symbol=invoicePaymentSymbol(inv)||"—";
+    const supplierEmail=p.email||(!profile?state.session?.user?.email:"")||"";
     return {
-      t, p, inv,
-      supplier: { name: p.company_name || p.full_name || "", lines: [...addr(p), ...ids(p), p.registry].filter(Boolean), contact: [p.email || state.session?.user?.email, p.phone].filter(Boolean).join(" · ") },
+      t, p, inv, symbol, supplierEmail,
+      supplier: { name: p.company_name || p.full_name || "", lines: [...addr(p), ...ids(p), p.registry].filter(Boolean), contact: [supplierEmail,p.phone].filter(Boolean).join(" · ") },
       customer: { name: inv.customer || "", lines: [...addr(c), ...ids(c)], contact: inv.customer_email || c.email || "" },
-      dates: [[t.issued, invoiceDate(inv, issued)], [t.delivered, invoiceDate(inv, inv.delivered_on || issued)], [t.due, invoiceDate(inv, inv.due_on || inv.due)], [t.vs, inv.variable_symbol || inv.number]],
+      dates: [[t.issued, invoiceDate(inv, issued)], [t.delivered, invoiceDate(inv, inv.delivered_on || issued)], [t.due, invoiceDate(inv, inv.due_on || inv.due)], [t.vs, symbol]],
       items: (items.length ? items : [{ description: t.noItems, quantity: "", unit_price: "", total: "" }]).map((x) => ({
         description: x.description || t.noItems,
         quantity: x.quantity === "" ? "" : quantityUnit(x),
@@ -53,7 +57,7 @@ const invoiceLogoUI = {};
       noVatNote: vatRate === 0 && !p.ic_dph ? t.noVat : "",
       account: displayAccount(stored),
       iban: groupedIban(iban),
-      qr: inv.qr_enabled !== false,
+      qr: !paid && inv.qr_enabled !== false,
       qrName: meta.format === "pay" ? "PAY by square" : "QR Platba",
       note: inv.note || "",
       style: ["classic", "modern", "minimal"].includes(p.invoice_template) ? p.invoice_template : "classic",
@@ -78,26 +82,35 @@ const invoiceLogoUI = {};
 <tbody>${m.items.map((x) => `<tr><td data-label="${t.description}">${esc(x.description)}</td><td data-label="${t.quantity}">${esc(x.quantity)}</td><td data-label="${t.unitPrice}">${x.unitPrice}</td><td data-label="${t.lineTotal}">${x.total}</td></tr>`).join("")}</tbody></table>
 <div class="doc-totals">${m.vatRate ? `<div><span>${t.subtotal}</span><span>${m.subtotal}</span></div><div><span>${t.vat} ${m.vatRate} %</span><span>${m.vat}</span></div>` : ""}<div class="doc-grand"><span>${t.total}</span><strong>${m.total}</strong></div>${m.noVatNote ? `<p>${m.noVatNote}</p>` : ""}</div>
 <section class="doc-pay">${m.qr ? `<div class="doc-qr invoice-qr" id="invoiceQr"><span>${m.qrName}</span></div>` : ""}<div class="doc-pay-info"><h3>${t.payment}</h3><dl>
-<div><dt>${t.iban}</dt><dd>${esc(m.iban || "—")}</dd></div><div><dt>${t.vs}</dt><dd>${esc(inv.variable_symbol || inv.number)}</dd></div><div><dt>${t.due}</dt><dd>${esc(m.dates[2][1])}</dd></div><div><dt>${t.amount}</dt><dd><strong>${m.total}</strong></dd></div></dl></div></section>
+<div><dt>${t.iban}</dt><dd>${esc(m.iban || "—")}</dd></div><div><dt>${t.vs}</dt><dd>${esc(m.symbol)}</dd></div><div><dt>${t.due}</dt><dd>${esc(m.dates[2][1])}</dd></div><div><dt>${t.amount}</dt><dd><strong>${m.total}</strong></dd></div></dl></div></section>
 ${m.note ? `<section class="doc-note"><h3>${t.note}</h3><p>${esc(m.note)}</p></section>` : ""}
 ${p.stamp_data ? `<img class="doc-stamp invoice-stamp" src="${esc(p.stamp_data)}" alt="">` : ""}
-<footer class="doc-foot"><span>${esc([m.supplier.name, p.ico && `${t.ico} ${p.ico}`, p.email, p.website].filter(Boolean).join(" · "))}</span></footer>
+<footer class="doc-foot"><span>${esc([m.supplier.name, p.ico && `${t.ico} ${p.ico}`, m.supplierEmail, p.website].filter(Boolean).join(" · "))}</span></footer>
 </article>`;
   };
 
   /* ---------- PDF ---------- */
-  downloadInvoicePdf = async function (id, download = true) {
-    const inv = typeof id === "object" ? id : state.invoices.find((x) => String(x.id) === String(id));
-    if (!inv) return;
-    const p = profileData();
-    if (download && !profileReady(p)) { askForProfile(); return; }
-    const rawItems = (await query("invoice_items")).filter((x) => String(x.invoice_id) === String(inv.id));
-    if (!window.jspdf?.jsPDF) await window.nacasLoadPdf?.().catch(() => {});
-    if (!window.jspdf?.jsPDF) {
-      if (download) { notify(state.locale === "CZ" ? "PDF modul se nenačetl. Použij tisk v prohlížeči." : "PDF modul sa nenačítal. Použi tlač v prehliadači."); window.print(); }
+  downloadInvoicePdf = async function (id, download = true, publicData = null) {
+    const inv = typeof id === "object" ? id : state.invoices.find(x=>String(x.id)===String(id));
+    if(!inv)return;
+    const owner=localKey("invoices");
+    const active=()=>publicData?isInvoiceRoute()&&invoiceRouteMatch()?.[1]===publicData.token:owner===localKey("invoices");
+    const p=publicData?publicData.profile:profileData();
+    if(!publicData&&!profileReady(p)){
+      if(download)askForProfile(false,inv.id);
       return;
     }
-    const m = model(inv, rawItems, p), { t } = m;
+    let rawItems;
+    try{rawItems=publicData?publicData.items:await invoiceLines(inv.id)}
+    catch{if(download&&active())lineLoadError();return}
+    if(!active())return;
+    if(!window.jspdf?.jsPDF||!window.NACAS_PDF_FONTS)await window.nacasLoadPdf?.().catch(()=>{});
+    if(!window.jspdf?.jsPDF){
+      if(download)notify(state.locale==="CZ"?"PDF se nepodařilo načíst. Zkontroluj připojení.":"PDF sa nepodarilo načítať. Skontroluj pripojenie.",5200);
+      return;
+    }
+    if(!active())return;
+    const m=model(inv,rawItems,publicData?p:null),{t}=m;
     const { jsPDF } = window.jspdf, pdf = new jsPDF({ unit: "mm", format: "a4", compress: true });
     const L = 20, R = 190, W = R - L, BOTTOM = 270;
     const ink = [17, 24, 39], ink2 = [55, 65, 81], muted = [107, 114, 128], rule = [229, 231, 235], soft = [248, 249, 251];
@@ -124,7 +137,30 @@ ${p.stamp_data ? `<img class="doc-stamp invoice-stamp" src="${esc(p.stamp_data)}
       try { const pr = pdf.getImageProperties(data), s = Math.min(maxW / pr.width, maxH / pr.height), w = pr.width * s; pdf.addImage(data, "PNG", alignRight ? x - w : x, y, w, pr.height * s); return pr.height * s; }
       catch (e) { console.error("pdf image", e); return 0; }
     };
-    const head2 = () => { text(m.supplier.name, L, 16, 8, true, { color: muted }); text(`${t.invoice} ${inv.number}`, R, 16, 8, true, { align: "right", color: muted }); hr(20); return 30; };
+    const widthOf=(s,size,bold=false)=>{
+      pdf.setFont(font,bold?"bold":"normal");pdf.setFontSize(size);
+      return pdf.getTextWidth(val(s));
+    };
+    const fitSize=(s,width,size,bold=false,min=7)=>Math.max(min,Math.min(size,size*width/Math.max(1,widthOf(s,size,bold))));
+    const short=(s,width,size,bold=false)=>{
+      const v=val(s);
+      if(widthOf(v,size,bold)<=width)return v;
+      let a=0,b=v.length;
+      while(a<b){
+        const mid=Math.ceil((a+b)/2);
+        if(widthOf(v.slice(0,mid)+"…",size,bold)<=width)a=mid;else b=mid-1;
+      }
+      return v.slice(0,a)+"…";
+    };
+    const wrapText=(s,width,size,bold=false)=>{
+      pdf.setFont(font,bold?"bold":"normal");pdf.setFontSize(size);
+      return pdf.splitTextToSize(val(s).replace(/\r\n?/g,"\n"),width-1);
+    };
+    const head2=()=>{
+      text(short(m.supplier.name,92,8,true),L,16,8,true,{color:muted});
+      text(short(`${t.invoice} ${inv.number}`,74,8,true),R,16,8,true,{align:"right",color:muted});
+      hr(20);return 30;
+    };
     const ensure = (y, h) => { if (y + h <= BOTTOM) return y; pdf.addPage(); return head2(); };
 
     // Štýl Moderná: modrý pás cez celú šírku hore.
@@ -133,12 +169,15 @@ ${p.stamp_data ? `<img class="doc-stamp invoice-stamp" src="${esc(p.stamp_data)}
     const logo = await imageToPng(p.logo_data, 1200, 500);
     const bounds = logoBounds(p);
     const logoHeight = image(logo, L, 16, bounds.width, bounds.height);
-    if (!logoHeight) text(m.supplier.name, L, 25, 14, true, { maxWidth: 100 });
+    const heading=logoHeight?[]:wrapText(m.supplier.name,92,14,true);
+    heading.slice(0,3).forEach((line,i)=>text(i===2&&heading.length>3?short(line+"…",92,14,true):line,L,24+i*6,14,true));
     text(t.invoice, R, 19, 9, false, { align: "right", color: muted });
-    text(inv.number, R, 28, 18, true, { align: "right", color: accent });
+    const nSize=fitSize(inv.number,69,18,true,10);
+    const nLines=widthOf(inv.number,nSize,true)<=70?[inv.number]:wrapText(inv.number,70,nSize,true);
+    nLines.forEach((line,i)=>text(line,R,28+i*6,nSize,true,{align:"right",color:accent}));
 
     // Dátumy v jednom riadku.
-    let y = Math.max(42, 16 + logoHeight + 8);
+    let y = Math.max(42, 16 + logoHeight + 8,32+6*Math.min(2,heading.length-1),36+6*(nLines.length-1));
     const ruled = m.style !== "minimal";
     if (ruled) hr(y);
     const colW = W / 4;
@@ -147,18 +186,27 @@ ${p.stamp_data ? `<img class="doc-stamp invoice-stamp" src="${esc(p.stamp_data)}
 
     // Dodávateľ a odberateľ.
     y += 10;
-    const party = (label, x0, d) => {
-      let yy = y;
-      text(label, x0, yy, 7.5, false, { color: muted }); yy += 6;
-      yy += text(d.name || "—", x0, yy, 10.5, true, { maxWidth: 78 }) * 4.6;
-      d.lines.forEach((l) => { yy += text(l, x0, yy, 8.5, false, { color: ink2, maxWidth: 78 }) * 4.1; });
-      if (d.contact) yy += text(d.contact, x0, yy, 8.5, false, { color: ink2, maxWidth: 78 }) * 4.1;
-      return yy;
+    const party=(label,d)=>{
+      const lines=[{s:label,size:7.5,color:muted}];
+      const add=(value,size,bold=false,color=ink2)=>wrapText(value,79,size,bold).forEach(s=>lines.push({s,size,bold,color}));
+      add(d.name||"—",10.5,true,ink);
+      d.lines.forEach(line=>add(line,8.5));
+      if(d.contact)add(d.contact,8.5);
+      return lines;
     };
-    y = Math.max(party(t.supplier, L, m.supplier), party(t.customer, L + W / 2 + 2, m.customer)) + 8;
-
-    // Položky.
-    const cols = { qty: 122, unit: 152, total: R };
+    const parties=[party(t.supplier,m.supplier),party(t.customer,m.customer)];
+    for(let i=0;i<Math.max(...parties.map(rows=>rows.length));i++){
+      y=ensure(y,6);
+      parties.forEach((rows,column)=>{
+        const row=rows[i];
+        if(row)text(row.s,L+column*87,y,row.size,row.bold,{color:row.color});
+      });
+      y+=i===0?6:4.7;
+    }
+    y+=8;
+    // Keep numbers in separate columns even for large invoices. Measure the
+    // description with the actual body font before deciding on a page break.
+    const cols={qty:114,unit:151,total:R};
     const tableHead = () => {
       text(t.description, L, y, 7.5, false, { color: muted });
       text(t.quantity, cols.qty, y, 7.5, false, { color: muted, align: "right" });
@@ -166,32 +214,48 @@ ${p.stamp_data ? `<img class="doc-stamp invoice-stamp" src="${esc(p.stamp_data)}
       text(t.lineTotal, cols.total, y, 7.5, false, { color: muted, align: "right" });
       y += 3; hr(y, L, R, m.style === "modern" ? accent : m.style === "minimal" ? rule : ink, 0.35); y += 6.5;
     };
-    y = ensure(y, 30); tableHead();
-    m.items.forEach((it) => {
-      const lines = pdf.splitTextToSize(val(it.description), 88);
-      const h = Math.max(9, lines.length * 4.2 + 4.8);
-      if (y + h > BOTTOM - 10) { pdf.addPage(); y = head2(); tableHead(); }
-      text(it.description, L, y, 9, false, { maxWidth: 88 });
-      text(it.quantity, cols.qty, y, 9, false, { align: "right", color: ink2 });
-      text(it.unitPrice, cols.unit, y, 9, false, { align: "right", color: ink2 });
-      text(it.total, cols.total, y, 9, true, { align: "right" });
-      y += h - 4.8 + 2.6; hr(y); y += 6.2;
+    y=ensure(y,26);tableHead();
+    const nextTable=()=>{pdf.addPage();y=head2();tableHead()};
+    m.items.forEach((it,index)=>{
+      const desc=wrapText(it.description,65,9);
+      const qtySize=fitSize(it.quantity,25,9);
+      const qty=widthOf(it.quantity,qtySize)<=25?[it.quantity]:wrapText(it.quantity,26,qtySize);
+      const length=Math.max(1,desc.length,qty.length);
+      const rowHeight=length*4.4+7;
+      const reserve=index===m.items.length-1?(m.vatRate?29:19):0;
+      if(y+rowHeight+reserve>BOTTOM&&rowHeight+reserve<BOTTOM-40&&y>40)nextTable();
+      let pos=0;
+      while(pos<length){
+        if(y+7>BOTTOM)nextTable();
+        const count=Math.min(length-pos,Math.max(1,Math.floor((BOTTOM-y-2)/4.4)));
+        if(pos===0){
+          text(it.unitPrice,cols.unit,y,fitSize(it.unitPrice,34,9),false,{align:"right",color:ink2});
+          text(it.total,cols.total,y,fitSize(it.total,36,9,true),true,{align:"right"});
+        }
+        for(let l=0;l<count;l++){
+          if(desc[pos])text(desc[pos],L,y,9);
+          if(qty[pos])text(qty[pos],cols.qty,y,qtySize,false,{align:"right",color:ink2});
+          pos++;y+=4.4;
+        }
+        if(pos<length)nextTable();
+      }
+      y+=1.2;hr(y);y+=6.2;
     });
 
     // Súčty vpravo.
-    y = ensure(y, 34);
-    const tx0 = 118;
+    y = ensure(y,m.vatRate?26:14);
+    const tx0 = 102;
     if (m.vatRate) {
       text(t.subtotal, tx0, y, 8.5, false, { color: muted }); text(m.subtotal, R, y, 9, false, { align: "right" }); y += 6;
       text(`${t.vat} ${m.vatRate} %`, tx0, y, 8.5, false, { color: muted }); text(m.vat, R, y, 9, false, { align: "right" }); y += 4;
       hr(y, tx0, R); y += 7;
     }
-    text(t.total, tx0, y, 10, true); text(m.total, R, y + 0.5, 15, true, { align: "right", color: accent }); y += 6;
+    text(t.total, tx0, y, 10, true); text(m.total, R, y + 0.5, fitSize(m.total,54,15,true), true, { align: "right", color: accent }); y += 6;
     if (m.noVatNote) { text(m.noVatNote, R, y + 1, 7.5, false, { align: "right", color: muted }); y += 5; }
     y += 8;
 
     // Platba: rámček so QR kódom a údajmi pre prevod.
-    const qrModel = m.qr ? await qrMatrix(inv) : null;
+    const qrModel = m.qr ? await qrMatrix(inv,p) : null;
     const boxH = qrModel ? 44 : 42;
     y = ensure(y, boxH + 4);
     if (m.style === "minimal") hr(y);
@@ -202,9 +266,9 @@ ${p.stamp_data ? `<img class="doc-stamp invoice-stamp" src="${esc(p.stamp_data)}
       drawPdfQr(pdf, qrModel, L + 6.5, y + 6.5, 28);
       text(m.qrName, L + 20.5, y + 40.5, 6.5, false, { align: "center", color: muted });
       ix = L + 44;
-    } else if (m.qr) notify(qrIssueText(qrLastIssue || paymentMeta(inv).code), 5600);
+    } else if (m.qr&&download) notify(qrIssueText(qrLastIssue || paymentMeta(inv,p).code), 5600);
     text(t.payment, ix, y + 9, 9.5, true);
-    const rows = [[t.iban, m.iban || "—"], [t.vs, inv.variable_symbol || inv.number], [t.due, m.dates[2][1]], [t.amount, m.total]];
+    const rows = [[t.iban, m.iban || "—"], [t.vs, m.symbol], [t.due, m.dates[2][1]], [t.amount, m.total]];
     rows.forEach(([k, v], i) => {
       const ry = y + 17 + i * 6;
       text(k, ix, ry, 8, false, { color: muted });
@@ -213,49 +277,75 @@ ${p.stamp_data ? `<img class="doc-stamp invoice-stamp" src="${esc(p.stamp_data)}
     y += boxH + 8;
 
     if (m.note) {
-      const lines = pdf.splitTextToSize(val(m.note), W);
-      y = ensure(y, 10 + lines.length * 4.2);
-      text(t.note, L, y, 7.5, false, { color: muted }); y += 5;
-      y += text(m.note, L, y, 9, false, { maxWidth: W, color: ink2 }) * 4.2 + 2;
+      const lines=wrapText(m.note,W,9);
+      y=ensure(y,Math.min(14,7+lines.length*4.2));
+      text(t.note,L,y,7.5,false,{color:muted});y+=5;
+      for(const line of lines){
+        y=ensure(y,4.2);
+        if(line)text(line,L,y,9,false,{color:ink2});
+        y+=4.2;
+      }
+      y+=2;
     }
-    const stamp = await imageToPng(p.stamp_data, 1000, 600);
-    if (stamp && y + 22 <= BOTTOM) image(stamp, R, y, 42, 22, true);
+    const stamp=await imageToPng(p.stamp_data,1000,600);
+    if(stamp){y=ensure(y,22);image(stamp,R,y,42,22,true)}
 
     // Pätička na každej strane.
     const pages = pdf.getNumberOfPages();
-    const foot = [m.supplier.name, p.ico && `${t.ico} ${p.ico}`, p.email || state.session?.user?.email, p.website].filter(Boolean).join("  ·  ");
+    const foot = [m.supplier.name, p.ico && `${t.ico} ${p.ico}`, m.supplierEmail, p.website].filter(Boolean).join("  ·  ");
     for (let n = 1; n <= pages; n++) {
       pdf.setPage(n); hr(282);
-      text(foot, L, 287, 7, false, { color: muted, maxWidth: 140 });
+      text(short(foot,140,7),L,287,7,false,{color:muted});
       text(`${t.page} ${n} / ${pages}`, R, 287, 7, false, { align: "right", color: muted });
     }
     pdf.setProperties({ title: `${t.invoice} ${plain(inv.number)}`, subject: `${t.invoice} ${plain(inv.number)} - ${plain(inv.customer)}`, author: plain(m.supplier.name), creator: "Načas" });
-    if (download) { pdf.save(`faktura-${plain(inv.number)}.pdf`); return; }
+    if(!active())return;
+    if(download){pdf.save(`faktura-${plain(inv.number).replace(/[^a-zA-Z0-9._-]+/g,"-")}.pdf`);return}
     return pdf.output("datauristring");
   };
 
   /* ---------- Povinné údaje dodávateľa ---------- */
   function profileReady(p = profileData()) {
-    return Boolean((p.company_name || p.full_name) && p.address && p.city && p.ico);
+    return [p.company_name || p.full_name,p.address,p.city,p.ico].every(x=>String(x||"").trim());
   }
-  function askForProfile() {
-    notify(state.locale === "CZ"
-      ? "Nejdřív doplň údaje své firmy: název, adresu a IČO. Bez nich faktura není platná."
-      : "Najprv doplň údaje svojej firmy: názov, adresu a IČO. Bez nich faktúra nie je platná.", 6000);
+  invoiceLogoUI.profileReady=profileReady;
+  function askForProfile(resume = false,invoiceId = null) {
     renderView("settings");
-    setTimeout(() => {
-      const form = document.getElementById("settingsForm");
-      const p = profileData();
-      const first = ["company_name", "address", "city", "ico"].find((n) => !(n === "company_name" ? p.company_name || p.full_name : p[n]));
-      const el = form?.elements[first];
-      ["company_name", "address", "city", "ico"].forEach((n) => { const e = form?.elements[n]; if (e && !(n === "company_name" ? p.company_name || p.full_name : p[n])) e.setAttribute("aria-invalid", "true"); });
-      el?.focus(); el?.scrollIntoView({ block: "center" });
-    }, 160);
+    const page=$(".app .page"),form=$("#settingsForm",page);
+    if(!form)return;
+    const cz=state.locale==="CZ";
+    form.dataset.forInvoice=resume?"new":"document";
+    if(invoiceId)form.dataset.returnInvoice=invoiceId;
+    const intro=$(".page-intro",page);
+    $("h1",intro).textContent=cz?"Údaje dodavatele":"Údaje dodávateľa";
+    if(!$("p",intro))intro.append(document.createElement("p"));
+    $("p",intro).textContent=cz
+      ? "Na faktuře potřebuješ název firmy, IČO, ulici a město. Údaje můžeš načíst podle IČO."
+      : "Na faktúre potrebuješ názov firmy, IČO, ulicu a mesto. Údaje môžeš načítať podľa IČO.";
+    $("#settings-tab-0",page)?.click();
+    $(".settings-nav",page)?.remove();
+    $(".settings-section",form)?.removeAttribute("role");
+    $(".settings-section",form)?.removeAttribute("aria-labelledby");
+    const grid=$(".settings-grid",form);
+    const ico=form.elements.ico;
+    const block=ico.closest("label")||ico.parentElement;
+    if(grid.contains(block))grid.prepend(block);
+    for(const name of ["company_name","ico","address","city"]){
+      const input=form.elements[name];
+      input.required=true;
+      input.pattern=".*\\S.*";
+      input.addEventListener("input",()=>input.removeAttribute("aria-invalid"));
+      input.addEventListener("invalid",()=>input.setAttribute("aria-invalid","true"));
+    }
+    const submit=$('button[type="submit"]',form);
+    if(resume)submit.setAttribute("aria-description",cz?"Po uložení se otevře nová faktura.":"Po uložení sa otvorí nová faktúra.");
+    window.scrollTo(0,0);
   }
+  invoiceLogoUI.askForProfile=askForProfile;
   if (typeof openDialog === "function") {
     const baseOpen = openDialog;
     openDialog = async function (id = null) {
-      if (!id && !profileReady()) { askForProfile(); return; }
+      if (!id && !profileReady()) { askForProfile(true); return; }
       return baseOpen.apply(this, arguments);
     };
   }
@@ -268,16 +358,19 @@ ${p.stamp_data ? `<img class="doc-stamp invoice-stamp" src="${esc(p.stamp_data)}
   const txs = ([sk, cs]) => (state.locale === "CZ" ? cs : sk);
   function sampleInvoice() {
     const cz = domesticCurrency() === "CZK";
-    const price = cz ? 31000 : 1240, due = new Date(Date.now() + 14 * 864e5).toISOString().slice(0, 10);
+    const dueDate=new Date(today()+"T12:00:00");dueDate.setDate(dueDate.getDate()+14);
+    const price = cz ? 31000 : 1240, due = dateInput(dueDate), sampleNumber=today().slice(0,4)+"0001";
     const profile = profileData();
-    const sample = { id: "sample", number: "20260001", variable_symbol: "20260001", customer: txs(["Ukážkový odberateľ s.r.o.", "Ukázkový odběratel s.r.o."]), issued_on: today(), delivered_on: today(), due_on: due, currency: cz ? "CZK" : "EUR", subtotal: price, vat_rate: 0, vat_amount: 0, amount: price, iban: profile.iban || "", qr_enabled: true, status: "waiting" };
+    const sample = { id: "sample", number: sampleNumber, variable_symbol: sampleNumber, customer: txs(["Ukážkový odberateľ s.r.o.", "Ukázkový odběratel s.r.o."]), issued_on: today(), delivered_on: today(), due_on: due, currency: cz ? "CZK" : "EUR", subtotal: price, vat_rate: 0, vat_amount: 0, amount: price, iban: profile.iban || "", qr_enabled: true, status: "waiting" };
     const items = [{ description: txs(["Návrh vizuálnej identity", "Návrh vizuální identity"]), quantity: 1, unit: "ks", unit_price: price, total: price }];
     return {sample,items};
   }
   async function templatePreviews(force = false) {
     const opts = $$(".tpl-option");
     if (!opts.length || (!force && opts[0].querySelector(".tpl-preview"))) return;
-    const profile = profileData(), {sample,items} = sampleInvoice();
+    const profile = {...profileData()}, {sample,items} = sampleInvoice();
+    const form=$("#settingsForm");
+    if(form?.dataset.dirty)Object.assign(profile,Object.fromEntries([...new FormData(form)].filter(([k,v])=>k&&typeof v==="string")));
     opts[0].parentElement.classList.add("tpl-strip");
     opts.forEach((label) => {
       const value = label.querySelector("input")?.value || "classic";
@@ -298,7 +391,7 @@ ${p.stamp_data ? `<img class="doc-stamp invoice-stamp" src="${esc(p.stamp_data)}
     fitPreviews();
     let src = "";
     try { if (sample.iban) src = await qrData(sample); } catch (e) {}
-    $$(".tpl-preview .doc-qr").forEach((q) => {
+    opts.map(opt=>$(".tpl-preview .doc-qr",opt)).filter(q=>q?.isConnected&&!$("img,i",q)).forEach((q) => {
       if (src) { const img = document.createElement("img"); img.src = src; img.alt = ""; q.prepend(img); }
       else { const ph = document.createElement("i"); ph.className = "doc-qr-ph"; q.prepend(ph); }
     });

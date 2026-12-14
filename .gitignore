@@ -20,6 +20,7 @@ work/*
 !work/app-surfaces.css
 !work/app-ux.js
 !work/app-flow.js
+!work/account.js
 !work/invoice-doc.js
 !work/logo-library.js
 !work/overview.js
@@ -38,3 +39,5 @@ outputs/faktury-dashboard-remap.html
 outputs/assets/fonts/
 supabase/.temp/
 dist/
+__pycache__/
+*.pyc

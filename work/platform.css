@@ -125,3 +125,293 @@ html body #app .finance-summary dt{font-size:14px!important}
  html body #app .finance-summary dt{font-size:14px!important;text-align:start!important}
  html body #app .finance-summary .mixed-total{gap:4px 12px}
 }
+
+/* Prvý doklad. Zobrazíme iba krok, ktorý používateľ ešte potrebuje. */
+html body #app .first-invoice {
+  padding:clamp(28px,5vw,68px) clamp(22px,6vw,88px);
+  display:flex;align-items:center;gap:clamp(28px,4.2vw,64px);
+  justify-content:center;margin:0 0 20px;
+}
+#app .first-invoice h2{margin:0;font:650 clamp(22px,2.2vw,30px)/1.16 var(--font-body);letter-spacing:-.03em}
+#app .first-page{width:128px;flex:none}
+#app .first-page svg{width:100%;display:block}
+#app .first-invoice p{font-size:16px;line-height:1.55;max-width:39ch;color:var(--secondary);margin:10px 0 24px;text-wrap:pretty}
+#app .first-invoice .btn{min-height:44px}
+html body #app #settingsForm[data-for-invoice] .settings-section~.settings-section,
+html body #app #settingsForm[data-for-invoice] label:has(:is([name=full_name],[name=phone],[name=website])){display:none!important}
+html body #app #settingsForm[data-for-invoice] .settings-grid label:has([name=ico]){grid-column:1/-1}
+html body #app #settingsForm[data-for-invoice] .settings-grid label:has([name=ico])>div{max-width:500px}
+html body #app #settingsForm[data-for-invoice] .settings-grid label:has([name=company_name]){grid-column:1/-1}
+html body #app .page[data-kind=items]:has(.pro-empty) .page-intro p,
+html body #app .page[data-kind=clients]:has(.pro-empty) .page-intro p{display:none!important}
+@media(max-width:620px){
+ html body #app .first-invoice{flex-direction:column;gap:17px;text-align:center;padding:32px clamp(18px,7vw,34px)}
+ #app .first-page{width:94px}
+ #app .first-invoice p{text-wrap:balance}
+ #app .first-invoice .btn{width:100%}
+}
+
+/* Názvy, menu a sumy aj na úzkom displeji. */
+#app :is(.main,.page,.side-bottom,.user-row,.user-row>div,.data-grid,.data-card,.detail-title,.detail-title p,.client-row,.invoice-detail-grid,.invoice-detail-grid>section){min-width:0}
+#app .user-row :is(strong,small){display:block;max-width:100%;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+#app .user-row :is(button,.avatar){flex:none}
+#app :is(.data-card,.detail-title,.client-row,.pro-summary,.finance-summary,.detail-side){overflow-wrap:anywhere}
+#app .data-card strong{min-width:0;white-space:normal}
+html body #app .invoice-table td .table-link{width:auto!important;min-width:0!important;max-width:100%!important;text-align:left!important}
+html body #app .pro-summary .mixed-total{font:inherit;min-width:0;max-width:100%;color:inherit;line-height:1.2}
+html body #app .pro-summary .mixed-total b{font:inherit;min-width:0;letter-spacing:inherit}
+html body #app .pro-summary .mixed-total span{min-width:0;white-space:normal}
+html body #app .pro-summary button>strong{white-space:normal!important;text-align:start}
+html body #app .pro-summary .pro-stat.is-late>strong{color:#b32a24}
+html body #app .pro-summary button:not(.pro-stat.is-late)>strong{color:var(--primary)}
+html body #app .invoice-scope:not([hidden]){display:flex;align-items:center;justify-content:space-between;flex-wrap:wrap;gap:2px 12px;margin:0 20px 12px;line-height:1.35;font-size:15px;overflow-wrap:anywhere}
+#app .invoice-scope button{flex:none;padding:6px 0}
+#app .filter-empty:not([hidden]){text-align:center;padding:28px 16px}
+#app .filter-empty p{margin:0 0 8px;color:var(--secondary);font-size:16px}
+html body #app .panel-head.pro-tools-only .table-tools{min-width:0;margin-inline:0!important}
+html body #app .panel-head.pro-tools-only .table-tools input{min-width:0;max-width:100%}
+html body #app .app-data-panel:has(.export-pop:not([hidden])){overflow:visible!important}
+html body #app .export-menu .export-toggle{min-width:40px;gap:7px;align-items:center;justify-content:center;display:flex}
+html body #app .export-menu svg{width:18px;height:18px}
+html body #app .export-pop[hidden],html body #app .action-menu[hidden],html body #app .invoice-scope[hidden],
+html body #app .filter-empty[hidden],html body #invoiceForm .cust-pop[hidden]{display:none!important}
+html body #app .action-menu{max-height:min(65dvh,336px);overflow-y:auto;overscroll-behavior:contain}
+html body #app :is(.export-item,.action-item):is(:hover,:focus-visible),html body #invoiceForm .cust-pop button[aria-selected=true]{background:#edf3fc}
+html body #invoiceForm .cust-pop button{overflow-wrap:anywhere;white-space:normal!important;min-height:44px!important}
+html body #invoiceForm .cust-pop :is(strong,small){max-width:100%}
+@media(min-width:960px){
+ html body #app .invoice-table td .table-link{white-space:normal!important;overflow-wrap:anywhere}
+}
+@media(max-width:959px){
+ html body :is(#app,#auth) :is(input,textarea,select){font-size:16px!important}
+ html body #app .invoice-scope:not([hidden]){margin:0 16px 10px}
+ html body #app .export-menu .export-toggle{width:44px!important;height:44px!important;padding:0!important}
+ html body #app .export-menu .export-toggle>span:not(.ui-icon){display:none}
+ html body #app :is(.export-item,.action-item){min-height:44px;font-size:16px}
+ html body #app .action-more .action-menu{inset-inline:auto 0!important;min-width:0!important;width:min(280px,calc(100vw - 32px))!important}
+ html body #app .table-tools input{height:44px!important}
+ html body #app .pro-stat .mixed-total b~span{font-size:12px;line-height:1.3}
+}
+/* Doklad musí uniesť aj dlhé názvy a čísla bez medzier. A4 náhľady sa škálujú samostatne. */
+.invoice-paper.doc{overflow-wrap:anywhere;min-width:0}
+.invoice-paper.doc :is(.doc-head,.doc-title,.doc-dates,.doc-parties,.doc-pay,.doc-totals)>*{min-width:0}
+.invoice-paper.doc .doc-qr{width:144px!important;max-width:100%;text-align:center}
+.invoice-paper.doc .doc-qr img{width:124px!important;height:auto!important;max-width:100%}
+.invoice-paper.doc:not(.doc-a4) .doc-items{table-layout:fixed}
+.invoice-paper.doc:not(.doc-a4) .doc-items :is(td,th){white-space:normal;overflow-wrap:anywhere;min-width:0}
+@media(min-width:641px){
+ .invoice-paper.doc:not(.doc-a4) .doc-items th:first-child{width:37%}
+ .invoice-paper.doc:not(.doc-a4) .doc-items th:nth-child(2){width:18%}
+ .invoice-paper.doc:not(.doc-a4) .doc-items th:nth-child(3){width:22%}
+}
+@media(max-width:640px){
+ .invoice-paper.doc:not(.doc-a4) .doc-items,.invoice-paper.doc:not(.doc-a4) .doc-items tbody{display:block;width:100%}
+ .invoice-paper.doc:not(.doc-a4) .doc-items tr{grid-template-columns:minmax(0,1fr) minmax(0,max-content)}
+ .invoice-paper.doc:not(.doc-a4) .doc-pay-info{width:100%}
+ .invoice-paper.doc:not(.doc-a4) :is(.doc-totals,.doc-pay-info dl)>div{gap:10px;flex-wrap:wrap}
+ .invoice-paper.doc:not(.doc-a4) :is(.doc-totals,.doc-pay-info dl)>div :last-child{margin-left:auto;max-width:100%}
+ .invoice-paper.doc:not(.doc-a4) .doc-pay-info dd{white-space:normal}
+}
+
+/* Upozornenia nezakrývajú navigáciu ani tlačidlo uloženia. */
+html body #app #networkStatus:not([hidden]){
+ position:relative;grid-column:1/-1;inset:auto;z-index:3;transform:none;width:auto;min-height:0;
+ display:flex;align-items:center;justify-content:center;flex-wrap:wrap;gap:4px 12px;padding:8px 18px;
+ border:0;border-bottom:1px solid #d5dfea;border-radius:0;background:#e6eefb;box-shadow:none;
+ color:#344767;font-size:14px;font-weight:510;
+}
+#networkStatus button{border:0;background:none;color:#104ea8;padding:4px 0;cursor:pointer;font:630 14px/1.35 var(--font-body)}
+.undo-toast span,.draft-bar span{min-width:0;overflow-wrap:anywhere;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden}
+.undo-toast button,.draft-bar button{flex:none}
+.undo-toast:not(.show){visibility:hidden}
+.undo-toast{max-width:min(94vw,560px)}
+@media(max-width:959px){
+ .undo-toast{bottom:calc(80px + env(safe-area-inset-bottom));width:calc(100% - 24px);justify-content:space-between}
+ .undo-toast button{min-height:40px}
+ .draft-bar{flex-wrap:wrap;gap:4px 16px}
+ .draft-bar span{flex-basis:100%}
+ .draft-bar button{min-height:36px}
+}
+
+html body #auth [hidden],html body #auth[data-recovery=true] :is(#authForm,.auth-tabs,#googleAuth,#forgotPassword,.auth-divider,.auth-locale,[data-back]){display:none!important}
+#auth .password-input{display:block;position:relative;width:100%}
+html body #auth .password-input input{padding-right:46px!important;margin-block:0!important}
+html body #auth .reveal-password{position:absolute;inset:auto 2px 50% auto;transform:translateY(50%);height:44px;width:44px;display:grid;place-items:center;cursor:pointer;background:none;color:#535f75;border:0}
+#auth #authMessage{color:#ae261d;font:510 15px/1.45 var(--font-body);margin:12px 0;text-align:left}
+#auth #authMessage[data-success=true]{color:#166646}
+#auth #authDescription{overflow-wrap:anywhere}
+#auth .auth-form[aria-busy=true]{cursor:progress}
+#auth .auth-card:has(.auth-form[aria-busy=true]) :is(.auth-tabs,.auth-locale,#googleAuth,#forgotPassword){pointer-events:none;opacity:.65}
+
+html body #auth .password-input input{width:100%!important;max-width:none!important}
+#auth .password-input .reveal-password:hover{color:#145ac2}
+html body #dialog :is(#reminderForm,#invoiceForm) .field:not(:has(.field-checkbox))>label{display:flex;flex-direction:column;gap:6px;min-width:0}
+html body #dialog :is(#reminderForm,#invoiceForm) .field:not(:has(.field-checkbox))>label>:is(input,textarea,select){margin-top:0!important;width:100%;min-height:42px}
+#dialog #reminderForm textarea{line-height:1.55;min-height:clamp(170px,30dvh,310px)}
+html body #dialog .dialog:has(#reminderForm) .dialog-head>div h2{margin-bottom:0!important}
+html body #dialog .dialog:has(#reminderForm) .dialog-head>div{align-self:center}
+#dialog .link-dialog input{width:100%;margin-top:9px}
+html body #dialog .link-dialog{height:auto!important;max-width:530px!important;padding-bottom:24px}
+@media(max-width:959px){
+ html body #app .invoice-table tbody tr[data-long-number]{
+   grid-template-columns:minmax(0,1fr) max-content!important;
+   grid-template-areas:"cust amt" "num status" "due status"!important;
+ }
+ html body #app .invoice-table tbody tr[data-long-number] td:first-child .table-link{white-space:normal!important;overflow-wrap:anywhere;line-height:1.28!important}
+}
+@media(max-width:369px){
+ html body #app .invoice-table tbody tr:not(:has(.data-empty)){
+   grid-template-columns:minmax(0,1fr) max-content!important;
+   grid-template-areas:"cust amt" "num status" "due status"!important;
+ }
+ html body #app .invoice-table tbody tr td:nth-child(3):before{content:"do "!important}
+}
+/* Samostatný dokument, ktorý klient otvorí z odkazu. */
+html body #publicInvoice:not(.hidden){background:#f2f4f8!important;display:flex!important;flex-direction:column;align-items:center;width:100%;min-height:100dvh;color:#182135}
+html body #publicInvoice .contact-nav{max-width:858px;padding:24px;min-height:0;width:100%;margin:0 auto;border:0;background:none;display:flex}
+#publicInvoice .v5-brand img{display:block;width:110px;height:auto}
+#publicInvoice .public-invoice-main{width:min(858px,100%);padding:0 24px;margin:0 auto;min-width:0}
+#publicInvoiceBody{width:100%;min-width:0}
+#publicInvoice .shared-tools{display:flex;justify-content:space-between;align-items:center;gap:14px;flex-wrap:wrap;margin:8px 0 20px}
+#publicInvoice h1{font:650 clamp(20px,3vw,26px)/1.24 var(--font-body);letter-spacing:-.03em;overflow-wrap:anywhere;margin:0}
+#publicInvoice .public-invoice-status{font:530 18px/1.5 var(--font-body);margin:32px 0}
+#publicInvoice [data-public-pdf]{display:inline-flex;gap:8px;align-items:center;min-height:42px;padding:8px 15px;border:0;color:white;background:#1261d6;font:580 15px/1 var(--font-body);border-radius:var(--radius-control)}
+#publicInvoice [data-public-pdf] svg{width:18px;height:18px}
+#publicInvoice .contact-footer{display:block;margin:28px auto;font:500 14px/1.4 var(--font-body);padding:0;color:#606878}
+@media(max-width:620px){
+ html body #publicInvoice .contact-nav,#publicInvoice .public-invoice-main{padding-inline:14px}
+ #publicInvoice .shared-tools{margin:0 0 16px}
+ #publicInvoice [data-public-pdf]{min-height:44px}
+}
+@media print{
+ html body #publicInvoice :is(.shared-tools,.contact-nav,.contact-footer){display:none!important}
+ html body #publicInvoice:not(.hidden){background:white!important}
+ #publicInvoice .public-invoice-main{width:100%;padding:0}
+}
+
+/* Adresár aj cenník používajú spoločné riadky, hľadanie a akcie. */
+html body #app .records-directory{container-type:inline-size;padding:0!important;overflow:hidden}
+html body #app .records-directory :is(.client-list,.data-grid){padding:0!important;margin:0!important;display:block!important}
+#app .record-tools{padding:18px 22px 14px;display:flex}
+html body #app .record-search{width:min(360px,100%);height:40px;padding:0 14px;font:470 15px var(--font-body);color:var(--primary);background:#f2f4f7;border:1px solid transparent;border-radius:10px}
+html body #app .record-search:focus,html body #app .table-tools input:focus{border-color:#5790ea!important;background:white!important}
+html body #app .records-directory :is(.client-row,.data-card){
+  display:grid!important;grid-template-columns:minmax(0,1.15fr) minmax(0,1fr) max-content;
+  align-items:center;gap:14px 20px;margin:0!important;padding:20px 22px!important;
+  background:none!important;border-radius:0!important;border:none!important;border-top:1px solid var(--separator)!important;box-shadow:none!important;
+}
+html body #app .records-directory .data-card{grid-template-columns:minmax(0,1fr) auto max-content;padding-block:12px!important}
+html body #app .records-directory .data-card>p{margin:0;color:#46536d;font:530 15px/1.35 var(--font-body)}
+html body #app .records-directory :is(.client-row,.data-card,.filter-empty)[hidden]{display:none!important}
+#app .records-directory .client-row-main{padding:0;min-width:0}
+html body #app .records-directory :is(.client-row-main,.data-card)>strong{font-size:16px!important;line-height:1.26;letter-spacing:-.01em;overflow-wrap:anywhere;white-space:normal;margin:0!important}
+html body #app .records-directory .client-row-main :is(span,small,p){font-size:14px;line-height:1.4;margin:0;color:var(--secondary);overflow-wrap:anywhere;white-space:normal}
+#app .client-row-main>p{display:-webkit-box;-webkit-line-clamp:3;-webkit-box-orient:vertical;overflow:hidden}
+html body #app .records-directory .client-stats{margin:0;padding:0;font:500 14px/1.5 var(--font-body);color:#4b566c}
+#app .records-directory .client-stats .client-due{margin-top:4px}
+#app .records-directory .client-stats .mixed-total b{white-space:normal}
+html body #app .records-directory :is(.client-row-actions,.card-actions){display:flex!important;position:static;align-items:center!important;flex-wrap:nowrap;gap:6px!important;padding:0!important;margin:0!important}
+html body #app .records-directory :is(.client-row-actions,.card-actions) .record-icon{
+ flex:none;display:inline-grid;place-items:center;min-width:36px;width:36px;height:38px;border:0;border-radius:var(--radius-control)!important;
+ background:transparent!important;color:#506077;cursor:pointer;margin:0;padding:0
+}
+#app .records-directory .record-icon .ui-icon,#app .records-directory .record-icon svg{width:19px;height:19px}
+html body #app .records-directory .record-icon:is(:hover,:focus-visible){color:#145ac2!important;background:#ebf3ff!important}
+html body #app .records-directory .record-icon.danger:is(:hover,:focus-visible){color:#b42b20!important;background:#fdecea!important}
+html body #app .records-directory .client-row-actions .btn{min-height:38px!important;padding-inline:12px!important;font-weight:580!important}
+html body #app .records-directory .client-row-actions .btn-primary{background:#e8f1ff!important;color:#1255b3!important;border-color:transparent!important}
+html body #app .records-directory .client-row-actions .btn-primary:hover{background:#dceaff!important}
+@container(max-width:930px){
+ html body #app .records-directory .client-row{grid-template-columns:minmax(0,1fr) max-content;gap:9px 16px}
+ html body #app .records-directory .client-row-actions{grid-column:2;grid-row:1/3}
+}
+@container(max-width:680px){
+ #app .record-tools{padding:16px}
+ html body #app .records-directory .client-row{grid-template-columns:minmax(0,1fr);gap:10px;padding:18px 16px!important}
+ html body #app .records-directory .client-row-actions{grid-column:auto;grid-row:auto}
+ html body #app .records-directory .client-row-actions .btn{min-height:42px!important;padding-inline:10px!important;font-size:14px!important}
+ html body #app .records-directory :is(.card-actions,.client-row-actions) .record-icon{height:42px;width:40px;min-width:40px}
+ html body #app .records-directory .client-row-actions .record-icon:not(.danger){margin-left:auto!important}
+ html body #app .records-directory .data-card{grid-template-columns:minmax(0,1fr) max-content;padding:14px 16px!important;gap:5px 12px}
+ html body #app .records-directory .data-card .card-actions{grid-column:2;grid-row:1/3}
+ html body #app .records-directory .data-card p{font-size:14px}
+}
+@container(max-width:340px){
+ html body #app .records-directory .client-row-actions{gap:3px!important}
+ html body #app .records-directory .client-row-actions .btn{font-size:13px!important;padding-inline:7px!important}
+ html body #app .records-directory .client-row-actions .record-icon{min-width:35px;width:35px}
+}
+html body #app .finance-row-actions{margin:0;padding:0 4px;gap:14px}
+html body #app .finance-row-actions button{margin:0!important}
+html body #dialog .item-dialog .form-grid{grid-template-columns:repeat(2,minmax(0,1fr));gap:16px 12px}
+#dialog .item-dialog .field.full{grid-column:1/-1}
+#dialog .catalog-quote{grid-column:1/-1;display:flex;align-items:center;gap:4px 12px;flex-wrap:wrap;font-size:14px;line-height:1.4;color:#495672}
+#dialog .catalog-quote button{color:#145ac2;padding:4px 0;font-weight:600}
+#app .ico-note:not(:empty),#dialog .ico-note:not(:empty){margin:5px 0 0;line-height:1.45}
+@media(max-width:959px){
+ html body #app .record-search{width:100%;height:44px;font-size:16px}
+}
+
+/* The company form has a single save action for all three tabs. */
+html body #app .page[data-kind=settings] .page-intro{margin-bottom:20px!important}
+html body #app .page[data-kind=settings] .app-data-panel{overflow:visible!important}
+html body #app .settings-nav{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));align-items:center;width:min(100%,395px);margin:0 0 20px;gap:3px;padding:3px;background:#e8ebf1;border-radius:calc(var(--radius-control) + 3px)}
+html body #app .settings-nav button{border:0;background:transparent;color:#4b586e;min-width:0;height:34px;padding:0 8px;font-size:14px;font-weight:580;border-radius:var(--radius-control)}
+html body #app .settings-nav button[aria-selected=true]{background:white;box-shadow:0 1px 3px #1621361c,0 0 0 1px #11192f09;color:var(--primary)}
+html body #app #settingsForm{padding:clamp(16px,2.1vw,30px)!important;width:100%;margin:0;max-width:none;gap:24px!important;display:grid;grid-template-columns:minmax(0,1fr)}
+html body #app #settingsForm .settings-section{min-width:0;gap:20px!important;padding:0!important;margin:0!important;border:none!important}
+html body #app #settingsForm .settings-section[hidden],
+html body #app #settingsForm .asset-preview[hidden],
+html body #app #settingsForm:not([data-dirty]) .settings-actions .btn-light,
+html body #app #settingsForm:not([data-dirty]):has(#settings-panel-1:not([hidden])) .settings-actions{display:none!important}
+html body #app #settingsForm .settings-section h2{margin:0!important}
+html body #app #settingsForm .settings-grid{gap:16px!important;max-width:none}
+html body #app #settingsForm .settings-grid label{min-width:0}
+html body #app #settingsForm input{scroll-margin-block:110px 160px}
+html body #app #settingsForm .settings-actions{display:flex;align-items:center;justify-content:flex-end;gap:10px;padding-block:16px;background:#fff;border-top:1px solid var(--separator);margin-bottom:-12px}
+html body #app #settingsForm[data-dirty] .settings-actions{position:sticky;bottom:0;z-index:4}
+html body #app #settingsForm .asset-preview{display:flex;flex-wrap:wrap;align-items:center;gap:18px}
+html body #app #settingsForm .asset-preview img{max-width:180px;max-height:105px;object-fit:contain}
+html body #app #settingsForm .tpl-option:focus-within{outline:2px solid var(--tint);outline-offset:3px}
+html body #app #settingsForm .tpl-option.is-active{border-color:var(--tint)!important;box-shadow:inset 0 0 0 1px var(--tint)!important}
+html body #app .user-row [role=button]:focus-visible{outline:2px solid var(--tint);outline-offset:4px;border-radius:4px}
+html body #app .user-row button[data-logout]{display:grid;place-items:center;padding:0!important;color:var(--secondary);flex:none}
+@media(max-width:959px){
+ html body #app .settings-nav{width:100%;max-width:460px;margin-bottom:16px}
+ html body #app .settings-nav button{height:38px;font-size:15px}
+ html body #app #settingsForm[data-dirty] .settings-actions{bottom:calc(67px + env(safe-area-inset-bottom))}
+ html body #app #settingsForm .settings-actions{padding-block:12px}
+ html body #app #settingsForm .settings-actions .btn{flex:1;padding:0 6px!important;font-size:14px!important;min-height:44px}
+}
+@media(max-width:359px){
+ html body #app #settingsForm .settings-actions .btn{font-size:13px!important}
+}
+
+html body #app #recurringPanel[hidden]{display:none!important}
+html body #app #recurringPanel{padding:20px 24px!important;margin-block:20px}
+html body #app #recurringPanel h2{margin:0 0 4px!important}
+#recurringRows{list-style:none;padding:0;margin:0}
+#recurringRows li{padding:14px 0;display:grid;grid-template-columns:minmax(0,1fr) max-content max-content;gap:8px 24px;align-items:center}
+#recurringRows li+li{border-top:1px solid var(--separator)}
+#recurringRows li:last-child{padding-bottom:0}
+#recurringRows li div{display:grid;gap:4px;overflow-wrap:anywhere}
+#recurringRows .repeat-source{justify-self:start;max-width:100%;margin:0;padding:0;background:none;color:var(--primary);font-weight:620;font-size:16px;border:0;text-align:left;overflow-wrap:anywhere}
+#recurringRows .repeat-source:hover{color:var(--tint)}
+#recurringRows span,#recurringRows time{font-size:14px;color:var(--secondary)}
+#recurringRows .btn-light{color:var(--tint)}
+@media(max-width:620px){
+ html body #app #recurringPanel{padding:16px!important}
+ #recurringRows li{grid-template-columns:minmax(0,1fr) max-content;gap:8px 10px}
+ #recurringRows li div{grid-column:1/-1}
+}
+html body #publicInvoice .contact-nav{align-items:center;justify-content:space-between;gap:12px}
+#publicInvoice .shared-tools{position:absolute;height:1px;width:1px;overflow:hidden;clip-path:inset(50%);white-space:nowrap;margin:0}
+html body #app #settingsForm .stamp-upload{justify-self:start;align-self:center}
+html body #app #settingsForm input[name=stamp_file][hidden]{display:none!important}
+html body #app #settingsForm label:has([name=stamp_file]){gap:4px}
+html body #app .client-chart[hidden]{display:none!important}
+html body #app .insight-body:has(.client-chart[hidden]){grid-template-columns:1fr!important}
+html body #app .insight-body:has(.client-chart[hidden]) .month-chart{padding-right:0!important;border:none!important}
+html body #app #recurringRows .repeat-source{min-height:0!important;height:auto!important;line-height:1.4;padding:0!important}
+html body #auth .auth-divider,html body #auth .auth-divider span{color:#626d80!important}
+html body :is(#app,#publicInvoice,#dialog,dialog) .doc-style-modern .doc-pay-info :is(h3,dt){color:#555f72!important}
