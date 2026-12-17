@@ -2,32 +2,32 @@
 <urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9" xmlns:xhtml="http://www.w3.org/1999/xhtml">
   <url>
     <loc>https://nacas.pages.dev/</loc>
-    <lastmod>2026-12-14</lastmod>
+    <lastmod>2026-12-17</lastmod>
     <xhtml:link rel="alternate" hreflang="cs" href="https://nacas.pages.dev/"/>
     <xhtml:link rel="alternate" hreflang="sk" href="https://nacas.pages.dev/sk/"/>
     <xhtml:link rel="alternate" hreflang="x-default" href="https://nacas.pages.dev/"/>
   </url>
   <url>
     <loc>https://nacas.pages.dev/sk/</loc>
-    <lastmod>2026-12-14</lastmod>
+    <lastmod>2026-12-17</lastmod>
     <xhtml:link rel="alternate" hreflang="cs" href="https://nacas.pages.dev/"/>
     <xhtml:link rel="alternate" hreflang="sk" href="https://nacas.pages.dev/sk/"/>
     <xhtml:link rel="alternate" hreflang="x-default" href="https://nacas.pages.dev/"/>
   </url>
   <url>
     <loc>https://nacas.pages.dev/qr-platba/</loc>
-    <lastmod>2026-12-14</lastmod>
+    <lastmod>2026-12-17</lastmod>
   </url>
   <url>
     <loc>https://nacas.pages.dev/vzor-faktury/</loc>
-    <lastmod>2026-12-14</lastmod>
+    <lastmod>2026-12-17</lastmod>
   </url>
   <url>
     <loc>https://nacas.pages.dev/sk/qr-platba/</loc>
-    <lastmod>2026-12-14</lastmod>
+    <lastmod>2026-12-17</lastmod>
   </url>
   <url>
     <loc>https://nacas.pages.dev/sk/vzor-faktury/</loc>
-    <lastmod>2026-12-14</lastmod>
+    <lastmod>2026-12-17</lastmod>
   </url>
 </urlset>

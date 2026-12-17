@@ -246,7 +246,7 @@ async function initAccount(){
       if(state.session?.user.id!==session.user.id||recoveryActive||signingOut)return;
       if(changed&&event==="SIGNED_IN"&&authForm.dataset.submitting!=="true"&&app.classList.contains("hidden")&&!isContactRoute()&&!isInvoiceRoute()){
         show(app);loadData();
-      }else if(navigator.onLine)flushOutbox();
+      }else if(navigator.onLine&&!desk.checking()&&!app.classList.contains("hidden"))flushOutbox();
     },0);
   });
   try{

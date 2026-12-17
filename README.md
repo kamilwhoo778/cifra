@@ -1,12 +1,14 @@
 # Načas
 
+**Verzia 1.1.0** · [Nasadenie nových dokladov, synchronizácie, 2FA a plánovača](NASADENIE-1.1.md)
+
 Webová aplikácia pre vystavovanie faktúr v Česku a na Slovensku. Podporuje firemné profily, klientov, uložené položky, EUR/CZK, DPH, PDF, českú QR Platbu, slovenský PAY by square, export a synchronizáciu cez Supabase.
 
 ## Aktualizácia existujúcej aplikácie
 
 Obsah archívu vlož do koreňa repozitára vrátane priečinkov `work/`, `functions/`, `assets/` a `supabase/`. Projekt zostaví Cloudflare Pages príkazom `npm run build` do priečinka `dist`. Použi Node.js 24.
 
-**Supabase sa aktualizuje samostatne.** V SQL Editore spusti chýbajúce migrácie podľa dátumu. Ak máš verziu s galériou log z 13. decembra, stačí [20261214_invoice_consistency.sql](supabase/migrations/20261214_invoice_consistency.sql). Pre staršiu verziu doplň najskôr aj [20261213_invoice_logos.sql](supabase/migrations/20261213_invoice_logos.sql) a prípadné staršie chýbajúce migrácie. Potom skontroluj nasadenie funkcie `send-reminder` podľa [EMAIL.md](EMAIL.md).
+**Supabase sa aktualizuje samostatne.** Po migráciách [20261214_invoice_consistency.sql](supabase/migrations/20261214_invoice_consistency.sql) a [20261214_lock_handle_new_user.sql](supabase/migrations/20261214_lock_handle_new_user.sql) aplikuj [20261217_books.sql](supabase/migrations/20261217_books.sql). Pri staršej verzii postupuj podľa [návodu k verzii 1.1](NASADENIE-1.1.md).
 
 [Zmeny v aplikácii a výsledky testovania](AUDIT.md)
 

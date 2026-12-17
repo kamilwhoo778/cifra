@@ -1,0 +1,143 @@
+/* Document library. The same hierarchy scales from compact iPhone to a desktop split view. */
+:root{--nc-bg:#f3f4f8;--nc-surface:#fff;--nc-input:#eff1f5;--nc-ink:#141722;--nc-dim:#626776;--nc-line:#e4e6ed;--nc-accent:#155bd6;--nc-green:#087659;--nc-red:#ba3639;--nc-hit:#e7efff;--nc-primary:#155ade}
+html[data-nc-theme=dark]{color-scheme:dark;--nc-bg:#101114;--nc-surface:#1e2025;--nc-input:#2c2e35;--nc-ink:#f6f7fa;--nc-dim:#b0b4c1;--nc-line:#363940;--nc-accent:#7cb2ff;--nc-green:#61dab1;--nc-red:#ff8c87;--nc-hit:#183259;--nc-primary:#185ece}
+html body #app .main[data-desk=open]>.page,html body #app #ncDesk[hidden],html.ios body #app .main[data-desk=open]>.topbar{display:none!important}
+html body #app .main[data-desk=open]{background:var(--nc-bg)!important;min-height:100dvh}
+html body :is(#app,.nc-window) .nc,html body .nc{font-family:-apple-system,BlinkMacSystemFont,"Inter",sans-serif;font-size:16px;letter-spacing:-.012em;color:var(--nc-ink);text-align:left}
+html body :is(#app,.nc-window) .nc [hidden],html body .nc-window [hidden]{display:none!important}
+html body .nc *,html body .nc:before{box-sizing:border-box;min-width:0}
+html body #app #ncDesk{position:relative;margin:0 auto;width:min(100%,1080px);padding:0 clamp(16px,4vw,48px) 118px;background:var(--nc-bg);min-height:88dvh;overflow-x:clip}
+html.ios body #app #ncDesk{padding-bottom:30px;min-height:100dvh}
+html body .nc :is(button,input,select,textarea,summary){touch-action:manipulation;letter-spacing:inherit;-webkit-tap-highlight-color:transparent;font-family:inherit}
+html body :is(#app,.nc-window) :is(.nc-btn,.nc-mini,.nc-row,.nc-sync,.nc-done),html body .nc button{
+ appearance:none;display:inline-flex;align-items:center;justify-content:center;gap:8px;
+ border:0!important;box-shadow:none!important;border-radius:11px!important;
+ background:var(--nc-input)!important;color:var(--nc-accent)!important;padding:10px 15px!important;
+ min-height:44px;min-width:44px;max-width:100%;margin:0;cursor:pointer;font:550 15px/1.26 -apple-system,BlinkMacSystemFont,"Inter",sans-serif!important;
+ white-space:normal;overflow-wrap:anywhere;transition:opacity .15s,background-color .15s
+}
+html body .nc button:active{opacity:.64}html body .nc button[disabled]{opacity:.45}
+html body .nc svg{flex:none}
+html body :is(#app,.nc-window) .nc-mini,html body .nc button.nc-done{padding:0!important;background:transparent!important}
+html body :is(#app,.nc-window) .nc-btn.primary{background:var(--nc-primary)!important;color:#fff!important}
+html body :is(#app,.nc-window) .nc-btn.danger{color:var(--nc-red)!important;background:transparent!important}
+html body :is(#app,.nc-window) .nc p{color:var(--nc-dim)!important;font-size:15px!important;line-height:1.45;overflow-wrap:anywhere}
+html body #app #ncDesk .nc-head,.nc-form>header{display:grid;grid-template-columns:48px minmax(0,1fr) 48px;align-items:center;min-height:74px;padding:12px 0;gap:10px;background:var(--nc-bg);position:sticky;top:0;z-index:4}
+html body #app #ncDesk .nc-head h1{font-size:clamp(23px,3vw,31px)!important;font-weight:690!important;line-height:1.16!important;letter-spacing:-.035em!important;margin:0;color:var(--nc-ink)!important;overflow-wrap:anywhere}
+html body #app #ncDesk .nc-head .nc-mini{border-radius:50%!important;background:var(--nc-surface)!important}
+html body #app #ncDesk .nc-head [data-nc^="new:"],html body #app #ncDesk .nc-head [data-nc=create]{background:var(--nc-ink)!important;color:var(--nc-bg)!important}
+.nc-columns{display:grid;grid-template-columns:1fr 1fr;gap:24px}
+.nc-group{margin-bottom:22px}
+.nc-group:empty,.nc-group:has(>.nc-list:empty){display:none}
+html body #app #ncDesk .nc-group h3,html body .nc-window .nc-group h3{margin:0 12px 8px;color:var(--nc-dim)!important;font:560 14px/1.3 -apple-system,BlinkMacSystemFont,"Inter",sans-serif!important;letter-spacing:-.005em}
+.nc-list,.nc-detail,.nc-graph{background:var(--nc-surface);border-radius:18px;overflow:hidden}
+html body :is(#app,.nc-window) button.nc-row{
+ position:relative;display:flex;width:100%;min-height:56px;padding:12px 16px!important;text-align:left!important;justify-content:flex-start;gap:13px;
+ background:transparent!important;color:var(--nc-ink)!important;border-radius:0!important;
+ font-size:16px!important;font-weight:500!important
+}
+.nc-row>svg:first-child{color:var(--nc-accent)}
+.nc-row>svg:last-child{color:var(--nc-dim);opacity:.7}
+.nc-row>span,.nc-line-info>span{flex:1;overflow-wrap:anywhere;text-align:left}
+html body :is(#app,.nc-window) .nc-row b,.nc-line-info b{font-variant-numeric:tabular-nums;font-weight:600;color:var(--nc-ink);font-size:15px;max-width:47%;text-align:right}
+html body #app .nc-row b.settled{color:var(--nc-green)}html body #app .nc-row b.negative{color:var(--nc-red)}
+.nc-row+.nc-row:before,.nc-result+.nc-result .nc-row:before{content:"";position:absolute;inset:0 0 auto 16px;border-top:1px solid var(--nc-line)}
+.nc-row:has(>svg:first-child)+.nc-row:before{left:50px}
+html body :is(#app,.nc-window) :is(.nc-row,.nc-line-info) small{display:block;color:var(--nc-dim)!important;font:430 13px/1.35 -apple-system,BlinkMacSystemFont,"Inter",sans-serif!important;margin-top:3px}
+html body #app .nc-sync{display:flex;margin:14px auto 0;background:none!important;color:var(--nc-dim)!important;font-size:13px!important}
+.nc-between,.nc-actions,.nc-line-info{display:flex;align-items:center;gap:10px;justify-content:space-between;margin:0 0 16px}
+.nc-actions{justify-content:flex-start;flex-wrap:wrap}
+.nc-line-info{padding:14px 17px;margin:0}.nc-line-info+.nc-line-info{border-top:1px solid var(--nc-line)}
+.nc-empty,.nc-not-found{padding:38px 16px;text-align:center;display:grid;justify-items:center;gap:18px;color:var(--nc-dim);line-height:1.5}
+.nc-not-found[hidden]{display:none!important}
+.nc-detail{padding:22px;margin-bottom:16px;overflow-wrap:anywhere}
+html body #app #ncDesk .nc-detail h2{color:var(--nc-ink)!important;font-size:21px!important;line-height:1.3!important;margin:8px 0}
+.nc-detail>strong,.nc-balance>strong{display:block;font:690 clamp(25px,6.6vw,36px)/1.2 -apple-system,BlinkMacSystemFont,"Inter",sans-serif;letter-spacing:-.038em;font-variant-numeric:tabular-nums}
+.nc-detail>span,.nc-balance>span{color:var(--nc-dim);font-size:15px}
+.nc-detail p:last-child{margin-bottom:0}
+.nc-note{white-space:pre-wrap}
+.nc-segment{display:flex;align-items:stretch;gap:2px;background:var(--nc-input);border-radius:13px;padding:3px;margin:0 0 16px}
+.nc-list>.nc-segment{margin:6px}
+html body #app .nc-segment button{background:transparent!important;flex:1;border-radius:10px!important;white-space:normal;padding:5px!important;color:var(--nc-dim)!important;min-height:38px;font-size:14px!important}
+html body #app .nc-segment button[aria-pressed=true]{background:var(--nc-surface)!important;color:var(--nc-ink)!important;box-shadow:0 1px 5px #10172a1a!important;font-weight:610!important}
+html body #app .nc-graph{padding:6px 20px 20px;margin:0 auto 20px}
+.nc-graph .nc-between{margin:0 -8px 6px}
+.nc-balance{margin-bottom:24px;text-align:center}
+.nc-balance>strong{margin-top:5px}
+.nc-bars{display:flex;gap:1px;position:relative;isolation:isolate;margin:16px 0 20px;height:clamp(160px,24vh,240px)}
+.nc-bars:before{content:"";z-index:-1;position:absolute;inset:0 0 24px;background:repeating-linear-gradient(to top,var(--nc-line) 0 1px,transparent 1px 25%)}
+html body #app .nc-bars button{display:flex;align-items:stretch;justify-content:flex-end;flex-direction:column;flex:1;min-width:0;height:100%;gap:0;min-height:0;padding:0!important;background:none!important;border-radius:6px!important}
+html body #app .nc-bars button[aria-pressed=true]{background:var(--nc-hit)!important}
+.nc-bars button span{height:calc(100% - 24px);display:flex;justify-content:center;align-items:end;gap:2px}
+html body #app .nc-bars button small{height:24px;line-height:24px;font-size:clamp(10px,2.6vw,13px)!important;font-weight:470;color:var(--nc-dim)!important}
+.nc-bars i{display:block;width:min(34%,28px);background:#396af3;border-radius:5px 5px 1px 1px;transform-origin:bottom}
+.nc-bars i+i{background:#0bab91}
+@media(prefers-reduced-motion:no-preference){.nc-bars i{animation:nc-rise .38s cubic-bezier(.15,.83,.3,1)}@keyframes nc-rise{from{transform:scaleY(.04)}}}
+.nc-summary{display:flex;justify-content:space-around;gap:14px}
+.nc-summary span{font-size:14px;color:var(--nc-dim);border-left:4px solid #396af3;padding-left:7px}
+.nc-summary span.expense{border-color:#0bab91}
+.nc-summary b{display:block;margin-top:5px;font-size:clamp(15px,4vw,21px);line-height:1.3;letter-spacing:-.02em;overflow-wrap:anywhere}
+html body #app #ncDesk .nc-graph p{font-size:13px!important;text-align:center;margin:15px 0 0}
+html:has(.nc-window[open]),body:has(.nc-window[open]){overflow:hidden!important}
+html body dialog.nc-window{position:fixed;box-sizing:border-box;inset:0;width:min(550px,calc(100% - 32px));height:fit-content;max-height:92dvh;max-width:none;padding:0!important;border:0!important;overflow:hidden;margin:auto;background:var(--nc-bg)!important;border-radius:22px!important;color:var(--nc-ink);box-shadow:0 18px 80px #0e162a26}
+html body dialog.nc-window:not([open]){display:none!important}
+dialog.nc-window::backdrop{background:#12192866}
+.nc-window form.nc-form{margin:0;display:flex;flex-direction:column;max-height:90dvh;overflow:hidden}
+.nc-form>header{position:relative;flex:none;min-height:62px;padding:6px 17px 6px 9px;grid-template-columns:1fr 2.45fr 1fr;gap:4px;border-bottom:1px solid var(--nc-line)}
+.nc-form>header button:first-child{justify-self:start}
+.nc-form>header button:last-child{justify-self:end}
+html body .nc-window .nc-form>header h2{font:635 17px/1.2 -apple-system,BlinkMacSystemFont,"Inter",sans-serif!important;text-align:center;letter-spacing:-.018em;margin:0;color:var(--nc-ink);overflow-wrap:anywhere}
+.nc-scroll{overflow:auto;overscroll-behavior:contain;padding:18px 20px max(24px,env(safe-area-inset-bottom));display:flex;flex-direction:column;gap:15px}
+.nc-scroll>*{flex:none}.nc-scroll .nc-group,.nc-scroll p{margin:0}
+.nc-pair,.nc-line>div{display:grid;gap:12px;grid-template-columns:minmax(0,1fr) minmax(0,1fr)}
+.nc-line>div:first-child{grid-template-columns:1fr 44px;align-items:end;margin-bottom:10px}
+.nc-line>div:last-child{grid-template-columns:1fr 1fr 1.35fr;gap:8px}
+.nc-line,.nc-block{border:0;margin:0;padding:14px;border-radius:16px;background:var(--nc-surface)}
+.nc-line+.nc-line{margin-top:12px}
+.nc-block{display:grid;gap:14px}
+html body dialog.nc-window label{display:grid;gap:6px;text-align:left;font:510 14px/1.3 -apple-system,BlinkMacSystemFont,"Inter",sans-serif!important;color:var(--nc-dim)!important}
+html body dialog.nc-window .nc-check{display:flex;align-items:center;min-height:44px;gap:10px;color:var(--nc-ink)!important;font-size:16px!important}
+html body dialog.nc-window :is(input:not([type=checkbox]),select,textarea),html body #app #ncDesk input.nc-find{
+ box-sizing:border-box!important;max-width:100%!important;width:100%!important;min-width:0!important;border:1px solid var(--nc-line)!important;box-shadow:none!important;border-radius:11px!important;min-height:46px;padding:10px 11px!important;font-size:16px!important;background:var(--nc-surface)!important;color:var(--nc-ink)!important;margin:0
+}
+html body dialog.nc-window input[type=date]{-webkit-appearance:none;display:block;text-align:left;overflow:hidden}
+html body dialog.nc-window input[type=checkbox]{width:21px;height:21px;accent-color:var(--nc-primary);flex:none}
+html body #app #ncDesk input.nc-find{margin-bottom:15px;border-color:transparent!important}
+html body dialog.nc-window [role=alert]{color:var(--nc-red)!important}
+.nc-window [role=alert]:empty,.nc-file:empty{display:none}
+.nc-photo,.nc-signature,.nc-totp svg{display:block;max-width:100%;height:auto;max-height:45dvh;margin:8px auto 14px;object-fit:contain}
+.nc-signature{background:#fff;max-height:100px;border-radius:12px}
+.nc-totp{background:white;border-radius:16px;padding:8px}
+.nc-window summary{padding:12px 0;color:var(--nc-accent);cursor:pointer}
+.nc-window code{overflow-wrap:anywhere}
+.nc-sign canvas{background:#fff;touch-action:none;width:100%;border-radius:14px;display:block;margin:0 auto 10px}
+html body #app .nc-nav{margin-top:8px;display:grid;gap:1px;border-top:1px solid var(--nc-line);padding-top:8px}
+html body #app .sidebar .nc-nav .nc-btn{background:transparent!important;font-size:14px!important;justify-content:start;padding:8px 12px!important;text-align:left;color:var(--nc-ink)!important;min-height:40px}
+.nc-nav svg{color:var(--nc-accent)}
+html body #app .nc-shortcuts,html body #app .nc-quick{display:flex;gap:10px;flex-wrap:wrap;margin:0 0 20px}
+html body #app .nc-shortcuts .nc-btn,html body #app .nc-quick .nc-btn{background:var(--nc-surface)!important}
+html body #app :is(.nc-mini[aria-pressed=true],.nc-nav .nc-btn:hover),html.nc-open body #app .sidebar .nc-nav [aria-current=page]{background:var(--nc-hit)!important;color:var(--nc-accent)!important}
+html body #app .nc-mini[data-nc=invoiceFilter]{flex:none;align-self:center}
+@media(min-width:960px){html body #app .sidebar{overflow-y:auto!important}html body #app .nc-shortcuts,html body #app .nc-quick{display:none}}
+@media(max-width:959px){
+ html body #app .sidebar .nc-nav{display:none!important}
+ html body #app .nc-shortcuts{display:grid;grid-template-columns:1fr 1fr;gap:8px}
+ html body #app .nc-shortcuts .nc-btn{justify-content:start!important;padding-inline:11px!important}
+}
+@media(max-width:700px){
+ .nc-columns{display:block}
+ html body #app #ncDesk .nc-head{min-height:60px;grid-template-columns:44px minmax(0,1fr) 44px;gap:5px;top:0;padding-block:6px}
+ html body #app #ncDesk .nc-head h1{font-size:18px!important;letter-spacing:-.02em!important;text-align:center}
+ html body #app #ncDesk .nc-head .nc-mini{background:transparent!important;color:var(--nc-accent)!important}
+ html body #app .main[data-desk=open]>.topbar{display:none!important}
+ html body #app .nc-group{margin-top:14px}
+ html body #app .nc-row{gap:9px!important;padding-inline:13px!important}
+ html body #app .nc-graph{padding-inline:13px}
+ html body dialog.nc-window{width:100%;inset:auto 0 0;max-height:var(--app-viewport-height,100dvh);border-radius:21px 21px 0 0!important}
+ .nc-window form.nc-form{max-height:var(--app-viewport-height,100dvh)}
+ .nc-scroll{padding:16px 14px max(22px,env(safe-area-inset-bottom))}
+ .nc-line,.nc-block{padding:12px}
+ .nc-pair{gap:9px}
+}
+@media(max-width:355px){.nc-scroll{padding-inline:9px}.nc-form>header{padding-right:10px}.nc-form>header button.nc-done{font-size:14px!important}.nc-line>div:last-child{grid-template-columns:.94fr 1fr 1.6fr}.nc-line>div:last-child label{font-size:12px!important}}
+@media(hover:hover){html body #app #ncDesk .nc-row:hover,html body .nc-window .nc-row:hover{background:var(--nc-input)!important}}

@@ -68,7 +68,7 @@
       const owner=ownerRecord("invoices",id);
       const prev = state.invoices.find((x) => String(x.id) === String(id))?.status;
       const out = await baseStatus.apply(this, arguments);
-      if (out && status === "paid" && prev && prev !== "paid" && owner===ownerRecord("invoices",id)) {
+      if (out && !arguments[3] && status === "paid" && prev && prev !== "paid" && owner===ownerRecord("invoices",id)) {
         const inv = state.invoices.find((x) => String(x.id) === String(id));
         undoToast(tx(`Faktúra ${inv?.number || ""} je uhradená.`, `Faktura ${inv?.number || ""} je uhrazená.`),
           async () => {
@@ -280,26 +280,26 @@
       const slot = $("#invoiceQr", target);
       if (!slot) return;
       slot.removeAttribute("id");
-      const key = JSON.stringify([inv.iban, inv.amount, inv.variable_symbol, inv.currency, inv.due_on, inv.number, inv.customer, inv.account_country]);
+      const key = JSON.stringify([inv.iban, inv.amount, inv.variable_symbol, inv.currency, inv.due_on, inv.number, inv.note, inv.customer, inv.account_country, profileData().iban, profileData().company_name]);
       const showQr = src => {
         if (src) {
           const img = new Image();
           img.src = src;
-          img.alt = "";
+          img.alt = slot.querySelector("span")?.textContent || "QR platba";
           slot.prepend(img);
         } else {
           slot.innerHTML = `<span class="doc-qr-empty">${tx("Skontroluj účet a sumu pre QR platbu", "Zkontroluj účet a částku pro QR platbu")}</span>`;
         }
       };
       if (cachedKey === key && cachedSrc) return showQr(cachedSrc);
-      if (!inv.iban || !(inv.amount > 0)) return showQr("");
+      if (!paymentMeta(inv).ok) return showQr("");
       qrTimer = setTimeout(async () => {
         const src = await qrData(inv).catch(() => "");
         if (version !== qrVersion || !slot.isConnected) return;
         cachedKey = key;
         cachedSrc = src;
         showQr(src);
-      }, 220);
+      }, wide() ? 220 : 0);
     };
     const sync = (preview = false) => {
       const active = !wide() && preview;

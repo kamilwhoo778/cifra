@@ -28,6 +28,10 @@ work/*
 !work/platform.css
 !work/logo-library.css
 !work/css-prune.js
+!work/desk*.js
+!work/books.js
+!work/desk.css
+!work/theme.css
 *.log
 node_modules/
 .env

@@ -198,7 +198,7 @@ function spdPayload(inv,meta=paymentMeta(inv)){
 const bySquareReady=typeof window!=="undefined"?new Promise(resolve=>{if(window.bySquare)return resolve(window.bySquare);const done=()=>resolve(window.bySquare||null);window.addEventListener("bysquare-ready",done,{once:true});setTimeout(done,1800)}):Promise.resolve(null);
 async function qrPayload(inv,p=profileData()){qrLastIssue="";const meta=paymentMeta(inv,p);if(!meta.ok){qrLastIssue=meta.code;return ""}if(meta.format==="spayd")return spdPayload(inv,meta);const encoder=window.bySquare||await bySquareReady;if(!encoder?.encode){qrLastIssue="encoder";return ""}try{const type=encoder.PaymentOptions?.PaymentOrder||"paymentorder",payload=encoder.encode({payments:[{type,amount:Number(inv.amount),currencyCode:encoder.CurrencyCode?.EUR||"EUR",paymentDueDate:inv.due_on?dateInput(inv.due_on).replaceAll("-",""):undefined,variableSymbol:invoicePaymentSymbol(inv),paymentNote:String(inv.note||inv.number||"Platba").slice(0,140),beneficiary:{name:p.company_name||"Príjemca"},bankAccounts:[{iban:meta.iban}]}]});if(!payload)throw new Error("Empty PAY by square payload");return payload}catch(error){qrLastIssue="encode";console.error("PAY by square",error);return ""}}
 async function qrMatrix(inv,p=profileData()){const payload=await qrPayload(inv,p);if(!payload||!window.qrcode)return null;try{const model=window.qrcode(0,"M");model.addData(payload);model.make();return model}catch(error){qrLastIssue="encode";console.error("qr matrix",error);return null}}
-async function qrData(inv,p=profileData()){const model=await qrMatrix(inv,p);if(model)try{const svg=model.createSvgTag({cellSize:6,margin:24,scalable:true,alt:"QR platba",title:paymentMeta(inv,p).format==="pay"?"PAY by square":"QR Platba"});return "data:image/svg+xml;charset=utf-8,"+encodeURIComponent(svg.replace("<svg ","<svg shape-rendering=\"crispEdges\" "))}catch(error){console.error("qr image",error)}const payload=await qrPayload(inv);if(!payload||!window.QRCode?.toDataURL)return null;try{return await new Promise((resolve,reject)=>window.QRCode.toDataURL(payload,{width:360,margin:4,errorCorrectionLevel:"M",color:{dark:"#000000",light:"#ffffff"}},(e,url)=>e?reject(e):resolve(url)))}catch(error){qrLastIssue="encode";console.error("qr",error);return null}}
+async function qrData(inv,p=profileData()){const model=await qrMatrix(inv,p);if(model)try{const svg=model.createSvgTag({cellSize:6,margin:24,scalable:true,alt:"QR platba",title:paymentMeta(inv,p).format==="pay"?"PAY by square":"QR Platba"});return "data:image/svg+xml;charset=utf-8,"+encodeURIComponent(svg.replace("<svg ","<svg shape-rendering=\"crispEdges\" "))}catch(error){console.error("qr image",error)}const payload=await qrPayload(inv,p);if(!payload||!window.QRCode?.toDataURL)return null;try{return await new Promise((resolve,reject)=>window.QRCode.toDataURL(payload,{width:360,margin:4,errorCorrectionLevel:"M",color:{dark:"#000000",light:"#ffffff"}},(e,url)=>e?reject(e):resolve(url)))}catch(error){qrLastIssue="encode";console.error("qr",error);return null}}
 function lineValue(item={},currency){return `<div class="line-row" data-line><label class="line-cell line-cell-description"><span>Popis</span><input name="description" list="itemOptions" value="${esc(item.description||"")}" placeholder="Popis služby alebo produktu" autocomplete="off" required></label><label class="line-cell"><span>Množstvo</span><input type="text" name="quantity" inputmode="decimal" maxlength="16" value="${esc(item.quantity??1)}" aria-label="Množstvo" required></label><label class="line-cell"><span>Jednotka</span><input name="unit" value="${esc(item.unit||"ks")}" aria-label="Jednotka" required></label><label class="line-cell line-cell-price"><span>Jednotková cena</span><input type="text" name="unit_price" inputmode="decimal" maxlength="18" value="${esc(item.unit_price??0)}" aria-label="Jednotková cena" required></label><strong class="line-total">${money(item.total??0,currency)}</strong><button type="button" class="line-remove" aria-label="Odstrániť položku">×</button></div>`}
 function invoiceFormMarkup(inv,items){const edit=Boolean(inv?.id),defVat=inv&&inv.vat_rate!=null&&inv.vat_rate!==""?Number(inv.vat_rate):(profileData().ic_dph?(defaultAccountCountry()==="CZ"?21:23):0),storedAccount=inv?.iban||profileData().iban||"",accountCountry=unpackAccount(storedAccount,defaultAccountCountry()).country,currency=inv?.currency||(accountCountry==="CZ"?"CZK":"EUR"),rows=items?.length?items:[{}],accountValue=displayAccount(storedAccount),needsPayment=!accountValue;return `<section class="dialog" role="dialog" aria-modal="true" aria-labelledby="dialogTitle"><header class="dialog-head"><div><h2 id="dialogTitle">${edit?"Upraviť faktúru":"Vytvoriť faktúru"}</h2><p>Vyplň údaje raz. Súčet, DPH a QR platba sa dopočítajú automaticky.</p></div><button class="close-button" type="button" id="closeDialog" aria-label="Zavrieť">×</button></header><form id="invoiceForm" data-series="${esc(inv?.recurrence_id||"")}" data-edit-id="${esc(inv?.id||"")}" data-status="${esc(edit?inv.status||"waiting":"waiting")}"><div class="form-body"><div class="form-grid"><div class="field"><label>Odberateľ<input name="customer" list="clientOptions" value="${esc(inv?.customer||"")}" autocomplete="off" required><input type="hidden" name="client_id" value="${esc(inv?.client_id||"")}"></label><datalist id="clientOptions">${state.clients.map(c=>`<option value="${esc(c.name)}">`).join("")}</datalist></div><div class="field"><label>E-mail odberateľa<input type="email" name="customer_email" value="${esc(inv?.customer_email||"")}" placeholder="klient@firma.sk"></label></div><div class="field"><label>Dátum splatnosti<input type="date" name="due" value="${dateInput(inv?.due_on||new Date(Date.now()+14*86400000))}" required></label></div><div class="field"><label>DPH<select name="vat_rate"><option value="0" ${defVat===0?"selected":""}>Bez DPH · 0 %</option>${Number.isFinite(defVat)&&![0,23,19,5,21,12].includes(defVat)?`<option value="${defVat}" selected>${defVat} %</option>`:""}<optgroup label="Slovensko">${[23,19,5].map(r=>`<option value="${r}" ${defVat===r?"selected":""}>${r} %</option>`).join("")}</optgroup><optgroup label="Česko">${[21,12].map(r=>`<option value="${r}" ${defVat===r?"selected":""}>${r} %</option>`).join("")}</optgroup></select></label></div><div class="field full"><div class="line-group" role="group" aria-labelledby="lineLabel"><span id="lineLabel">Položky faktúry</span><div class="line-items"><div class="line-head"><span>Popis</span><span>Množstvo</span><span>Jednotka</span><span>Jednotková cena</span><span>Spolu</span><span></span></div><div id="lineRows">${rows.map(x=>lineValue(x,currency)).join("")}</div><datalist id="itemOptions">${state.items.map(x=>`<option value="${esc(x.name)}">`).join("")}</datalist><button type="button" class="text-button" id="addLine">Pridať položku</button></div></div></div><details class="form-more field full"${needsPayment?" open":""}><summary><span>Platba a ďalšie údaje</span><small>Číslo, účet, QR a poznámka</small></summary><div class="form-grid form-more-grid"><div class="field"><label>Číslo faktúry<input name="number" value="${esc(inv?.number||nextNumber())}" required></label></div><div class="field"><label>Variabilný symbol<input name="variable_symbol" inputmode="numeric" pattern="[0-9]{1,10}" maxlength="10" value="${esc(inv?.variable_symbol||(/^\d{1,10}$/.test(inv?.number||"")?inv.number:inv?"":nextNumber()))}"></label></div><div class="field"><label>Dátum vystavenia<input type="date" name="issued" value="${dateInput(inv?.issued_on||today())}" required></label></div><div class="field"><label>${state.locale==="CZ"?"Datum zdan. plnění":"Dátum dodania"}<input type="date" name="delivered" value="${dateInput(inv?.delivered_on||inv?.issued_on||today())}"></label></div><div class="field account-field"><label>Bankový účet<input name="iban" value="${esc(accountValue)}" placeholder="${accountCountry==="CZ"?"123456789/0100 · CZ…":"123456789/1100 · SK…"}" aria-describedby="accountHint" required></label><small id="accountHint" class="account-hint" aria-live="polite"></small></div><div class="field"><label>Krajina účtu<select name="account_country"><option value="CZ" ${accountCountry==="CZ"?"selected":""}>Česko</option><option value="SK" ${accountCountry==="SK"?"selected":""}>Slovensko</option></select></label></div><div class="field"><label>Mena<select name="currency"><option value="EUR" ${currency==="EUR"?"selected":""}>EUR (€)</option><option value="CZK" ${currency==="CZK"?"selected":""}>CZK (Kč)</option></select></label></div><div class="field"><label>QR platba<select name="qr_enabled"><option value="true" ${inv?.qr_enabled!==false?"selected":""}>Zobraziť QR kód</option><option value="false" ${inv?.qr_enabled===false?"selected":""}>Bez QR kódu</option></select></label></div><div class="field"><label class="field-checkbox"><input type="checkbox" name="is_recurring" ${inv?.is_recurring?"checked":""}> <span>${state.locale==="CZ"?"Připomenout vystavení za měsíc":"Pripomenúť vystavenie o mesiac"}</span></label></div><div class="field full"><label>Poznámka<input name="note" value="${esc(inv?.note||"")}" placeholder="Ďakujeme za spoluprácu."></label></div></div></details></div><aside class="invoice-totals" aria-live="polite"><div><span>Medzisúčet</span><strong id="subtotalValue">${money(inv?.subtotal||0,currency)}</strong></div><div><span>DPH</span><strong id="vatValue">${money(inv?.vat_amount||0,currency)}</strong></div><div class="total"><span>Celkom</span><strong id="totalValue">${money(inv?.amount||0,currency)}</strong></div></aside></div><footer class="dialog-foot"><button class="btn btn-light" type="button" id="cancelDialog">Zrušiť</button><button class="btn btn-primary" type="submit">${edit?"Uložiť zmeny":"Uložiť faktúru"}</button></footer></form></section>`}
 function invoiceCalculation(form){
@@ -239,7 +239,7 @@ function recalcForm(form){
 // same number under another currency symbol without an explicit decision.
 function setCatalogPrice(form,row,item){
   const field=$('[name="unit_price"]',row);
-  const from=domesticCurrency(),to=form.elements.currency.value;
+  const from=item.currency||domesticCurrency(),to=form.elements.currency.value;
   $(".catalog-quote",row)?.remove();
   field.placeholder="";
   if(from===to||!Number(item.price)){field.value=item.price??0;return}
@@ -336,7 +336,7 @@ function updateAccountHint(form){if(!form?.elements?.iban)return;const typed=for
   form.addEventListener("change",e=>{
     if(e.target.name==="description"){
       const line=e.target.closest("[data-line]");
-      const matches=state.items.filter(i=>String(i.name).trim().toLowerCase()===e.target.value.trim().toLowerCase());
+      const matches=desk.catalog().filter(i=>String(i.name).trim().toLowerCase()===e.target.value.trim().toLowerCase());
       if(matches.length===1){
         const item=matches[0];
         const unit=$('[name="unit"]',line),price=$('[name="unit_price"]',line);
@@ -347,7 +347,7 @@ function updateAccountHint(form){if(!form?.elements?.iban)return;const typed=for
     }
     if(e.target.name==="currency"){
       for(const row of $$("[data-catalog-id]",form)){
-        const item=state.items.find(x=>String(x.id)===row.dataset.catalogId);
+        const item=desk.catalog().find(x=>String(x.id)===row.dataset.catalogId);
         if(item)setCatalogPrice(form,row,item);
       }
     }
@@ -1069,6 +1069,13 @@ saveInvoice=async function(inv,id=null){
   // A normal edit must never turn a paid invoice back into an unpaid one.
   payload.status=existing?.status||"waiting";
   if(payload.status==="late"&&payload.due_on>=today())payload.status="waiting";
+  const advance=books.get(form?.dataset.prepaid);
+  if(!id&&advance){
+    if(advance.invoiceId||!advance.paid||advance.currency!==payload.currency||window.VystavFinance.toMinor(payload.amount)!==window.VystavFinance.toMinor(advance.amount)){
+      notify(financeText('Záloha musí byť uhradená v rovnakej sume aj mene.','Záloha musí být uhrazená ve stejné částce i měně.'));return null;
+    }
+    payload.status='paid';payload.paid_on=advance.paidOn||today();payload.qr_enabled=false;
+  }
   const invoiceId=id||uuid();
   const series=form?.dataset.series||existing?.recurrence_id;
   if(series||payload.is_recurring)payload.recurrence_id=series||invoiceId;
@@ -1093,6 +1100,10 @@ saveInvoice=async function(inv,id=null){
     .sort((a,b)=>String(b.created_at||"").localeCompare(String(a.created_at||"")));
   writeLocal("invoices",state.invoices);
   try{localStorage.setItem(localKey("onboarding-dismissed"),"true")}catch{}
+  if(advance&&!id){
+    try{await books.save({...advance,invoiceId:item.id})}
+    catch{notify(financeText("Faktúra sa uložila, skontroluj párovanie zálohy.","Faktura se uložila, zkontroluj párování zálohy."))}
+  }
   form?.dispatchEvent(new Event("invoice-saved"));
   const showDetail=Boolean(form?.isConnected);
   if(showDetail)closeDialog();
@@ -1101,13 +1112,14 @@ saveInvoice=async function(inv,id=null){
 openInvoiceDetail=async function(id){var inv=state.invoices.find(x=>String(x.id)===String(id));if(!inv)return;state.activeInvoice=inv;const revision=++detailRevision;
 const page=$(".page"),cz=state.locale==="CZ";
 syncAppNavigation("invoices");
-page.dataset.kind="detail";
-page.removeAttribute("data-empty");
+// Keep the current screen in place while the invoice lines are loading.
 page.setAttribute("aria-busy","true");
 let items;
 try{items=await invoiceLines(inv.id)}
 catch{
   if(revision!==detailRevision)return;
+  page.dataset.kind="detail";
+  page.removeAttribute("data-empty");
   page.removeAttribute("aria-busy");
   page.innerHTML=pageHead("",inv.number,financeText("Položky sa nepodarilo načítať.","Položky se nepodařilo načíst."),`<button class="btn btn-light" data-back-invoices>${financeText("Faktúry","Faktury")}</button><button class="btn btn-primary" data-retry>${financeText("Skúsiť znova","Zkusit znovu")}</button>`);
   $("[data-back-invoices]",page).onclick=()=>renderView("invoices");
@@ -1115,6 +1127,8 @@ catch{
   return;
 }
 if(revision!==detailRevision||!state.invoices.includes(inv))return;
+page.dataset.kind="detail";
+page.removeAttribute("data-empty");
 page.removeAttribute("aria-busy");
 var isLate=invoiceStatus(inv)==="late";requestAnimationFrame(animateAppView);page.innerHTML=pageHead(cz?"Faktura":"Fakt\u00fara",inv.number,`${inv.customer} \u00b7 ${money(inv.amount,inv.currency)}`,`<button class="btn btn-light" data-back-invoices>${t('back')}</button><button class="btn btn-light" data-duplicate-detail>${vIcon('copy')}${cz?'Duplikovat':'Duplikova\u0165'}</button><button class="btn btn-light" data-edit-detail>${cz?'Upravit':'Upravi\u0165'}</button><button class="btn btn-light" data-email-detail>${t('email')}</button><button class="btn btn-light" data-copy-link-detail>${t('copyLink')}</button>${isLate?`<button class="btn btn-light" data-remind-detail>${t('remind')}</button>`:''}<button class="btn btn-primary" data-pdf-detail>${t('pdf')}</button><button class="btn btn-danger" data-delete-detail>${vIcon('trash')}${cz?'Odstranit':'Odstr\u00e1ni\u0165'}</button>`)+`<div class="invoice-detail-grid"><section>${invoiceDocument(inv,items)}</section><aside class="detail-side panel"><h2>${cz?'Stav faktury':'Stav fakt\u00fary'}</h2><label class="field">${cz?'Stav':'Stav'}<select id="detailStatus"><option value="draft" ${inv.status==="draft"?"selected":""}>Koncept</option><option value="waiting" ${inv.status==='waiting'?'selected':''}>${cz?'\u010cek\u00e1 na \u00fahradu':'\u010cak\u00e1 na \u00fahradu'}</option><option value="paid" ${inv.status==='paid'?'selected':''}>${cz?'Uhrazen\u00e1':'Uhraden\u00e1'}</option><option value="late" ${inv.status==='late'?'selected':''}>Po splatnosti</option></select></label><p class="detail-note">${cz?'Na\u010das ov\u011b\u0159\u00ed \u00fa\u010det a pou\u017eije spr\u00e1vn\u00fd form\u00e1t QR platby.':'Na\u010das over\u00ed \u00fa\u010det a pou\u017eije spr\u00e1vny form\u00e1t QR platby.'}</p><div class="detail-meta"><span>${cz?'Vystaven\u00e1':'Vystaven\u00e1'}<strong>${displayDate(inv.issued_on)}</strong></span><span>${cz?'Splatn\u00e1':'Splatn\u00e1'}<strong>${displayDate(inv.due_on)}</strong></span><span>${cz?'Variabiln\u00ed symbol':'Variabiln\u00fd symbol'}<strong>${esc(inv.variable_symbol||inv.number)}</strong></span>${inv.reminder_sent_at?`<span>${t('reminderSent')}<strong>${displayDate(inv.reminder_sent_at)}</strong></span>`:''}</div></aside></div>`;localizeDom();$("[data-back-invoices]",page).onclick=()=>renderView("invoices");$("[data-duplicate-detail]",page).onclick=()=>duplicateInvoiceV3(inv.id);$("[data-edit-detail]",page).onclick=()=>openDialog(inv.id);$("[data-email-detail]",page).onclick=()=>openInvoiceEmailDialog(inv,"invoice");$("[data-copy-link-detail]",page)?.addEventListener("click",()=>copyPublicInvoiceLink(inv));$("[data-remind-detail]",page)?.addEventListener("click",()=>openInvoiceEmailDialog(inv,"reminder"));$("[data-pdf-detail]",page).onclick=()=>downloadInvoicePdf(inv.id);$("[data-delete-detail]",page).onclick=()=>removeRecord("invoices",inv.id);$("#detailStatus",page).onchange=()=>updateInvoiceStatus(inv.id,$("#detailStatus",page).value);var slot=$("#invoiceQr",page);if(!slot||inv.qr_enabled===false)return;var qr=await qrData(inv),meta=paymentMeta(inv),qrName=meta.format==="pay"?"PAY by square":"QR Platba";if(slot.isConnected)slot.innerHTML=qr?`<img src="${esc(qr)}" alt="${qrName}"><span>${qrName}</span>`:`<span class="qr-error">${esc(qrIssueText(qrLastIssue||meta.code))}</span>`};
 var baseSchemaNoticeV3=schemaNotice;
@@ -1460,10 +1474,10 @@ async function commitRemoval(table,id,leaving=false){
   if(table==="invoices")cacheInvoiceLines(id,[]);
   return true;
 }
-updateInvoiceStatus=async function(id,status,inline=false){
+updateInvoiceStatus=async function(id,status,inline=false,paidDate=null){
   const inv=state.invoices.find(x=>String(x.id)===String(id)),key=ownerRecord("invoices",id);
   if(!inv||activePayments.has(key)||activeRemovals.has(key))return false;
-  const paid_on=status==="paid"?(inv.paid_on||today()):null;
+  const paid_on=status==="paid"?(paidDate||inv.paid_on||today()):null;
   const payload={status,paid_on};
   activePayments.add(key);
   try{

@@ -57,7 +57,10 @@ const invoiceLogoUI = {};
       noVatNote: vatRate === 0 && !p.ic_dph ? t.noVat : "",
       account: displayAccount(stored),
       iban: groupedIban(iban),
-      qr: !paid && inv.qr_enabled !== false,
+      // Keep the owner's original QR preference. A settled public payment link
+      // (explicit supplier profile) must not invite the customer to pay again.
+      qr: inv.qr_enabled !== false && (!paid || !profile),
+      settledNote: paid ? (cz ? "Uhrazeno. Neplaťte znovu." : "Uhradené. Neplaťte znova.") : "",
       qrName: meta.format === "pay" ? "PAY by square" : "QR Platba",
       note: inv.note || "",
       style: ["classic", "modern", "minimal"].includes(p.invoice_template) ? p.invoice_template : "classic",
@@ -81,7 +84,7 @@ const invoiceLogoUI = {};
 <table class="doc-items"><thead><tr><th>${t.description}</th><th>${t.quantity}</th><th>${t.unitPrice}</th><th>${t.lineTotal}</th></tr></thead>
 <tbody>${m.items.map((x) => `<tr><td data-label="${t.description}">${esc(x.description)}</td><td data-label="${t.quantity}">${esc(x.quantity)}</td><td data-label="${t.unitPrice}">${x.unitPrice}</td><td data-label="${t.lineTotal}">${x.total}</td></tr>`).join("")}</tbody></table>
 <div class="doc-totals">${m.vatRate ? `<div><span>${t.subtotal}</span><span>${m.subtotal}</span></div><div><span>${t.vat} ${m.vatRate} %</span><span>${m.vat}</span></div>` : ""}<div class="doc-grand"><span>${t.total}</span><strong>${m.total}</strong></div>${m.noVatNote ? `<p>${m.noVatNote}</p>` : ""}</div>
-<section class="doc-pay">${m.qr ? `<div class="doc-qr invoice-qr" id="invoiceQr"><span>${m.qrName}</span></div>` : ""}<div class="doc-pay-info"><h3>${t.payment}</h3><dl>
+<section class="doc-pay">${m.qr && m.settledNote ? `<strong class="doc-paid-note">${m.settledNote}</strong>` : ""}${m.qr ? `<div class="doc-qr invoice-qr" id="invoiceQr"><span>${m.qrName}</span></div>` : ""}<div class="doc-pay-info"><h3>${t.payment}</h3><dl>
 <div><dt>${t.iban}</dt><dd>${esc(m.iban || "—")}</dd></div><div><dt>${t.vs}</dt><dd>${esc(m.symbol)}</dd></div><div><dt>${t.due}</dt><dd>${esc(m.dates[2][1])}</dd></div><div><dt>${t.amount}</dt><dd><strong>${m.total}</strong></dd></div></dl></div></section>
 ${m.note ? `<section class="doc-note"><h3>${t.note}</h3><p>${esc(m.note)}</p></section>` : ""}
 ${p.stamp_data ? `<img class="doc-stamp invoice-stamp" src="${esc(p.stamp_data)}" alt="">` : ""}
@@ -90,7 +93,7 @@ ${p.stamp_data ? `<img class="doc-stamp invoice-stamp" src="${esc(p.stamp_data)}
   };
 
   /* ---------- PDF ---------- */
-  downloadInvoicePdf = async function (id, download = true, publicData = null) {
+  downloadInvoicePdf = async function (id, download = true, publicData = null, supplement = null) {
     const inv = typeof id === "object" ? id : state.invoices.find(x=>String(x.id)===String(id));
     if(!inv)return;
     const owner=localKey("invoices");
@@ -101,7 +104,7 @@ ${p.stamp_data ? `<img class="doc-stamp invoice-stamp" src="${esc(p.stamp_data)}
       return;
     }
     let rawItems;
-    try{rawItems=publicData?publicData.items:await invoiceLines(inv.id)}
+    try{rawItems=publicData?publicData.items:supplement?supplement.items:await invoiceLines(inv.id)}
     catch{if(download&&active())lineLoadError();return}
     if(!active())return;
     if(!window.jspdf?.jsPDF||!window.NACAS_PDF_FONTS)await window.nacasLoadPdf?.().catch(()=>{});
@@ -110,7 +113,22 @@ ${p.stamp_data ? `<img class="doc-stamp invoice-stamp" src="${esc(p.stamp_data)}
       return;
     }
     if(!active())return;
-    const m=model(inv,rawItems,publicData?p:null),{t}=m;
+    const m=model(inv,rawItems,publicData?p:null),t={...m.t};
+    if(supplement){
+      t.invoice=supplement.title;
+      if(supplement.incoming){
+        t.invoice=(state.locale==='CZ'?'Evidence · ':'Evidencia · ')+t.invoice;
+        [t.supplier,t.customer]=[t.customer,t.supplier];
+        m.noVatNote='';
+      }
+      if(!supplement.payment&&!supplement.valid)m.dates=m.dates.slice(0,2);
+      if(supplement.summary)t.total=supplement.summary;
+      if(supplement.valid)m.dates[2][0]=state.locale==='CZ'?'Platnost do':'Platnosť do';
+      if(supplement.credit){
+        for(const k of ['total','subtotal','vat'])m[k]='−'+m[k];
+        m.items.forEach(l=>{l.total='−'+l.total});
+      }
+    }
     const { jsPDF } = window.jspdf, pdf = new jsPDF({ unit: "mm", format: "a4", compress: true });
     const L = 20, R = 190, W = R - L, BOTTOM = 270;
     const ink = [17, 24, 39], ink2 = [55, 65, 81], muted = [107, 114, 128], rule = [229, 231, 235], soft = [248, 249, 251];
@@ -255,6 +273,7 @@ ${p.stamp_data ? `<img class="doc-stamp invoice-stamp" src="${esc(p.stamp_data)}
     y += 8;
 
     // Platba: rámček so QR kódom a údajmi pre prevod.
+    if(!supplement || supplement.payment){
     const qrModel = m.qr ? await qrMatrix(inv,p) : null;
     const boxH = qrModel ? 44 : 42;
     y = ensure(y, boxH + 4);
@@ -268,6 +287,7 @@ ${p.stamp_data ? `<img class="doc-stamp invoice-stamp" src="${esc(p.stamp_data)}
       ix = L + 44;
     } else if (m.qr&&download) notify(qrIssueText(qrLastIssue || paymentMeta(inv,p).code), 5600);
     text(t.payment, ix, y + 9, 9.5, true);
+    if (qrModel && m.settledNote) text(m.settledNote, R - 6, y + 9, 9, true, {align:"right",color:[6,104,75]});
     const rows = [[t.iban, m.iban || "—"], [t.vs, m.symbol], [t.due, m.dates[2][1]], [t.amount, m.total]];
     rows.forEach(([k, v], i) => {
       const ry = y + 17 + i * 6;
@@ -275,6 +295,7 @@ ${p.stamp_data ? `<img class="doc-stamp invoice-stamp" src="${esc(p.stamp_data)}
       text(v, R - 6, ry, i === 3 ? 10 : 9, true, { align: "right" });
     });
     y += boxH + 8;
+    }
 
     if (m.note) {
       const lines=wrapText(m.note,W,9);
@@ -287,7 +308,7 @@ ${p.stamp_data ? `<img class="doc-stamp invoice-stamp" src="${esc(p.stamp_data)}
       }
       y+=2;
     }
-    const stamp=await imageToPng(p.stamp_data,1000,600);
+    const stamp=await imageToPng(supplement?.stamp||(!supplement?.incoming?p.stamp_data:null),1000,600);
     if(stamp){y=ensure(y,22);image(stamp,R,y,42,22,true)}
 
     // Pätička na každej strane.
@@ -300,6 +321,12 @@ ${p.stamp_data ? `<img class="doc-stamp invoice-stamp" src="${esc(p.stamp_data)}
     }
     pdf.setProperties({ title: `${t.invoice} ${plain(inv.number)}`, subject: `${t.invoice} ${plain(inv.number)} - ${plain(inv.customer)}`, author: plain(m.supplier.name), creator: "Načas" });
     if(!active())return;
+    if(download&&supplement){
+      const filename='doklad-'+plain(inv.number).replace(/[^a-zA-Z0-9._-]+/g,'-')+'.pdf';
+      if(typeof phoneExport==='function')await phoneExport(pdf.output('blob'),filename);
+      else pdf.save(filename);
+      return;
+    }
     if(download){pdf.save(`faktura-${plain(inv.number).replace(/[^a-zA-Z0-9._-]+/g,"-")}.pdf`);return}
     return pdf.output("datauristring");
   };

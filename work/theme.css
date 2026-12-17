@@ -1,0 +1,88 @@
+/* Follow system appearance without recolouring printable documents. */
+html[data-nc-theme=dark] body,html[data-nc-theme=dark] body :is(#app#app,#dialog#dialog,#auth#auth,.mobile-nav-sheet){
+ --primary:var(--nc-ink);--secondary:var(--nc-dim);--tint:var(--nc-accent);--control:var(--nc-input);--separator:var(--nc-line);
+ --ink:var(--nc-ink);--muted:var(--nc-dim);--panel:var(--nc-surface);--line:var(--nc-line);
+ color:var(--nc-ink)!important;background-color:var(--nc-bg)!important
+}
+html[data-nc-theme=dark] body :is(#app#app,#dialog#dialog,#auth#auth) :is(.main,.topbar,.page,.cash-home,.dashboard-insights,.page-intro,.editor-body,.modal-body,.form-body,.panel-head,.detail-intro,.auth-screen){
+ background:var(--nc-bg)!important;color:var(--nc-ink)!important;border-color:var(--nc-line)!important
+}
+html[data-nc-theme=dark] body :is(#app#app,#dialog#dialog,#auth#auth) :is(.sidebar,.panel,.card,.auth-card,.modal,.dialog-card,.modal-head,.modal-foot,.editor-footer,.action-menu,.empty-state,.cash-list,.ios-group,.summary-card,.metric,.quick-list,.chart-card,.insight-card,.form-section,.invoice-row,.client-row,.item-row,table,tbody,tr,th,td):not(.invoice-paper *,.nc *){
+ background:var(--nc-surface)!important;color:var(--nc-ink)!important;border-color:var(--nc-line)!important;box-shadow:none!important
+}
+html[data-nc-theme=dark] body :is(#app#app,#dialog#dialog,#auth#auth) :is(h1,h2,h3,h4,label,b,strong,legend,.cash-balance,.cash-value,.row-title,.amount,.client-name,.action-item,.nav-item,.field):not(.invoice-paper *,.nc *,.primary *,.btn-primary *){
+ color:var(--nc-ink)!important;border-color:var(--nc-line)!important
+}
+html[data-nc-theme=dark] body :is(#app#app,#dialog#dialog,#auth#auth) :is(small,.muted,.sub,.hint,.eyebrow,.row-meta,.page-intro p,.empty-state p):not(.invoice-paper *,.nc *){color:var(--nc-dim)!important}
+html[data-nc-theme=dark] body :is(#app#app,#dialog#dialog,#auth#auth) :is(input,textarea,select,.secondary,.btn-secondary,.btn.ghost,.segmented,.filters,.tab-switch,.cash-actions button>span):not(.nc *,.invoice-paper *){
+ color:var(--nc-ink)!important;border-color:var(--nc-line)!important;background:var(--nc-input)!important
+}
+html[data-nc-theme=dark] body :is(#app#app,#dialog#dialog,#auth#auth) :is(.segmented,.tab-switch,.filters) button{color:var(--nc-dim)!important}
+html[data-nc-theme=dark] body :is(#app#app,#dialog#dialog,#auth#auth) :is(.segmented,.tab-switch,.filters) :is(button.active,button[aria-selected=true]){color:var(--nc-ink)!important;background:var(--nc-surface)!important}
+html[data-nc-theme=dark] body #app#app :is(.cash-actions button,.action-item){color:var(--nc-ink)!important;background:transparent!important}
+html[data-nc-theme=dark] body #app#app :is(.topbar-logo,.sidebar img.logo){filter:brightness(0) invert(1)}
+html body :is(#app,#dialog) .invoice-paper{color-scheme:light;--primary:#141720;--secondary:#545867;--ink:#141720;--muted:#545867;--line:#e4e6eb;color:#141720!important;background:white!important}
+html body #app .detail-intro .action-menu{max-height:min(65dvh,520px);overflow-y:auto;overscroll-behavior:contain}
+html body #app .detail-intro .action-menu .nc-btn.action-item{display:flex;width:100%;align-items:center;text-align:left;gap:12px;padding:12px;background:transparent;border:0;color:inherit;font:inherit;cursor:pointer}
+html.ios body #app#app .cash-actions{grid-template-columns:repeat(4,minmax(0,1fr));gap:4px;padding-inline:0}
+html.ios body #app#app .cash-actions button{font-size:clamp(11px,3.35vw,14px)!important}
+html.ios body #app#app .main[data-desk=open]>.topbar{display:none!important}
+html.nc-open body #app#app .sidebar [data-nav].active{color:var(--nc-ink)!important;background:none!important;box-shadow:none!important;border-color:transparent!important}
+html.nc-open body #app .sidebar [data-nav].active:before{display:none!important}
+html body #app .sidebar{overflow-y:auto;scrollbar-width:thin}
+html body #app .nc-nav .nc-btn[aria-current=page]{font-weight:650!important}
+html body .nc-window [role=alert]:not(:empty){padding:6px;line-height:1.45}
+@media(min-width:701px){html body #app #ncDesk .nc-head .nc-mini{border-radius:50%!important;padding:0!important;width:44px!important;height:44px!important}}
+
+html body #app#app .panel-head.pro-tools-only .table-tools:has([data-nc=invoiceFilter]){display:flex!important;align-items:center;gap:7px;flex-wrap:nowrap!important}
+html body #app#app .panel-head.pro-tools-only .table-tools #invoiceSearch{width:100%;flex:1;min-width:0}
+html body #app .table-tools [data-nc=invoiceFilter]{margin:0;min-width:44px;background:var(--nc-input)!important;border-radius:10px!important}
+html body #app .table-tools [data-nc=invoiceFilter][aria-pressed=true]{color:white!important;background:var(--nc-primary)!important}
+html body #app .mobile-nav-sheet [data-nc]{display:flex;align-items:center;gap:12px}
+html body #app .mobile-nav-sheet [data-nc] svg{color:var(--nc-accent)}
+@media(max-width:900px){html body #app#app .sidebar{overflow:visible!important}}
+html[data-nc-theme=dark] body :is(#app#app,#dialog#dialog,#auth#auth) :is(.cash-recent,.cash-zero,.cash-sheet,.phone-signout,.phone-group,.phone-row,.pro-summary,.finance-summary,.line-row,.dialog,.dialog-head,.dialog-foot,.settings-form,.settings-actions,.mobile-nav-sheet,.notification-menu,.profile-menu,.export-pop,.cash-groups,.detail-side,.data-card,#recurringPanel){
+ color:var(--nc-ink)!important;background:var(--nc-surface)!important;border-color:var(--nc-line)!important
+}
+html[data-nc-theme=dark] body #app#app :is(.cash-entry+.cash-entry,.phone-row+.phone-row,.pro-summary>*,.client-track,.insight-actions,.insight-body,.finance-summary>*){border-color:var(--nc-line)!important}
+html[data-nc-theme=dark] body #app#app .cash-entry+.cash-entry:before{background:var(--nc-line)!important}
+html[data-nc-theme=dark] body #app#app :is(.pro-summary>div,.finance-summary>div,.pro-stat,.pro-stat:hover,.phone-group button:hover,.sidebar [data-nav],.sidebar button[data-help],.mobile-nav-more,.mobile-nav-sheet button,.phone-lang button,.settings-nav button,.status-filter button,.cash-sheet button){
+ background:transparent!important;color:var(--nc-ink)!important;border-color:var(--nc-line)!important
+}
+html[data-nc-theme=dark] body #app#app :is(.sidebar [data-nav] span,.sidebar button[data-help] span,.sidebar .mobile-nav-more span,.detail-sum,.insight-head h2,.client-track,.finance-summary dd,.phone-nav-title,.phone-row>span,.pro-stat>span,.pro-stat strong,.cash-total,.topbar-search kbd,.chart-values,.table-wrap a,.cash-who b){color:var(--nc-ink)!important}
+html[data-nc-theme=dark] body #app#app :is(.finance-summary dt,.pro-sub,.cash-open span>span,.chart-values small,.pro-stat small,.client-track span,.insight-actions,.monthly-bars){color:var(--nc-dim)!important}
+html[data-nc-theme=dark] body #app#app :is(.pro-stat.is-late>strong,.cash-open .cash-price .cash-late,.phone-signout,.status-late){color:var(--nc-red)!important}
+html[data-nc-theme=dark] body #app#app .cash-open .cash-price .cash-paid{color:var(--nc-green)!important}
+html[data-nc-theme=dark] body #app#app :is(.topbar [data-notification],.topbar-search,.topbar-search kbd,.phone-lang>div,.settings-nav,.status-filter,.phone-id strong,.ico-fetch,.btn-light,.export-toggle,.phone-row[role=switch][aria-checked=false] i,.settings-form .text-button){
+ color:var(--nc-ink)!important;background:var(--nc-input)!important;border-color:var(--nc-line)!important
+}
+html[data-nc-theme=dark] body #app#app :is(.settings-nav,.status-filter,.phone-lang) button:is([aria-selected=true],[aria-pressed=true],.active){background:#494e59!important;color:white!important}
+html[data-nc-theme=dark] body #app#app .brand-logo,html[data-nc-theme=dark] body #auth#auth .brand-logo{filter:brightness(0) invert(1)}
+html[data-nc-theme=dark]:not(.nc-open) body #app#app .sidebar [data-nav].active{background:var(--nc-hit)!important;color:var(--nc-accent)!important}
+html[data-nc-theme=dark] body #app#app :is(.detail-actions,.table-tools,.data-card,.client-row,.item-row) .btn-light{color:var(--nc-accent)!important;background:var(--nc-input)!important}
+html[data-nc-theme=dark] body #app#app .status{color:var(--nc-accent)!important;background:var(--nc-hit)!important}
+html[data-nc-theme=dark] body #app#app .status.status-paid{color:var(--nc-green)!important;background:#16372e!important}
+html[data-nc-theme=dark] body #app#app .status.status-late{color:var(--nc-red)!important;background:#452225!important}
+html[data-nc-theme=dark] body #app#app .cash-actions button:first-child>span{background:var(--nc-primary)!important}
+html[data-nc-theme=dark] body #dialog#dialog :is(.dialog-head h2,.line-row label,.dialog-foot strong,.line-row strong,.line-total){color:var(--nc-ink)!important}
+html[data-nc-theme=dark] body #dialog#dialog :is(.dialog-head button,.dialog-foot .phone-preview,.text-button,.btn-light){background:transparent!important;color:var(--nc-accent)!important}
+html[data-nc-theme=dark] body #dialog#dialog :is(.dialog-head,.dialog-foot,.line-row){background:var(--nc-surface)!important}
+html[data-nc-theme=dark] body #dialog#dialog.open{background-color:#0006!important}
+html[data-nc-theme=dark] body :is(#app#app,#dialog#dialog,#auth#auth) :is(input,textarea)::placeholder{color:var(--nc-dim)!important}
+html[data-nc-theme=dark] body :is(.cmdk,.cmdk-panel,.cmdk-list,.cmdk-input,.cash-search-header,.cmdk-item){color:var(--nc-ink)!important;background-color:var(--nc-surface)!important;border-color:var(--nc-line)!important}
+
+html body #app #ncDesk .nc-trend{position:absolute;width:100%;height:calc(100% - 24px);top:0;left:0;pointer-events:none;z-index:1;overflow:visible}
+.nc-trend path{stroke-dasharray:none}
+html body #app .nc-head>div{display:flex;justify-content:end}
+html body #app .nc-head button.nc-mini{width:44px;height:44px;padding:0!important}
+html body #app .nc-detail .nc-btn{margin-block:5px}
+@media (prefers-reduced-motion:no-preference){
+ .nc-window[open] .nc-form{animation:nc-arrive .25s cubic-bezier(.15,.83,.3,1)}
+ .nc-window[open]::backdrop{animation:nc-shade .2s ease-out}
+ @keyframes nc-arrive{from{opacity:.5;transform:translateY(25px)}}
+ @keyframes nc-shade{from{opacity:0}}
+}
+
+html[data-nc-theme=dark] body #app#app :is(.pro-summary .pro-sub span,.chart-values div>span,.pro-summary .mixed-total span,.cash-recent button,.topbar-search span,.export-toggle .ui-icon,.export-toggle .ui-icon svg){color:var(--nc-dim)!important}
+html[data-nc-theme=dark] body #app#app :is(.cash-recent header button,.cash-actions button,.cash-entry .quick-pay,.cash-recent .cash-all,.export-toggle .ui-icon){color:var(--nc-accent)!important}
+html[data-nc-theme=dark] body #app#app .cash-recent .quick-pay{color:#067558!important}

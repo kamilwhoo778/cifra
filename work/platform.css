@@ -415,3 +415,24 @@ html body #app .insight-body:has(.client-chart[hidden]) .month-chart{padding-rig
 html body #app #recurringRows .repeat-source{min-height:0!important;height:auto!important;line-height:1.4;padding:0!important}
 html body #auth .auth-divider,html body #auth .auth-divider span{color:#626d80!important}
 html body :is(#app,#publicInvoice,#dialog,dialog) .doc-style-modern .doc-pay-info :is(h3,dt){color:#555f72!important}
+
+/* The document's paid status stays visible next to a retained QR code. */
+.invoice-paper.doc .doc-pay:has(.doc-paid-note){flex-wrap:wrap;row-gap:14px}
+.invoice-paper.doc .doc-paid-note{flex:0 0 100%;color:#08634a;font-size:14px;line-height:1.35;text-align:center}
+@media (max-width:640px) {
+  .invoice-paper.doc:not(.doc-a4) .doc-pay{padding:18px 14px;gap:16px;flex-wrap:nowrap}
+  .invoice-paper.doc:not(.doc-a4) .doc-paid-note{flex:0 0 auto}
+  .invoice-paper.doc:not(.doc-a4) .doc-qr{width:min(190px,100%)!important;max-width:100%;grid-template-columns:1fr;gap:5px}
+  .invoice-paper.doc:not(.doc-a4) .doc-qr img{
+    display:block;box-sizing:border-box;width:100%!important;max-width:100%!important;
+    height:auto!important;aspect-ratio:1;padding:2px!important;object-fit:contain;background:white
+  }
+  .invoice-paper.doc:not(.doc-a4) .doc-qr span{font-size:12px;line-height:1.4}
+  .invoice-paper.doc:not(.doc-a4) .doc-pay-info h3{margin:0 0 12px!important;color:var(--d-ink)!important;font-size:15px!important}
+  .invoice-paper.doc:not(.doc-a4) .doc-pay-info dl{gap:10px}
+  .invoice-paper.doc:not(.doc-a4) .doc-pay-info dl>div{flex-direction:row;align-items:baseline;gap:4px 10px;font-size:13px}
+  .invoice-paper.doc:not(.doc-a4) .doc-pay-info dl>div:first-child{flex-direction:column;align-items:flex-start}
+  .invoice-paper.doc:not(.doc-a4) .doc-pay-info dl>div:first-child dd{margin-left:0;text-align:left;overflow-wrap:anywhere;word-break:normal}
+  .invoice-paper.doc:not(.doc-a4) .doc-pay-info dt,.invoice-paper.doc:not(.doc-a4) .doc-pay-info dd{line-height:1.35;font-variant-numeric:tabular-nums}
+  .invoice-paper.doc:not(.doc-a4) .doc-pay-info dl>div:last-child{padding-top:10px;border-top:1px solid var(--d-rule)}
+}
