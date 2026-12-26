@@ -13,14 +13,12 @@ for (const k of Object.keys(BASE)) {
   const b = BASE[k], e = EXTRA[k];
   COPY[k] = { ...b, ...e, nav: { ...b.nav, ...e.nav }, footer: { ...b.footer, ...e.footer } };
 }
-/* Úvod a štyri otázky v oboch jazykoch. */
-const LEAD = {
-  sk: "Vystav faktúru s QR kódom a pošli ju klientovi priamo z Načas.",
-  cs: "Vystav fakturu s QR kódem a pošli ji klientovi přímo z Načas."
-};
+/* Úvod, prehľad funkcií, čísla a záver v oboch jazykoch (copy-product.js). */
+const PRODUCT = require("./copy-product.js");
 for (const k of Object.keys(COPY)) {
   const c = COPY[k];
-  c.hero = { ...c.hero, lead: LEAD[k] || c.hero.lead };
+  c.product = PRODUCT[k];
+  c.hero = { ...c.hero, lead: c.product.lead };
   c.features = { ...c.features, items: c.features.items.filter((it) => it.id !== "financie") };
   c.faq = { ...c.faq, items: [0, 1, 3, 4].map((i) => c.faq.items[i]).filter(Boolean) };
 }
@@ -43,6 +41,56 @@ const ICON = {
   doc: '<svg viewBox="0 0 24 24" fill="none" aria-hidden="true"><path d="M6 3h8l4 4v14H6z" stroke="currentColor" stroke-width="1.75" stroke-linejoin="round"/><path d="M14 3v4h4M9 12h6M9 16h6" stroke="currentColor" stroke-width="1.75" stroke-linecap="round"/></svg>'
 };
 
+const CHEVRON = '<svg class="chev" viewBox="0 0 16 16" fill="none" aria-hidden="true"><path d="M6 3.5 10.5 8 6 12.5" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round"/></svg>';
+
+/* Produktové sekcie v štýle Apple/Google: veľké nadpisy, dlaždice so skutočnými prvkami rozhrania, jedna výzva na plochu. */
+function highlights(t) {
+  const h = t.product.highlights;
+  const tile = (cls, c, art) => `<article class="tile ${cls}"><div class="tile-copy"><h3>${esc(c.h3)}</h3><p>${esc(c.p)}</p></div>${art ? `<div class="tile-art" aria-hidden="true">${art}</div>` : ""}</article>`;
+  const states = t.features.statusRows.map(([no, who, s, label, sum]) => `<li><span><b>${esc(who)}</b><small class="num">${esc(no)}</small></span><span class="st" data-s="${s}">${esc(label)}</span><strong class="num">${esc(sum)}</strong></li>`).join("");
+  const picks = h.clientNames.map((n, i) => `<li${i ? "" : ' class="on"'}>${esc(n)}</li>`).join("");
+  return `<section class="section highlights" id="prehled" aria-labelledby="prehled-title">
+  <div class="wrap">
+    <h2 id="prehled-title" class="headline">${esc(h.h2)}</h2>
+    <div class="bento">
+      ${tile("tile-wide tile-qr", h.qr, `<svg class="qr" viewBox="-1 -1 27 27"><use href="#qr-glyph"/></svg><ul class="tags">${h.qrCaptions.map((c) => `<li>${esc(c)}</li>`).join("")}</ul>`)}
+      ${tile("tile-status", h.status, `<ul class="states">${states}</ul>`)}
+      ${tile("tile-clients", h.clients, `<ul class="picks">${picks}</ul>`)}
+      ${tile("tile-pdf", h.pdf, `<div class="file">${ICON.doc}<span>${esc(h.pdfName)}</span></div>`)}
+      ${tile("tile-ico", h.ico, `<div class="ico-field"><span>IČO</span><b class="num">12345678</b></div>`)}
+      ${tile("tile-wide tile-dark", h.privacy, `<svg class="lock" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round"><rect x="5" y="10.5" width="14" height="10" rx="2.5"/><path d="M8.5 10.5V7.5a3.5 3.5 0 0 1 7 0v3"/></svg>`)}
+      ${tile("tile-export", h.export, `<ul class="tags"><li>CSV</li><li>Excel</li></ul>`)}
+    </div>
+  </div>
+</section>`;
+}
+
+function stats(t) {
+  const s = t.product.stats;
+  return `<section class="stats" aria-label="${attr(s.label)}"><div class="wrap"><dl class="stat-row">${s.items.map(([n, l]) => `<div><dt>${esc(n)}</dt><dd>${esc(l)}</dd></div>`).join("")}</dl></div></section>`;
+}
+
+function freeTools(t) {
+  const c = t.tools, paths = [t.qrPage.path, t.templatePage.path], icons = [ICON.qr, ICON.doc];
+  return `<section class="section free-tools" aria-labelledby="nastroje-title">
+  <div class="wrap">
+    <h2 id="nastroje-title" class="headline">${esc(c.h2)}</h2>
+    <div class="tools">${c.items.map((it, i) => `<a class="tool" href="${paths[i]}"><span class="tool-icon">${icons[i]}</span><div><h3>${esc(it.h3)}</h3><p>${esc(it.p)}</p><span class="more">${esc(t.product.toolsCta)}${CHEVRON}</span></div></a>`).join("")}</div>
+  </div>
+</section>`;
+}
+
+function closing(t) {
+  const f = t.final;
+  return `<section class="closing" aria-labelledby="zaver-title">
+  <div class="wrap">
+    <h2 id="zaver-title">${esc(f.h2)}</h2>
+    <div class="hero-cta"><a class="btn btn-primary" href="/app?mode=signup" data-cta>${esc(f.cta)} ${ICON.arrow}</a><a class="more" href="/app?mode=login" data-guest>${esc(f.login)}${CHEVRON}</a></div>
+    <p class="fine">${esc(t.product.closing.note)}</p>
+  </div>
+</section>`;
+}
+
 function logoSvg() {
   let svg = fs.readFileSync(path.join(ROOT, "assets/brand/nacas-logo.svg"), "utf8");
   svg = svg.replace(/<title[\s\S]*?<\/title>/, "").replace(/<desc[\s\S]*?<\/desc>/, "")
@@ -53,7 +101,7 @@ function logoSvg() {
 }
 
 /* Dekoratívny QR vzor (nie je skenovateľný – na stránke je označený ako ukážka). */
-function qrSvg(seed, label) {
+function qrSvg(seed, label, id) {
   const n = 25, cells = [];
   let x = seed >>> 0;
   const rnd = () => ((x = (x * 1664525 + 1013904223) >>> 0) / 4294967296);
@@ -64,7 +112,7 @@ function qrSvg(seed, label) {
     if (rnd() > 0.52) cells.push(`M${c} ${r}h1v1h-1z`);
   }
   const f = (r, c) => `M${c} ${r}h7v7h-7zM${c + 1} ${r + 1}v5h5v-5zM${c + 2} ${r + 2}h3v3h-3z`;
-  return `<svg class="qr" viewBox="-1 -1 ${n + 2} ${n + 2}" role="img" aria-label="${attr(label)}" shape-rendering="crispEdges"><path fill="#172033" fill-rule="evenodd" d="${f(0, 0)}${f(0, n - 7)}${f(n - 7, 0)}${cells.join("")}"/></svg>`;
+  return `<svg class="qr" viewBox="-1 -1 ${n + 2} ${n + 2}" role="img" aria-label="${attr(label)}" shape-rendering="crispEdges"><path${id ? ` id="${id}"` : ""} fill="#172033" fill-rule="evenodd" d="${f(0, 0)}${f(0, n - 7)}${f(n - 7, 0)}${cells.join("")}"/></svg>`;
 }
 
 const ld = (data) => data.map((d) => `<script type="application/ld+json">${JSON.stringify(d).replace(/</g, "\\u003c")}</script>`).join("");
@@ -114,14 +162,14 @@ ${noindex ? '<meta name="robots" content="noindex">' : `<link rel="canonical" hr
 <link rel="preload" href="/assets/fonts/figtree-v1.woff2" as="font" type="font/woff2" crossorigin>
 <link rel="preload" href="/assets/fonts/inter-v1.woff2" as="font" type="font/woff2" crossorigin>
 <style>${css}</style>
-${canonical === SITE + t.path ? '<link rel="stylesheet" href="/assets/journey.css?v=5">' : ''}
+${canonical === SITE + t.path ? '<link rel="stylesheet" href="/assets/journey.css?v=6">' : ''}
 ${schema}
 </head>`;
 }
 
 function nav(t) {
   const n = t.nav, home = t.path, other = t.lang === "sk" ? "cs" : "sk";
-  const links = [[home + "#funkcie", t.features.h2], [home + "#otazky", n.faq]];
+  const links = [[home + "#funkcie", t.features.h2], [home + "#prehled", t.product.highlights.nav], [home + "#otazky", n.faq]];
   return `<a class="skip" href="#obsah">${esc(t.skip)}</a>
 <header class="nav" data-nav>
   <div class="wrap nav-inner">
@@ -156,7 +204,7 @@ function invoiceDoc(t) {
           <div class="doc-meta"><span class="amount-label">${esc(d.total)}</span><strong class="doc-total num">${esc(d.amount)}</strong></div>
           <div class="qr-wrap">
             <div class="payment-art" aria-hidden="true">
-              ${qrSvg(cz ? 77 : 42, d.qr)}
+              ${qrSvg(cz ? 77 : 42, d.qr, "qr-glyph")}
               <svg class="finder" viewBox="0 0 100 100"><path d="M18 3H9Q3 3 3 9V18 M82 3H91Q97 3 97 9V18 M3 82V91Q3 97 9 97H18 M97 82V91Q97 97 91 97H82"/></svg>
               <i class="laser"></i>
               <svg class="receipt" viewBox="0 0 100 100">
@@ -169,14 +217,18 @@ function invoiceDoc(t) {
 
 function hero(t) {
   const h1 = esc(t.hero.h1).replace(/Načas\.$/, '<span class="stop">Načas.</span>');
+  const p = t.product;
   return `<div class="opening"><section class="hero" aria-labelledby="hero-title">
   <div class="wrap hero-grid">
-    <div>
+    <div class="hero-copy">
+      <p class="eyebrow">${esc(t.heroKicker)}</p>
       <h1 id="hero-title">${h1}</h1>
       <p class="lead">${esc(t.hero.lead)}</p>
       <div class="hero-cta">
-        <a class="btn btn-primary" href="/app?mode=signup" data-cta>${t.lang==="cs"?"Vystavit fakturu zdarma":"Vystaviť faktúru zadarmo"} ${ICON.arrow}</a>
+        <a class="btn btn-primary" href="/app?mode=signup" data-cta>${esc(p.cta)} ${ICON.arrow}</a>
+        <a class="more" href="${t.path}#funkcie">${esc(p.more)}${CHEVRON}</a>
       </div>
+      <p class="fine">${esc(p.closing.note)}</p>
     </div>
     <figure class="demo is-paid">
       <div class="mail">
@@ -256,6 +308,9 @@ ${nav(t)}
 <main id="obsah">
 ${hero(t)}
 ${walkthrough(t)}
+${highlights(t)}
+${stats(t)}
+${freeTools(t)}
 <section class="section section-warm" id="otazky" aria-labelledby="otazky-title">
   <div class="wrap">
     <div class="split">
@@ -269,6 +324,7 @@ ${walkthrough(t)}
     </div>
   </div>
 </section>
+${closing(t)}
 </main>
 ${footer(t)}
 ${script(t)}
@@ -285,10 +341,10 @@ function footer(t) {
   <div class="wrap">
     <div class="footer-grid">
       <div class="footer-brand"><a class="logo" href="${home}" aria-label="Načas">${logoSvg()}</a><p>${esc(f.tagline)}</p></div>
-      ${col(f.product, [[home + "#funkcie", t.features.h2], [home + "#otazky", n.faq], ["/app?mode=login", n.login]])}
+      ${col(f.product, [[home + "#funkcie", t.features.h2], [home + "#prehled", t.product.highlights.nav], [home + "#otazky", n.faq], ["/app?mode=login", n.login]])}
       ${col(f.tools, [[t.qrPage.path, n.qr], [t.templatePage.path, n.template]])}
     </div>
-    <div class="footer-base"><span>© ${new Date().getFullYear()} ${esc(f.rights)}</span><a href="${home}#ochrana-udajov" data-open-privacy>${esc(f.privacy)}</a><a href="mailto:kamil.hortik@gmail.com">${cs ? "Napiš nám" : "Napíš nám"}</a></div>
+    <div class="footer-base"><span>© ${new Date().getFullYear()} ${esc(f.rights)}</span><a href="${home}#ochrana-udajov" data-open-privacy>${esc(f.privacy)}</a><a href="mailto:kamil.hortik@gmail.com">${cs ? "Napiš nám" : "Napíš nám"}</a><a class="footer-lang" href="${t.other}" hreflang="${cs ? "sk" : "cs"}" lang="${cs ? "sk" : "cs"}">${cs ? "Slovensky" : "Česky"}</a></div>
   </div>
 </footer>`;
 }
@@ -457,7 +513,8 @@ ${script(t)}
 
 function build() {
   require("./build-demo.js")(ROOT);
-  fs.copyFileSync(path.join(__dirname, "journey.css"), path.join(ROOT,"assets/journey.css"));
+  /* journey.css nesie scroll príbeh, product.css produktové sekcie; na web ide jeden súbor. */
+  fs.writeFileSync(path.join(ROOT, "assets/journey.css"), fs.readFileSync(path.join(__dirname, "journey.css"), "utf8") + "\n" + fs.readFileSync(path.join(__dirname, "product.css"), "utf8"));
   const out = {
     "index.html": page(COPY.cs),
     "sk/index.html": page(COPY.sk),
