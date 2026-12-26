@@ -108,3 +108,15 @@ Each section below is one reviewer's critique of the previous page, followed by 
 - **IČO tile:** "Zbytek doplníme" showed nothing being filled in. It now shows the filled-in company name and address with *Doplněno z ARES* (Slovak: *z registra*), and the field is no longer drawn as focused.
 - **Export tile:** Two badges sat in empty space. It now shows a preview of the exported table (number, client, amount) using the same three invoices as the status tile.
 - **Copy:** In the PDF tile, "Klientovi **ho** pošleš" grammatically referred to the preview. It now reads "Fakturu mu pošleš e-mailem přímo z aplikace."
+
+## Round 3: illustrations instead of colored UI chips
+
+- **Problem (graphic designer):** The tiles were built from colored pills, glowing focus rings and tinted boxes. Copies of UI elements in five colors read as a generated template ("AI slop"), not as a brand.
+- **Fix:** Every tile now has a drawn illustration from one system (`work/landing/illustrations.js`):
+  - Deep Ink line at 1.5 px with rounded ends, white paper, Warm Paper, and a flat offset shadow without blur (a printed-paper feel).
+  - Načas Blue only for the outcome of an action: scan, fill-in, export, the pay button.
+  - Status colors only as a small dot or tick, never as a filled area.
+  - Text inside the SVGs is real text in the site fonts, so it stays sharp and the language versions stay accurate.
+- **Scenes:** invoice → phone with a prefilled payment; a due-date line with *Dnes* (overdue before it, waiting after it); an index-card client file; a two-page invoice with the supplier logo and a folded corner; eight IČO boxes like an official form → a business card from the register; table → .csv and .xlsx files; an envelope sealed with the brand clock face.
+- The free-tool icons lost their blue squares and are plain line icons now.
+- Size: the home page is 86.6 KB of the 90 KB budget. The QR glyph is shared through `<use>`.

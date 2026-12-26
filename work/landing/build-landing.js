@@ -15,6 +15,7 @@ for (const k of Object.keys(BASE)) {
 }
 /* Úvod, prehľad funkcií, čísla a záver v oboch jazykoch (copy-product.js). */
 const PRODUCT = require("./copy-product.js");
+const ILLUSTRATIONS = require("./illustrations.js");
 for (const k of Object.keys(COPY)) {
   const c = COPY[k];
   c.product = PRODUCT[k];
@@ -45,26 +46,19 @@ const CHEVRON = '<svg class="chev" viewBox="0 0 16 16" fill="none" aria-hidden="
 
 /* Produktové sekcie v štýle Apple/Google: veľké nadpisy, dlaždice so skutočnými prvkami rozhrania, jedna výzva na plochu. */
 function highlights(t) {
-  const h = t.product.highlights;
-  const tile = (cls, c, art) => `<article class="tile ${cls}"><div class="tile-copy"><h3>${esc(c.h3)}</h3><p>${esc(c.p)}</p></div>${art ? `<div class="tile-art" aria-hidden="true">${art}</div>` : ""}</article>`;
-  const states = h.statusRows.map(([no, who, s, label, sum]) => `<li><span><b>${esc(who)}</b><small class="num">${esc(no)}</small></span><span class="st" data-s="${s}">${esc(label)}</span><strong class="num">${esc(sum)}</strong></li>`).join("");
-  const q = h.clientQuery;
-  const picks = `<div class="pick-field"><span>${esc(h.clientLabel)}</span><b>${esc(q)}<i class="caret"></i></b></div><ul class="picks">${h.clientNames.map((n, i) => `<li${i ? "" : ' class="on"'}><span><mark>${esc(n.slice(0, q.length))}</mark>${esc(n.slice(q.length))}</span></li>`).join("")}</ul>`;
-  const d = t.demo, co = h.company;
-  const logo = `<svg class="md-mark" viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="11" fill="#172033"/><path d="M6.5 16 12 6.5 17.5 16z" fill="#fff"/></svg>`;
-  const preview = `<div class="mini-doc"><div class="md-head"><span class="md-logo">${logo}${esc(h.logoName)}</span><span class="md-no num">${esc(d.invoice)} ${esc(d.number)}</span></div><div class="md-line"><span>${esc(d.item)}</span><b class="num">${esc(d.amount)}</b></div><div class="md-foot"><span>${esc(d.total)}<strong class="num">${esc(d.amount)}</strong></span><svg class="md-qr" viewBox="-1 -1 27 27"><use href="#qr-glyph"/></svg></div></div><div class="file">${ICON.doc}<span>${esc(h.pdfName)}</span></div>`;
-  const ico = `<div class="ico-field"><span>IČO</span><b class="num">12345678</b></div><div class="ico-result">${ICON.check}<span><b>${esc(co.name)}</b><small>${esc(co.address)}</small><small class="src">${esc(co.source)}</small></span></div>`;
+  const h = t.product.highlights, art = ILLUSTRATIONS(t, esc);
+  const tile = (cls, c, ill, cap) => `<article class="tile ${cls}"><div class="tile-copy"><h3>${esc(c.h3)}</h3><p>${esc(c.p)}</p></div><div class="tile-art">${ill}${cap ? `<p class="ill-cap">${cap}</p>` : ""}</div></article>`;
   return `<section class="section highlights" id="prehled" aria-labelledby="prehled-title">
   <div class="wrap">
     <h2 id="prehled-title" class="headline">${esc(h.h2)}</h2>
     <div class="bento">
-      ${tile("tile-wide tile-qr", h.qr, `<svg class="qr" viewBox="-1 -1 27 27"><use href="#qr-glyph"/></svg><ul class="tags">${h.qrCaptions.map((c) => `<li>${esc(c)}</li>`).join("")}</ul>`)}
-      ${tile("tile-status", h.status, `<ul class="states">${states}</ul>`)}
-      ${tile("tile-clients", h.clients, picks)}
-      ${tile("tile-pdf", h.pdf, preview)}
-      ${tile("tile-ico", h.ico, ico)}
-      ${tile("tile-wide tile-export", h.export, `<div class="sheet-mini"><div class="sm-row sm-head">${h.exportHead.map((c) => `<span>${esc(c)}</span>`).join("")}</div>${h.statusRows.map(([no, who, , , sum]) => `<div class="sm-row"><span class="num">${esc(no)}</span><span>${esc(who)}</span><span class="num">${esc(sum)}</span></div>`).join("")}</div><ul class="tags"><li>CSV</li><li>Excel</li></ul>`)}
-      ${tile("tile-dark", h.privacy, `<svg class="lock" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round"><rect x="5" y="10.5" width="14" height="10" rx="2.5"/><path d="M8.5 10.5V7.5a3.5 3.5 0 0 1 7 0v3"/></svg>`)}
+      ${tile("tile-wide tile-qr", h.qr, art.qrScene, h.qrCaptions.map(esc).join('<span aria-hidden="true"> · </span>'))}
+      ${tile("tile-status", h.status, art.timeline)}
+      ${tile("tile-clients", h.clients, art.cards)}
+      ${tile("tile-pdf", h.pdf, art.pdf)}
+      ${tile("tile-ico", h.ico, art.ico)}
+      ${tile("tile-wide tile-export", h.export, art.exp, "CSV · Excel")}
+      ${tile("tile-dark", h.privacy, art.seal)}
     </div>
   </div>
 </section>`;
