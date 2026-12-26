@@ -97,3 +97,14 @@ Each section below is one reviewer's critique of the previous page, followed by 
 
 - `npm test`: 106 tests pass. The one failure (`invoices remember the payment date…`) already failed before this change and is unrelated to the landing page.
 - Visual check in headless Chromium at desktop (1440×900) and mobile (390×844), with and without reduced motion, plus the QR tool, invoice template and 404 pages.
+
+## Round 2: landscape and inconsistent details
+
+- **Landscape hero:** On landscape phones, tablets and shorter laptops (height up to 800 px), the hero was taller than the screen. The bottom of the invoice and the CTA were cut off with no space below. In landscape it now switches to text on the left and the invoice on the right, and the type and invoice scale with the screen height. Checked at 740×360, 844×390, 932×430, 1024×600, 1280×720 and 1366×768. Tall screens keep the centered layout.
+- **PDF tile:** The tile promised "PDF s tvým logem" but showed only a file name. It now shows an invoice preview with a sample company logo (*Tvoje firma*), the item, the amount due and the QR code, with the PDF file below.
+- **Invoice numbers:** Two formats were mixed (`20260142` and `2026-0141`). All numbers now use the 8-digit format.
+- **Payment story:** The hero ends with invoice 20260142 marked as paid, but the status tile showed the same invoice as waiting. 20260142 is now *Uhrazená*, and a newer invoice, 20260143, is the one waiting.
+- **Client picker:** The menu floated on its own. It now has an "Odběratel" field with "Ate" typed in, and only clients matching "Ate" appear, with the match in bold.
+- **IČO tile:** "Zbytek doplníme" showed nothing being filled in. It now shows the filled-in company name and address with *Doplněno z ARES* (Slovak: *z registra*), and the field is no longer drawn as focused.
+- **Export tile:** Two badges sat in empty space. It now shows a preview of the exported table (number, client, amount) using the same three invoices as the status tile.
+- **Copy:** In the PDF tile, "Klientovi **ho** pošleš" grammatically referred to the preview. It now reads "Fakturu mu pošleš e-mailem přímo z aplikace."
