@@ -15,15 +15,12 @@ module.exports = {
       ico: { h3: "Zadaj IČO, zvyšok doplníme.", p: "Názov a adresu firmy načítame z registra." },
       privacy: { h3: "Tvoje dáta patria tebe.", p: "Žiadna analytika ani reklamné skripty. Faktúry sú viazané výhradne na tvoj účet." },
       export: { h3: "Export kedykoľvek.", p: "Faktúry stiahneš do CSV alebo Excelu." },
-      clientNames: ["Ateliér Lipa", "Ateliér Kontur"],
-      clientQuery: "Ate",
-      clientLabel: "Odberateľ",
+      ill: { pay: "Platba", amount: "Suma", account: "IBAN", acc: "SK31 1100 0000 0029…", payBtn: "Zaplatiť", today: "Dnes", initials: "AL", client: "Ateliér Lipa s.r.o.", clientId: "IČO 87 654 321" },
       statusRows: [["20260143", "Štúdio Sever", "waiting", "Čaká na úhradu", "860,00 €"], ["20260142", "Ateliér Lipa", "paid", "Uhradená", "1 240,00 €"], ["20260139", "Ján Horák", "late", "Po splatnosti", "640,00 €"]],
       company: { name: "Tvoja firma s.r.o.", address: "Hlavná 1, 811 01 Bratislava", source: "Doplnené z registra" },
       logoName: "Tvoja firma",
       exportHead: ["Číslo", "Odberateľ", "Suma"],
-      pdfName: "Faktúra 20260142.pdf",
-      qrCaptions: ["PAY by square · EUR", "QR Platba · CZK"]
+      qrCaptions: ["PAY by square v eurách", "QR Platba v korunách"]
     },
     stats: {
       label: "Načas v číslach",
@@ -46,15 +43,12 @@ module.exports = {
       ico: { h3: "Zadej IČO, zbytek doplníme.", p: "Název a adresu firmy načteme z ARES." },
       privacy: { h3: "Tvoje data patří tobě.", p: "Žádná analytika ani reklamní skripty. Faktury jsou vázané výhradně na tvůj účet." },
       export: { h3: "Export kdykoli.", p: "Faktury stáhneš do CSV nebo Excelu." },
-      clientNames: ["Ateliér Lípa", "Ateliér Kontur"],
-      clientQuery: "Ate",
-      clientLabel: "Odběratel",
+      ill: { pay: "Platba", amount: "Částka", account: "Účet", acc: "123456789/0800", payBtn: "Zaplatit", today: "Dnes", initials: "AL", client: "Ateliér Lípa s.r.o.", clientId: "IČO 87654321" },
       statusRows: [["20260143", "Studio Sever", "waiting", "Čeká na úhradu", "21 500,00 Kč"], ["20260142", "Ateliér Lípa", "paid", "Uhrazená", "31 000,00 Kč"], ["20260139", "Jan Horák", "late", "Po splatnosti", "16 000,00 Kč"]],
       company: { name: "Tvoje firma s.r.o.", address: "Hlavní 1, 110 00 Praha 1", source: "Doplněno z ARES" },
       logoName: "Tvoje firma",
       exportHead: ["Číslo", "Odběratel", "Částka"],
-      pdfName: "Faktura 20260142.pdf",
-      qrCaptions: ["QR Platba · CZK", "PAY by square · EUR"]
+      qrCaptions: ["QR Platba v korunách", "PAY by square v eurech"]
     },
     stats: {
       label: "Načas v číslech",
