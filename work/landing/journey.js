@@ -51,7 +51,7 @@
  const opening=el('.opening'),hero=el('.hero'),sequence=el('.walkthrough'),pin=el('.chapters')
  const laptop=el('.notebook'),lid=el('.lid'),hinge=el('.hinge'),keyboard=el('.keyboard')
  const captions=all('.instructions li'),links=all('[data-chapter]'),screen=el('.workspace-demo')
- const reveals=all('#otazky .split>div,.footer-grid>*')
+ const reveals=all('.highlights .headline,.tile,.stat-row>div,.free-tools .headline,.tool,#otazky .split>div,.closing .wrap>*,.footer-grid>*')
  // Each row follows the narrowing aluminium deck, including the staggered
  // modifiers, space bar and half-height arrow keys. Paint once, tilt as a unit.
  const keybed=keyboard.querySelector('svg')
