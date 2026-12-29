@@ -5,14 +5,14 @@
  const sk=document.documentElement.lang==='sk'
  const labels=sk?['Vystavenie','QR platba','Uhradené']:['Vystavení','QR platba','Uhrazeno']
  const motion=matchMedia('(prefers-reduced-motion: reduce)')
+ const phone=matchMedia('(max-width:600px)')
  const total=find('.amount-label'),due=total.textContent
  const steps=[0,1800,4200,5800],end=steps[3]
  let time=0,active=-1
  const clamp=x=>Math.min(1,Math.max(0,x))
  const ease=x=>1-(1-x)**3
- const envelope=Array.from(demo.querySelectorAll('.mail-front,.mail-back'))
  const qr=find('.qr'),finder=find('.finder'),laser=find('.laser'),receipt=find('.receipt'),tick=find('.receipt path')
- const foot=find('.doc-foot'),amount=find('.doc-line .num'),stack=find('.paper-stack')
+ const stack=find('.paper-stack')
  function draw(){
    const i=time<steps[1]?0:time<steps[2]?1:2
    if(i!==active){
@@ -23,14 +23,7 @@
      demo.dataset.stage=String(i)
    }
    const lift=clamp(time/steps[1])
-   const showAmount=clamp((lift-.28)/.55)
-   foot.style.opacity=showAmount
-   amount.style.opacity=1-showAmount
-   for(const part of envelope){
-     part.style.opacity=1-clamp((lift-.28)/.68)
-     part.style.transform='translate3d(0,'+lift*108+'%,0)'
-   }
-   stack.style.transform='translate3d(0,'+(-4*Math.sin(lift*Math.PI))+'%,0)'
+   stack.style.translate='0 '+(-4*lift)+'%'
    const scan=clamp((time-1800)/2300)
    const focus=Math.min(1,scan*6,(1-scan)*6)
    const pass=(1-Math.cos(scan*2*Math.PI))/2
@@ -48,7 +41,7 @@
  const root=document.documentElement
  const el=s=>document.querySelector(s)
  const all=s=>Array.from(document.querySelectorAll(s))
- const opening=el('.opening'),hero=el('.hero'),sequence=el('.walkthrough'),pin=el('.chapters')
+ const hero=el('.hero'),sequence=el('.walkthrough'),pin=el('.chapters')
  const laptop=el('.notebook'),lid=el('.lid'),hinge=el('.hinge'),keyboard=el('.keyboard')
  const captions=all('.instructions li'),links=all('[data-chapter]'),screen=el('.workspace-demo')
  const reveals=all('.highlights .headline,.tile,.stat-row>div,.free-tools .headline,.tool,#otazky .split>div,.closing .wrap>*,.footer-grid>*')
@@ -86,48 +79,38 @@
  let updateEditor
  import('/assets/editor-demo.js?v=4').then(({mount})=>{
    updateEditor=mount(screen,sk,qr)
-   queue()
+   root.classList.add('rolling')
+   measure()
  }).catch(error=>{
    console.error(error)
    laptop.hidden=true
    root.classList.add('no-editor')
+   measure()
  })
  let frame=0,start=0,travel=1,lastProgress=-1,span=1,height=1,origin=0
- let previousTime=null,lastScroll=null,openness=-1,playhead=0,target=0,paused=false
+ let previousTime=null,openness=-1,playhead=.18,target=.18,paused=motion.matches
  let lastButton='',lastChapter=-1,layoutDirty=true
  const toggle=el('.demo-toggle')
- const scenes=[.115,.39,.755]
+ const scenes=[.225,.59,.886]
  const buttons={
    pause:[sk?'Pozastaviť ukážku':'Pozastavit ukázku','M8 5v14M16 5v14'],
    play:[sk?'Pokračovať v ukážke':'Pokračovat v ukázce','M6 4l13 8-13 8Z'],
    replay:[sk?'Prehrať znova':'Přehrát znovu','M3 5v6h6 M3 11a9 9 0 1 1 2 7']
  }
- let requestedScene=null
  function seek(t){
-   paused=false
+   paused=motion.matches
    previousTime=null
-   // Replay can also be requested when the laptop has already closed.
-   // Return to the nearest open position without moving the page during playback.
-   if(scrollY<origin-2||scrollY>origin+span+2){
-     requestedScene=t
-     scrollTo({top:scrollY<origin?Math.ceil(origin):Math.floor(origin+span),behavior:'smooth'})
-   }else{
-     target=playhead=t
-   }
+   target=playhead=t
    queue()
  }
  toggle.onclick=()=>{
-   if(playhead===1)return seek(0)
+   if(playhead===1){seek(0);paused=false;return}
    paused=!paused
    target=playhead
    previousTime=null
    queue()
  }
- links.forEach((b,i)=>b.onclick=()=>seek(scenes[i]))
- function cancelSeek(){requestedScene=null}
- for(const event of ['pointerdown','wheel','touchstart','keydown']){
-   addEventListener(event,cancelSeek,{passive:true})
- }
+ links.forEach((b,i)=>b.onclick=()=>{seek(scenes[i]);paused=true})
  const startGame=el('.try-invoice'),game=el('.challenge'),actions=el('.task-actions')
  const exitGame=el('.task-exit'),prompt=el('.task-prompt'),hint=el('.task-hint')
  const tasks=sk?[
@@ -176,9 +159,7 @@
    prompt.focus({preventScroll:true})
  }
  function begin(){
-   requestedScene=null
-   paused=false
-   if(scrollY<origin||scrollY>origin+span)scrollTo({top:origin+span*.1,behavior:'instant'})
+   paused=true
    target=playhead=checkpoints[0]
    showTask(0)
    queue()
@@ -191,7 +172,7 @@
    links.forEach(b=>{b.removeAttribute('data-done');b.disabled=false})
    if(restore){
      startGame.focus({preventScroll:true})
-     seek(0)
+     seek(scenes[0])
    }
  }
  startGame.onclick=begin
@@ -220,13 +201,10 @@
  }
  function chapter(y,dt){
    const distance=y-origin
-   const opening=clamp(1+distance/(height*.66))
-   const closing=clamp(1-(distance-span-.06*height)/(.34*height))
-   const goal=motion.matches?1:opening*closing
-   const position=clamp(distance/span)
-   const was=lastScroll
-   lastScroll=position
-   if(motion.matches||openness<0||distance<-.95*height||distance>span+.78*height){
+   const opening=clamp(1+(distance+height*.31)/(height*.48))
+   const closing=clamp(1-(distance-span-.25*height)/(.52*height))
+   const goal=motion.matches||phone.matches||task!==-1?1:opening*closing
+   if(motion.matches||phone.matches||openness<0||distance<-.95*height||distance>span+.78*height){
      openness=goal
    }else{
      openness=approach(openness,goal,dt,55)
@@ -236,30 +214,16 @@
      lastPose=openness
    }
    if(openness!==goal)queue()
-   const ready=!!updateEditor&&openness>.985&&!document.hidden
-   if(task!==-1&&(motion.matches||distance<-.18*height||distance>span+.13*height))leaveGame(false)
+   const ready=!!updateEditor&&distance>-.45*height&&distance<span+.45*height
    if(task!==-1){
      if(advancing){
-       playhead=Math.min(target,playhead+dt/3400)
+       playhead=motion.matches?target:Math.min(target,playhead+dt/2350)
        if(playhead===target)showTask(task+1)
        else queue()
      }
-   }else if(motion.matches){
-     playhead=target=.785
-   }else if(requestedScene!==null&&distance>=-2&&distance<=span+2){
-     playhead=target=requestedScene
-     requestedScene=null
+   }else if(ready&&!paused&&playhead<1){
+     playhead=target=clamp(playhead+dt/18000)
      queue()
-   }else if(distance<-.32*height||distance>span+.25*height){
-     target=playhead=position
-   }else{
-     // Time and signed scroll distance advance one shared playhead.
-     // Damping the scroll component prevents individual wheel ticks from jumping.
-     const delta=was===null?position:position-was
-     const auto=ready&&!paused&&opening>.965&&closing===1
-     target=clamp(target+delta+(auto?dt/15000:0))
-     playhead=approach(playhead,target,dt,85)
-     if(playhead!==target||auto&&playhead<1)queue()
    }
    if(!updateEditor)return
    const t=playhead
@@ -278,8 +242,9 @@
    const edges=[0,.305,.73,1]
    captions.forEach((item,i)=>{
      const dist=Math.min(t-edges[i],edges[i+1]-t)
-     const show=i===current||motion.matches
+     const show=i===current
      const change=motion.matches||t<.1||t>.9?0:1-clamp(dist/.06)
+     item.style.visibility=show?'visible':'hidden'
      item.style.opacity=show?1-.27*change:0
      item.style.transform='translateY('+((t>(edges[i]+edges[i+1])/2?-1:1)*12*change)+'px)'
    })
@@ -296,12 +261,11 @@
      ?reveals.map(e=>e.getBoundingClientRect().top-(Number(e.dataset.shift)||0)):null
    layoutDirty=false
    lastY=y
-   const goal=motion.matches?1:clamp((y-start)/travel)
+   const goal=motion.matches?0:clamp((y-start)/travel)
    const progress=motion.matches||lastProgress<0||y>origin-height*.72?goal:approach(lastProgress,goal,dt,67)
    if(progress!==lastProgress){
      time=progress*end
      draw()
-     hero.style.setProperty('--drift',(-14*progress)+'px')
      lastProgress=progress
    }
    if(progress!==goal)queue()
@@ -319,18 +283,11 @@
  }
  function queue(){if(!frame&&!document.hidden)frame=requestAnimationFrame(render)}
  function measure(){
-   root.classList.toggle('rolling',!motion.matches)
-   travel=Math.max(1,opening.offsetHeight-hero.offsetHeight)
-   // The spacer is 85svh. Keep scroll coordinates stable as mobile browser
-   // toolbars collapse, just like the sticky sections sized in svh.
-   height=motion.matches?innerHeight:travel/.85
-   const top=Math.min(72,height-pin.offsetHeight)
+   height=innerHeight
    origin=sequence.getBoundingClientRect().top+scrollY-88
-   span=Math.max(1,sequence.offsetHeight-pin.offsetHeight-.43*height-72)
-   const heroTop=Math.min(72,height-hero.offsetHeight)
-   start=Math.max(0,opening.offsetTop-heroTop)
-   pin.style.top=top+'px'
-   hero.style.setProperty('--hero-top',heroTop+'px')
+   span=Math.max(0,pin.offsetHeight-height+150)
+   travel=Math.max(180,hero.offsetHeight*.52)
+   start=Math.max(0,origin-hero.offsetHeight*.92)
    layoutDirty=true
    queue()
  }
@@ -344,10 +301,8 @@
    queue()
  })
  motion.addEventListener('change',()=>{
-   requestedScene=null
-   lastScroll=null
-   playhead=target=0
-   paused=false
+   paused=motion.matches
+   if(motion.matches){playhead=target=task<0?scenes[0]:checkpoints[task+(advancing?1:0)]}
    measure()
  })
  document.fonts.ready.then(measure)
