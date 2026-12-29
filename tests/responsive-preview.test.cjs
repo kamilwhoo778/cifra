@@ -19,7 +19,7 @@ test('both home pages ship the invoice journey without adding it to the QR tool'
     assert.doesNotMatch(html, /#cena|id="cena"|cena-title/);
     assert.match(html, /href="\/(?:sk\/)?qr-platba\/"/);
     assert.doesNotMatch(html,/data-qr-demo|class="playback"/);
-    assert.match(html,/motion\.matches\?1:clamp/);
+    assert.match(html,/motion\.matches\?0:clamp/);
     assert.match(html,/visibilitychange/);
     assert.match(html,/class="payment-art"/);
   }
@@ -70,4 +70,15 @@ test('both locales offer playback control and disable autoplay for reduced motio
   const journey = read('work/landing/journey.js');
   assert.match(journey, /if\(motion\.matches\)\{\s*playhead=target=/);
   assert.match(journey, /if\(document\.hidden\)return/);
+});
+
+test('envelope and chapter controls stay in normal flow on both landing pages', () => {
+  const css = read('assets/journey.css');
+  assert.doesNotMatch(css,/\.rolling \.(?:opening|walkthrough):after|\.(?:hero|chapters)\{position:sticky/);
+  for (const page of ['index.html','sk/index.html']) {
+    const html = read(page);
+    assert.match(html,/class="postmark"/);
+    assert.match(html,/class="pin" aria-hidden="true" inert/);
+    assert.match(html,/class="try-invoice"/);
+  }
 });

@@ -161,7 +161,7 @@ ${noindex ? '<meta name="robots" content="noindex">' : `<link rel="canonical" hr
 <link rel="preload" href="/assets/fonts/figtree-v1.woff2" as="font" type="font/woff2" crossorigin>
 <link rel="preload" href="/assets/fonts/inter-v1.woff2" as="font" type="font/woff2" crossorigin>
 <style>${css}</style>
-${canonical === SITE + t.path ? '<link rel="stylesheet" href="/assets/journey.css?v=6">' : ''}
+${canonical === SITE + t.path ? '<link rel="stylesheet" href="/assets/journey.css?v=7">' : ''}
 ${schema}
 </head>`;
 }
@@ -197,7 +197,7 @@ function invoiceDoc(t) {
         <div class="doc-head">
           <strong>${esc(d.invoice)}</strong><span class="doc-no num">${esc(d.number)}</span>
         </div>
-        <div class="bill-client">${esc(d.client)}</div>
+        <div class="bill-client"><div><small>${cz?'Odběratel':'Odberateľ'}</small>${esc(d.client)}</div><div><small>${esc(d.due)}</small>${esc(d.dueDate)}</div></div>
         <div class="doc-line"><span>${esc(d.item)}</span><strong class="num">${esc(d.amount)}</strong></div>
         <div class="doc-foot">
           <div class="doc-meta"><span class="amount-label">${esc(d.total)}</span><strong class="doc-total num">${esc(d.amount)}</strong></div>
@@ -215,38 +215,38 @@ function invoiceDoc(t) {
 }
 
 function hero(t) {
-  const h1 = esc(t.hero.h1).replace(/Načas\.$/, '<span class="stop">Načas.</span>');
+  const h1 = esc(t.hero.h1).replace('Od práce', '<span class="opening-line">Od práce</span>').replace(/Načas\.$/, '<span class="stop">Načas.<svg aria-hidden="true" viewBox="0 0 272 20" fill="currentColor"><path d="M3 16C65 2 189-4 264 8Q275 11 267 12C174 7 76 10 5 19Q-1 19 3 16Z"/></svg></span>');
   const p = t.product;
   return `<div class="opening"><section class="hero" aria-labelledby="hero-title">
   <div class="wrap hero-grid">
     <div class="hero-copy">
       <p class="eyebrow">${esc(t.heroKicker)}</p>
       <h1 id="hero-title">${h1}</h1>
-      <p class="lead">${esc(t.hero.lead)}</p>
+      <p class="lead">${esc(t.hero.lead).replace("e-mail", "e‑mail")}</p>
       <div class="hero-cta">
         <a class="btn btn-primary" href="/app?mode=signup" data-cta>${esc(p.cta)} ${ICON.arrow}</a>
         <a class="more" href="${t.path}#funkcie">${esc(p.more)}${CHEVRON}</a>
       </div>
       <p class="fine">${esc(p.closing.note)}</p>
     </div>
-    <figure class="demo is-paid">
+    <figure class="demo">
       <div class="mail">
         <div class="mail-back" aria-hidden="true"></div>
         ${invoiceDoc(t)}
-        <div class="mail-front" aria-hidden="true"><img class="wordmark" src="/assets/brand/nacas-logo.svg" alt=""><img class="stamp" src="/assets/brand/postage.svg" width="100" height="120" alt=""></div>
+        <div class="mail-front" aria-hidden="true"><img class="wordmark" src="/assets/brand/nacas-logo.svg" alt=""><img class="stamp" src="/assets/brand/postage.svg" width="100" height="120" alt="">
+          <svg class="postmark" viewBox="0 0 188 90" fill="none" stroke="currentColor" stroke-width="2">
+            <circle cx="45" cy="45" r="41"/><circle cx="45" cy="45" r="36" stroke-width="1"/>
+            <path d="M8 32h74M8 57h74M91 32q22-10 45 0t48 0M91 43q22-10 45 0t48 0M91 54q22-10 45 0t48 0"/>
+            <g stroke="none" fill="currentColor" text-anchor="middle" font-weight="700">
+              <text x="45" y="26" font-size="12">NAČAS</text>
+              <text x="45" y="50" font-size="14">01.12.26</text>
+              <text x="45" y="71" font-size="11">${t.lang==='cs'?'CZ · SK':'SK · CZ'}</text>
+            </g>
+          </svg></div>
       </div>
     </figure>
   </div>
 </section></div>`;
-}
-
-function stepIcon(i) {
-  const paths=[
-    '<rect x="3" y="5" width="22" height="18" rx="3"/><circle cx="10" cy="12" r="2.5"/><path d="M6 19c.6-4 7.4-4 8 0m3-8h4m-4 5h3"/>',
-    '<path d="M5 24V4h12l5 5v4M17 4v5h5M9 10h4m-4 4h6m-6 4h2M15 20l7-7 3 3-7 7-4 1Z"/>',
-    '<path d="M3 12 25 4l-7 21-5-9Zm10 4L25 4M13 16v7l3-2"/>'
-  ];
-  return `<svg class="step-symbol" viewBox="0 0 28 28" width="28" height="28" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linejoin="round" stroke-linecap="round" aria-hidden="true">${paths[i]}</svg>`;
 }
 
 function walkthrough(t) {
@@ -266,11 +266,11 @@ function walkthrough(t) {
       <div class="chapter-title">
         <h2 id="funkcie-title">${esc(t.features.h2)}</h2>
         <div class="anchors" role="group" aria-label="${esc(t.features.h2)}">
-          ${chapters.map(([h],i)=>`<button type="button" data-chapter="${i}">${stepIcon(i)}${esc(h)}</button>`).join("")}
+          ${chapters.map(([h],i)=>`<button type="button" data-chapter="${i}"><span class="step-index">0${i+1}</span><span class="step-title">${esc(h)}</span></button>`).join("")}
         </div>
       </div>
       <div class="sequence">
-        <div class="pin" aria-hidden="true">
+        <div class="pin" aria-hidden="true" inert>
           <div class="notebook">
             <div class="keyboard"><svg viewBox="0 0 1140 205" preserveAspectRatio="none" aria-hidden="true"><rect x="406" y="126" width="328" height="70" rx="9" fill="#cfd0d6" stroke="#9698a0" stroke-width="2"/></svg></div>
             <div class="hinge">
@@ -285,7 +285,7 @@ function walkthrough(t) {
         <button type="button" class="demo-toggle" aria-label="${cz?'Pozastavit ukázku':'Pozastaviť ukážku'}">
           <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M8 5v14M16 5v14"/></svg>
         </button>
-        <ol class="instructions">${chapters.map(([h,p],i)=>`<li><div><h3>${stepIcon(i)}${esc(h)}</h3><p>${esc(p)}</p></div></li>`).join("")}</ol>
+        <ol class="instructions">${chapters.map(([h,p])=>`<li><div><h3>${esc(h)}</h3><p>${esc(p)}</p></div></li>`).join("")}</ol>
         <button type="button" class="try-invoice">${cz?"Vyzkoušet si fakturaci":"Vyskúšať si fakturáciu"} ${ICON.arrow}</button>
         <div class="challenge" hidden>
           <div class="task-title"><strong class="task-count"></strong>
