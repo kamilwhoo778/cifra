@@ -200,3 +200,22 @@ html:is(.native-mac,.native-ios) body #app .empty-state{text-align:center!import
 @media (prefers-reduced-motion:reduce){
   html:is(.native-mac,.native-ios) body #app .status{transition:none!important}
 }
+
+/* ---------- Per-screen polish: Doklady header, public invoice bar, sign-in (redesign PR 8, look only) ---------- */
+/* Doklady: the page title matches the other screens; the back control reads as a plain chevron. */
+@media (min-width:60rem){
+  html.native-mac body #app #ncDesk .nc-head :is(h1,h2){font-size:26px!important;font-weight:700!important;letter-spacing:-.01em!important}
+}
+@media (max-width:59.99rem){
+  html.native-ios body #app #ncDesk .nc-head :is(h1,h2){font-size:34px!important;font-weight:700!important;letter-spacing:.01em!important}
+}
+html:is(.native-mac,.native-ios) body #app #ncDesk .nc-head .nc-mini:not([data-nc^="new:"]):not([data-nc=create]){background:transparent!important;color:var(--native-accent)!important}
+/* Public invoice: a quiet bar around the paper. The paper itself never changes. */
+html:is(.native-mac,.native-ios) body #publicInvoice .contact-nav{border-bottom:1px solid var(--native-glass-line)!important;box-shadow:none!important}
+html:is(.native-mac,.native-ios) body #publicInvoice [data-public-pdf]{border-radius:8px!important}
+/* Sign-in on iPhone: an inset grouped form on the system background. */
+@media (max-width:59.99rem){
+  html.native-ios body #auth{background:var(--nc-bg,#f3f4f8)!important}
+  html.native-ios body #auth .auth-card{box-shadow:none!important;border:0!important}
+  html.native-ios body #auth .btn{min-height:50px!important;border-radius:12px!important;font-size:17px!important}
+}
