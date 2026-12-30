@@ -162,6 +162,31 @@ async function scenario(browser, host, width) {
   }
 }
 
+/* Platform classes for work/native.css. Windows, Linux and Android must get none (owner decision D3). */
+const UAS = {
+  mac: ["Mozilla/5.0 (Macintosh; Intel Mac OS X 10_15_7) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/131.0.0.0 Safari/537.36", 1280, ["native-mac"]],
+  iphone: ["Mozilla/5.0 (iPhone; CPU iPhone OS 18_0 like Mac OS X) AppleWebKit/605.1.15 (KHTML, like Gecko) Version/18.0 Mobile/15E148 Safari/604.1", 390, ["native-ios"]],
+  ipadMacUa: ["Mozilla/5.0 (Macintosh; Intel Mac OS X 10_15_7) AppleWebKit/605.1.15 (KHTML, like Gecko) Version/18.0 Safari/605.1.15", 820, ["native-ios"]],
+  windows: ["Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/131.0.0.0 Safari/537.36", 1280, []],
+  android: ["Mozilla/5.0 (Linux; Android 14; Pixel 8) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/131.0.0.0 Mobile Safari/537.36", 390, []]
+};
+async function platforms(browser, host) {
+  for (const [name, [userAgent, width, want]] of Object.entries(UAS)) {
+    await guard(`platform ${name}: html gets ${want.join(", ") || "no native class"}; invoice paper keeps its font`, async () => {
+      const ctx = await contextFor(browser, host, { width, userAgent });
+      const p = await open(ctx, host, "/app?case=mixed");
+      await p.waitForSelector("#newInvoice", { state: "attached" });
+      const got = await p.evaluate(() => [...document.documentElement.classList].filter(c => c.startsWith("native-")));
+      assert.deepEqual(got, want);
+      await p.locator("#newInvoice").first().evaluate(b => b.click());
+      await p.locator("#invoiceForm").waitFor();
+      const paper = await p.evaluate(() => getComputedStyle(document.querySelector("#dialog .invoice-preview")).fontFamily);
+      assert.equal(paper, "Inter, system-ui, sans-serif", "invoice paper font");
+      await clean(p); await ctx.close();
+    });
+  }
+}
+
 (async () => {
   const server = await startServer();
   const engines = [["chromium", [390, 1280]]];
@@ -174,6 +199,8 @@ async function scenario(browser, host, width) {
       try { await scenario(browser, server.host, w); }
       finally { await browser.close().catch(() => {}); }
     }
+    const browser = await launch("chromium");
+    try { await platforms(browser, server.host); } finally { await browser.close().catch(() => {}); }
   } finally { await server.close(); }
   if (UPDATE && results.every(r => r[0])) { fs.writeFileSync(FONTS, JSON.stringify(fonts, null, 1) + "\n"); console.log("wrote " + path.relative(ROOT, FONTS)); }
   const failed = results.filter(r => !r[0]).length;
