@@ -52,12 +52,15 @@ Modern minimal. Marketing rozpráva krátky príbeh od práce po platbu; apliká
   podľa `apple-design` skillu) namiesto plochej farby — vždy s `@supports`, `prefers-reduced-transparency`
   a `prefers-contrast` fallbackom. Segmentovaný ovládač (demo tabs) smie mať jemný pružinový
   presah (`back.out(1.2)`, GSAP) pri prepnutí — žiadne iné UI nesmie odrážať.
+- Výnimka (2026-12, rozhodnutie majiteľa D5, `docs/redesign/SPEC.md` §8): bočný panel aplikácie na Macu
+  (`html.mac`) smie použiť Liquid Glass materiál ako sticky navigácia. Pri `prefers-reduced-transparency`
+  a `prefers-contrast: more` je panel plný a nepriehľadný. Platí od redesign PR 4; dovtedy je panel plný.
 
 ## Zakázané vzory
 
 - gradientové hero pozadia,
 - svietiace orby,
-- sklenené panely mimo sticky navigácie a mobilného menu (pozri výnimku vyššie),
+- sklenené panely mimo sticky navigácie, mobilného menu a bočného panela na Macu (pozri výnimky vyššie),
 - stocková fotografia ako náhrada produktového dôkazu,
 - ikonka dokumentu s fajkou,
 - texty v malých verzálkach s veľkým trackingom,
