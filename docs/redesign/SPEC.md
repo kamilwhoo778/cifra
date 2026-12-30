@@ -452,3 +452,28 @@ The owner took every recommendation. These are no longer open; the sections abov
 | D4 | Native shell in a Safari tab | **Only when installed or on the home screen** (`html.standalone`); a Safari tab keeps solid bars | PR 6 |
 | D5 | Glass Mac sidebar | **Yes**, with `prefers-reduced-transparency` and `prefers-contrast` fallbacks to a solid surface, plus a new `DESIGN.md` exception (recorded in `DESIGN.md` by PR 2, built in PR 4) | PR 4 |
 | D6 | `playwright-core` devDependency | **Yes**, no browser download; the harness uses the installed Chrome / Edge (and WebKit only when `WEBKIT_PATH` is set) | PR 2 |
+
+---
+
+## 9. Status on 2026-12-30, 15:20 CET
+
+The owner ordered the redesign live today, with each change look-only, merged straight to main and deployed by Cloudflare Pages to https://nacas.pages.dev.
+
+| PR | Merged | Content |
+|---|---|---|
+| #8 | yes | PR 1: static guards (copy freeze, protected code hashes, VAT golden, numbering) |
+| #9 | yes | PR 2: browser guards, baseline screenshots, decisions D1–D6, screen coverage |
+| #10 | yes | Platform detector (`native-mac`, `native-ios`, `native-standalone`) and `work/native.css`: system font with the paper isolated, glass Mac sidebar, toolbar, 13 px rows, iOS 44 pt targets, dim-on-press |
+| #11 | yes | Sheets and dialogs: Mac centred sheet, iOS bottom sheet look, A4 motion, sign-in card |
+| #12 | yes | Lists, segmented controls, forms, Doklady rows; iPad-with-Mac-UA detection fix |
+| #13 | yes | Menus (A5), toasts, empty states, iOS tab labels |
+
+Not built (still planned; most need structure or JS changes that need tests and review, or new copy):
+
+- Mac toolbar that takes over the page title and actions, the sidebar toggle, and the list + detail split view (PRs 4–5, structural).
+- iOS nav bar with back chevron, large title collapse (A6), Viac as a full tab, moving the shortcut tiles (PR 6, structural; hiding the tiles would remove access to Schránka, Bankové pohyby and Štatistiky, so it is a behaviour question).
+- Swipe actions (PR 8), sheet swipe-down (PR 7): new gestures, so new behaviour.
+- The rest of the motion pass (PR 9): A3 push, A7, A8/A9 chip and total cross-fades, A11, A12 skeleton delay, A13 sync place (A13 also needs copy), A14 shortening, and deleting `rise-in` / `stage-in` and the `animation:none!important` blanket.
+- Dynamic Type (PR 10).
+- Per-screen polish beyond shared rules for account screens, every Doklady type, bank import, charts and settings tabs (PRs 11–12), with screenshots in SK and CZ.
+- The known failing test on main, `tests/audit-fixes.test.cjs` (paid_on setter count, 1 vs 2), which predates the redesign.
