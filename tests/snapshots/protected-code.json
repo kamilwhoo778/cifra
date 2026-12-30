@@ -1,0 +1,22 @@
+{
+ "files": {
+  "work/invoice-doc.js": "d02f2eb47c41a4f86738684f09d45be9940ddc1627ac12b8ec596b231a308927",
+  "work/vystav-finance.js": "4f00f5d298b7f15cfe25e7db4d756c51940f722867dc489e2ad1b9b060717814",
+  "assets/vendor/pdf-fonts.js": "7a34fb21083dfc14b0f6545decbb4cceb37d1e956be22f4df7a2650c63547d90",
+  "work/books.js": "2643066fd0ca4ff6582d5c39b70dc374a85d83eb74796dc4e27e567bfb7a4164",
+  "work/vendor-qrcode.js": "bb2365e4902f4f84852cf4025e6f6a60325a682aeafa43fb63b7fc8f098d1ef2"
+ },
+ "functions": {
+  "work/cifra-core.js#nextNumber": "1ba675e43d01740df24d290f8e393a088eead0d8f0e3bba94f40da0339ca1520",
+  "work/cifra-core.js#paymentMeta": "db992027e7c914aeaeb2df3913c4b2f3383beb7319796425a6968457ac1ad279",
+  "work/cifra-core.js#spdPayload": "f0db12aabd061b9f2c4f0f89b5c0706299402128cbaa967ebcd0f7e3574cb3b3",
+  "work/cifra-core.js#qrPayload": "301d9f2e22bf33964696a50e5a539c4a8502923b7eae845d935c671c539dbbdd",
+  "work/cifra-core.js#saveInvoice": "22d8f6d29598ca3b7e1538358745b05f863f4552ff5b39735ae640672b1ab4f3",
+  "work/cifra-core.js#saveInvoiceRemoteAtomic": "e55c61d12d6c5ab5e93fb2bfa65a60d1f182f9e1bb1eedb9d8be6ccd723a5f70",
+  "work/cifra-core.js#readOutbox": "b963c472d6688de38d8cad24206455ccb8c95028458a60355e2a5db8d63b20c0",
+  "work/cifra-core.js#writeOutbox": "af16bb404e2dccd5f41dae47521c76e72597c25a00c1990b05be3be805a37a97",
+  "work/cifra-core.js#isRetryableSyncError": "0e4671213a39636ade97f9108782a32882e3a98ef4321fe66bfd90e57d47400b",
+  "work/desk-account.js#guard": "c2ecf71750426095af3baa9b8885e9dc3e094a0e9b044376a47b1cfc4383cda6",
+  "work/desk-account.js#mfa": "572219ed5da7e6a01701c065a72584fa40e848cc90114dd0a0394d2b181694e8"
+ }
+}
