@@ -97,3 +97,36 @@ html.native-ios body #app [data-quick-pay]{min-width:44px!important}
 @media (prefers-reduced-motion:reduce){
   html:is(.native-mac,.native-ios) body :is(#app,#dialog,#auth) .btn{transition:none!important}
 }
+
+/* ---------- Sheets, dialogs and sign-in (redesign PR 4, look and motion only) ---------- */
+/* Mac: editors are a centred sheet card over a dimmed window (A4). */
+@media (min-width:60rem){
+  html.native-mac body #dialog.open{background:rgba(18,22,32,.28)!important}
+  html.native-mac body #dialog .dialog,html.native-mac body dialog.nc-window{
+    border-radius:12px!important;border:0!important;
+    box-shadow:0 0 0 .5px rgba(20,23,34,.16),0 24px 70px rgba(20,23,34,.24)!important}
+  html.native-mac body #auth .auth-card{border-radius:12px!important;box-shadow:0 0 0 .5px rgba(20,23,34,.12),0 18px 50px rgba(20,23,34,.12)!important}
+  html.native-mac body :is(#auth .auth-tabs,#auth .auth-locale){border-radius:8px!important}
+  html.native-mac body :is(#auth .auth-tabs,#auth .auth-locale) button{border-radius:6px!important}
+}
+/* iOS: editors read as a bottom sheet with a rounded top (A4). No grabber: there is no swipe-to-close today. */
+@media (max-width:59.99rem){
+  html.native-ios body #dialog .dialog,html.native-ios body dialog.nc-window{border-radius:14px 14px 0 0!important}
+  html.native-ios body #auth .auth-card{border-radius:14px!important}
+}
+/* A4: the sheet arrives from where it lives. Purpose: shows the task sits on top and is temporary. */
+@media (prefers-reduced-motion:no-preference){
+  @media (min-width:60rem){
+    html.native-mac body #dialog.open .dialog,html.native-mac body dialog.nc-window[open] .nc-form{animation:native-sheet-mac .2s var(--native-ease-out) both!important}
+  }
+  @media (max-width:59.99rem){
+    html.native-ios body #dialog.open .dialog,html.native-ios body dialog.nc-window[open] .nc-form{animation:native-sheet-ios .32s var(--native-ease-move) both!important}
+  }
+}
+/* Reduced motion: a short fade only. */
+@media (prefers-reduced-motion:reduce){
+  html:is(.native-mac,.native-ios) body #dialog.open .dialog,html:is(.native-mac,.native-ios) body dialog.nc-window[open] .nc-form{animation:native-fade .12s linear both!important}
+}
+@keyframes native-sheet-mac{from{opacity:0;transform:scale(.98)}}
+@keyframes native-sheet-ios{from{transform:translateY(100%)}}
+@keyframes native-fade{from{opacity:0}}
