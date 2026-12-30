@@ -1,6 +1,6 @@
 # Načas: native macOS / iOS redesign spec
 
-Status: revision 2, after the independent review in `docs/redesign/REVIEW.md` (answers in §8). Research and spec; PR 1 of the plan in §6 adds guard tests only.
+Status: revision 3 (owner decisions D1–D6 recorded, in-app screen coverage added in PR 2); revision 2 followed the independent review in `docs/redesign/REVIEW.md` (answers in §8). Research and spec; PR 1 of the plan in §6 adds guard tests only.
 Audited build: `main` at `def80c0` ("Redesign the Načas Czech and Slovak landing pages (#7)"), built locally with `npm run build` into `dist/`, served on 127.0.0.1 with the repo's own demo fixture (`scripts/ui/fixture.js`, fictitious data, Supabase and network mocked). No live deployment, account or real invoice was touched.
 
 Owner's brief: *"Both need to look and feel like native macOS apps, and like native iOS apps on phones. Every animation and every button needs a clear purpose and logic behind it, and the design should keep users hooked on the app."*
@@ -48,7 +48,7 @@ Overall: the app is clean, consistent with its own `DESIGN.md`, and already resp
 | 4 | Prehľad (dashboard) | `shots/desktop-04-dashboard.png`, `-full.png` | `shots/phone-04-dashboard.png` | Web h1 + blue button row; three metric cards are clickable but look like static cards; chart card heavy. Phone: four shortcut tiles duplicate navigation. |
 | 5 | Faktúry (list) | `shots/desktop-05-invoices.png` | `shots/phone-05-invoices.png` | Phone list is close to iOS already (two-line rows, status chip). Non-native: "Doklady" tile above the list, search + export + filter in a card, segments 36 px, quick-pay square button instead of a swipe action. Desktop: should be a Mac table with sortable headers and a toolbar search. |
 | 6 | Faktúra detail | `shots/desktop-06-invoice-detail.png` | `shots/phone-06-invoice-detail.png` | Four equal-weight buttons in a row (blue + three outlined). Mac: toolbar items with the primary action as the default button. iOS: nav bar with back "Faktúry", trailing share/more, primary action as a bottom toolbar button. |
-| 7 | Paid toggle + undo | `shots/desktop-07-paid-toggle.png` | `shots/phone-07-paid-toggle.png` | Undo toast works and is well placed above the tab bar. The paid row stays under the pointer on purpose (`refreshPaymentView` in `work/overview.js` compensates the scroll), and the change is optimistic until the toast commits (timeout or leaving). Keep both. |
+| 7 | Paid toggle + undo | `shots/desktop-07-paid-toggle.png` | `shots/phone-07-paid-toggle.png` | Undo toast works and is well placed above the tab bar. The paid row stays under the pointer on purpose (`refreshPaymentView` in `work/overview.js` compensates the scroll). Measured in PR 2: marking paid writes `status` + `paid_on` to the server at once; "Späť" / Ctrl+Z writes the old state back; the toast timeout and leaving add no write. Keep all of it. |
 | 8 | Nová faktúra (editor) | `shots/desktop-08-new-invoice.png` | `shots/phone-08-new-invoice.png` | Desktop: side-by-side form and paper preview is good (keep). Phone: should be an iOS sheet (`.large` detent) with nav-bar Cancel/Save; "Celkom" sum as a sticky footer is good (keep). Native `<select>` / date controls are fine and already native. |
 | 9 | Klienti | `shots/desktop-09-clients.png` | `shots/phone-09-clients.png` | Per-row pencil + trash icons always visible (36×38). Mac: select + detail to edit, Delete key and context menu to remove (same confirm). iOS: tap row to edit, swipe to delete. |
 | 10 | Položky | `shots/desktop-10-items.png` | `shots/phone-10-items.png` | Same as Klienti. |
@@ -160,7 +160,7 @@ Every distinct button found in the running app (from `inventory.json`), what it 
 | Stiahnuť PDF (`data-pdf-detail`) | detail | PDF | send/print | **Change**: Mac toolbar; iOS share/download icon in nav bar |
 | Poslať e-mailom (`data-email-detail`) | detail | mail handoff | deliver invoice | **Keep** as a visible secondary on both; this is how money gets requested |
 | Viac (detail) | detail | more actions menu | overflow | **Keep** as `⋯` menu (Mac toolbar, iOS nav bar) |
-| Späť (undo toast) | toast | undo paid toggle (the change commits on timeout or on leaving, `app-flow.js` `undoToast`) | error recovery | **Keep**; ⌘Z / Ctrl+Z already works (`app-flow.js:45`) |
+| Späť (undo toast) | toast | undo paid toggle (paid is written at once; Späť writes the old state back; guarded by PR 2) | error recovery | **Keep**; ⌘Z / Ctrl+Z already works (`app-flow.js:45`) |
 | Zavrieť (`#closeDialog`) | editor | close | dismiss | **Change**: Mac Escape + no X (sheet has Zrušiť); iOS swipe-down + Zrušiť; keep X only on wide web fallback |
 | Náhľad (phone editor) | editor | toggle paper preview | check before saving | **Keep**, as nav-bar secondary or segmented "Formulár / Náhľad" |
 | 100 % / Zväčšiť náhľad | editor preview | zoom paper | legibility | **Keep** |
@@ -230,7 +230,7 @@ Shared curves (new tokens in `tokens.css`, PR 2):
 | A5 | Menu / popover | `⋯` Viac, context menu, filter, profile menu | anchors the menu to its button | 150 ms in, 100 ms out, opacity + `scale(.96→1)`, origin at the trigger | opacity only |
 | A6 | Large title → inline title | iOS list scroll | keeps the screen name visible after the large title has scrolled away | large title scrolls with content (no scaling); inline title opacity 0→1 over the last 10 px before it is gone; bar material appears at the same point | inline title and material switch at once |
 | A7 | Form ↔ preview | "Náhľad" on phone editor | same invoice, other view | 180 ms cross-fade, ease-out | instant switch |
-| A8 | Paid confirmation | mark paid (button, swipe, ✓) | user sees the invoice change from waiting to paid | status chip colour 200 ms ease, undo toast 160 ms in. **The row does not move** while undo is possible; the existing scroll anchoring (`refreshPaymentView`) stays. The state is optimistic until the toast commits | chip changes instantly, toast appears without motion |
+| A8 | Paid confirmation | mark paid (button, swipe, ✓) | user sees the invoice change from waiting to paid | status chip colour 200 ms ease, undo toast 160 ms in. **The row does not move** while undo is possible; the existing scroll anchoring (`refreshPaymentView`) stays. The server write happens at once (PR 2 guard); A13 shows "saved" only after that write succeeds | chip changes instantly, toast appears without motion |
 | A9 | Metric value update | totals change after A8 or its undo | links the action to the totals | number cross-fade 200 ms (no counting) | instant |
 | A10 | Swipe actions (iOS standalone) | horizontal drag on a row, starting ≥ 20 px from the edge | reveals Uhradená / Odstrániť under the finger | follows finger; release snaps 250 ms `--ease-move-native` | same (gesture-driven) |
 | A11 | Chart bars | year change on Prehľad | shows the new year's shape | 300 ms `scaleY` ease-out, once per change | instant |
@@ -284,7 +284,7 @@ Rules for every PR:
 | PR | What | Main files | Tests that must exist and pass |
 |---|---|---|---|
 | **1** (this PR) | **Static guards, no app change.** SK/CZ copy freeze as a sorted set (moving a string passes, changing one fails); byte hashes of `work/invoice-doc.js`, `work/vystav-finance.js`, `assets/vendor/pdf-fonts.js`, `work/books.js`, `work/vendor-qrcode.js`; hashes of `nextNumber`, `paymentMeta`, `spdPayload`, `qrPayload`, `saveInvoice`, `saveInvoiceRemoteAtomic`, `readOutbox`, `writeOutbox`, `isRetryableSyncError` (`cifra-core.js`) and `guard`, `mfa` (`desk-account.js`); golden totals/VAT for the demo lines at 0/5/12/19/21/23 %; `nextNumber()` on a cold start and with loaded invoices. Commits this spec and the review. | `tests/redesign-guards.test.cjs`, `tests/helpers/source-scan.cjs`, `tests/snapshots/*.json`, `scripts/redesign-guard-snapshots.cjs` | new test file; full `npm test`; `npm run build` |
-| 2 | **Browser guards.** Port the essentials of `scripts/ui/smoke.py` to Node (Python is missing on many Windows machines): offline save lands in the outbox and flushes once online; undo commits exactly once (toast timeout, Späť, ⌘Z/Ctrl+Z, leaving the page); 2FA enrolment and verify screens reachable from "Vzhľad a zabezpečenie"; computed font of `.invoice-preview` and the public invoice; QR payload and PDF text for the fixture cases. Baseline screenshots SK + CZ, light + dark, 1440 / 1280 / 390, plus a Windows UA set; inventory script reads the **visible** `h1`. Needs `playwright-core` as a devDependency (decision D6). | `scripts/ui/guards.cjs`, `scripts/ui/shots.cjs`, `package.json` | runs on Chromium; WebKit where available |
+| 2 | **Browser guards.** Port the essentials of `scripts/ui/smoke.py` to Node (Python is missing on many Windows machines): offline save lands in the outbox and flushes once online; undo commits exactly once (toast timeout, Späť, ⌘Z/Ctrl+Z, leaving the page); 2FA enrolment and verify screens reachable from "Vzhľad a zabezpečenie"; computed font of `.invoice-preview` and the public invoice; QR payload and PDF text for the fixture cases. Baseline screenshots SK + CZ, light + dark, 1440 / 1280 / 390, plus a Windows UA set; inventory script reads the **visible** `h1`. `playwright-core` devDependency (D6, decided). **Built in PR 2.** | `scripts/ui/harness.cjs`, `scripts/ui/guards.cjs`, `scripts/ui/shots.cjs`, `tests/snapshots/ui-fonts.json`, `package.json` | `npm run test:ui:guards` on Chromium 390 and 1280; WebKit when `WEBKIT_PATH` is set |
 | 3 | **Platform detection + tokens, no visible change.** Detector of §2 (`html.mac`, `html.ios`, `html.standalone`); `--ease-*` tokens; system font stack scoped to the platform classes, with the invoice paper isolated; `work/native.css` appended after the prune. Fix the `DESIGN.md` sidebar-colour drift (review P7). | `work/app-flow.js`, `tokens.css`, `work/native.css`, `work/build.js`, `DESIGN.md` | unit test of the detector for Mac, iPad-with-Mac-UA, iPhone, Windows, Android; Windows-UA screenshots pixel-equal to PR 2 baseline; preview font unchanged |
 | 4 | **Mac sidebar + toolbar.** One row style, sections, focus/unfocus selection, sidebar toggle, focus ring, toolbar title/actions/search, profile menu with its preferences on the account row, Doklady "+" as toolbar item. "Vzhľad a zabezpečenie" moves under Nastavenia only if the 2FA guard still passes. Toolbar actions are moved without losing handlers (re-bind after render, R5). | `work/native.css`, `work/app-ux.js`, `work/desk.js`, `work/nacas-identity.css` (deletions only) | PR 2 guards; SK and CZ labels not truncated; keyboard-only pass |
 | 5 | **Mac list + detail + context menu.** Three columns on wide windows, single click below 1200 px; context menu with the existing actions; Delete key. Every delete path reaches the existing confirm. List paging/filtering never feeds `nextNumber()` a partial list. | `work/app-pro.js`, `work/app-pro.css` (deletions), `work/native.css` | delete via key and via menu both show the confirm; new invoice after filtering gets the right number |
@@ -293,6 +293,51 @@ Rules for every PR:
 | 8 | **Swipe actions** (iOS standalone). `touch-action: pan-y`, 20 px edge dead zone, same handlers as ✓ and delete. | `work/app-pro.js`, `work/native.css` | WebKit touch drag; swipe-paid then leaving commits once; swipe-delete shows the confirm |
 | 9 | **Motion.** Exactly A1–A14; delete `rise-in`/`stage-in` keyframes and uses, then the `animation:none!important` blanket, in one commit. | `work/native.css`, `work/app-surfaces.css`, `work/desk.css`, `work/app-polish.css`, `work/cifra-premium-rebuild.html`, `work/app-flow.js` | with `reducedMotion: reduce`: no transform animations; with `no-preference`: the running set equals A1–A14 |
 | 10 | Dynamic Type (iOS), own PR | `work/native.css` | screenshots at the largest text size |
+| 11, 12 | Account/system screens and Doklady/settings screens: see "In-app screen coverage" below | | |
+
+### In-app screen coverage (owner: the inside of the app gets the same polish as the landing page)
+
+Rule for every screen: **only look and motion change.** Actions, flows, data, shortcuts and validation stay exactly as they are. A change in behaviour is not built; it goes into the PR body as a question for the owner.
+
+Revision 2 of the plan covered the shell (sidebar, toolbar, tab bar), the main lists, sheets, swipe and motion, but not every screen inside them. PR 2 adds the missing screens (marked **new**) to the plan; PR 11 and PR 12 are new.
+
+| Screen / surface | Source | Covered by |
+|---|---|---|
+| Sign-in, registration, forgotten password, password recovery | `work/account.js`, `#auth` | **new** → PR 11 |
+| 2FA verify at sign-in, 2FA enrol / disable | `work/desk-account.js` `guard`, `mfa` | PR 2 guard; look → PR 11 (behaviour hash-frozen by PR 1) |
+| Empty states (no invoices, no clients, no items, first run "Doplniť údaje firmy") | `cifra-core.js` `copy.empty*` | **new** → PR 11 |
+| Loading skeleton, offline banner, error panel "Niečo nefunguje?" | `app.css`, `cifra-core.js` | **new** → PR 11 (A12, A13) |
+| Prehľad (metrics, chart, recent invoices) | `work/overview.js` | PR 4 (Mac), PR 6 (iOS) |
+| Faktúry list, filters, search, export | `cifra-core.js`, `app-pro.js` | PR 5, PR 6 |
+| Invoice detail | `cifra-core.js` | PR 5, PR 6 |
+| Invoice editor + paper preview | `cifra-core.js`, `app-flow.js` | PR 7 (sheet); paper itself never changes |
+| Klienti, Položky lists + their editors | `cifra-core.js`, `app-pro.js` | PR 5, PR 6, PR 7 |
+| Financie, odvody editor | `work/vystav-finance.js` (frozen), `desk-finance.js` | PR 5, PR 7 |
+| Nastavenia: Firma, Logo (logo library), Šablóna | `cifra-core.js`, `work/logo-library.js` | **new** → PR 12 |
+| Doklady hub | `work/desk.js` | PR 4, PR 6 |
+| Doklady document types (ponuky, zálohové, daňové doklady, dobropisy, predajky, šablóny, prijaté, účtenky, pokladničné doklady) list + editor | `work/desk-docs.js` | **new** → PR 12 (lists follow PR 5/6 rules, editors follow PR 7) |
+| Schránka, Bankové pohyby (incl. CSV/XLSX import dialog), Úhrady matching | `work/desk-finance.js`, `desk-events.js` | **new** → PR 12 |
+| Cenník a sklad | `work/desk-docs.js` | **new** → PR 12 |
+| Výsledky podnikania (charts) | `work/desk-charts.js` | **new** → PR 12 |
+| Vzhľad a zabezpečenie (theme, 2FA, synchronizácia, záloha) | `work/desk-charts.js`, `desk-account.js` | PR 4 (route); look → PR 12 |
+| Pravidelné faktúry, Upomienky (server rules) | `work/desk-account.js` `automations`, `ruleForm` | **new** → PR 12 (opt-in and preflight unchanged) |
+| Dialogs: delete confirm, discard confirm, sync conflict choice, import | `cifra-core.js`, `desk-events.js` | **new** → PR 7 (as sheets / alerts) |
+| Menus: notifications, profile + preferences, `⋯` Viac, filter | `cifra-core.js`, `app-pro.js` | PR 4 (A5) |
+| Search palette (Ctrl+K / ⌘K) | `work/app-ux.js` | **new** → PR 4 |
+| Toasts (result toast, undo toast) | `app-flow.js`, `cifra-core.js` | PR 9 (motion); placement unchanged |
+| Centrum pomoci, Kontakt form, cookie notice | `cifra-core.js` `supportCopy` | **new** → PR 11 |
+| Public invoice `/faktura/…` (chrome only: bar and PDF button) | `cifra-core.js` | **new** → PR 11; invoice content never changes |
+| 404 page | `404.html` (built) | out of scope (marketing build); listed so it is a decision, not an oversight |
+| Landing, `/qr-platba/`, `/vzor-faktury/` | `work/landing/` | out of scope |
+
+Two PRs added to the plan:
+
+| PR | What | Main files | Tests that must exist and pass |
+|---|---|---|---|
+| 11 | **Account and system screens.** Sign-in / registration / reset / recovery as a native form (Mac sheet-style card, iOS inset grouped form), 2FA screens in the same style, empty states, loading, offline and error states, help, contact, cookie notice, public-invoice chrome. | `work/native.css`, `work/account.js` (markup classes only), `work/desk-account.js` (markup classes only; `guard` / `mfa` bodies stay hash-equal) | PR 1 and PR 2 guards; 2FA guards; screenshots of every state in SK and CZ |
+| 12 | **Doklady and settings screens.** Every Doklady list and editor, bank import and matching, stock, charts, rules and reminders, Nastavenia (Firma, Logo, Šablóna), Vzhľad a zabezpečenie, using the list, sheet and motion rules of PRs 5–9. | `work/native.css`, `work/desk*.css/js` (markup classes only), `work/logo-library.css` | PR 1 and PR 2 guards; one screenshot per document type; rules stay opt-in, reminder preflight unchanged |
+
+Implementation note found while building PR 2: `.gitignore` ignores `work/*` except listed files, so `work/native.css` (PR 3) must be added to the exceptions or it will never be committed.
 
 Risks this plan answers (review §5): R1 one huge PR → split; R2 guards last → PR 1–2 first; R3 duplicate numbers → PR 1 test + PR 5/7 rules; R4 preview font → isolation in PR 3 with test from PR 2; R5 moved buttons lose form/handlers → `form` attribute and re-bind rule in PR 4/7; R6 blanket removal re-enables `rise-in` → PR 9 order; R7 2FA route → PR 2 guard before PR 4 move; R8 offline and undo → PR 2 guards, re-run in PR 7/8; R9 Windows unchanged → PR 2 baseline, PR 3 pixel check; R10 copy test by literal hash → replaced by the sorted string set; R11 tooling → Node harness in PR 2.
 
@@ -327,7 +372,7 @@ Answers to `docs/redesign/REVIEW.md`. "Accepted" means SPEC.md was changed; the 
 | P9 | Accepted. Added the preview change highlight (`app-flow.js:261-274`), Doklady `motion()` (`desk.js:57`), `view-enter` (`cifra-core.js:29`) and `stage-in` to §4.1; the highlight is kept as A14. |
 | P10 | Accepted. The segment reads "Meškajú"; §3 names both labels. The copy freeze test checks "Meškajú" explicitly. |
 | P11 | Accepted. A8 no longer moves the row; `refreshPaymentView` scroll anchoring stays (§4.2). |
-| P12 | Accepted. A8/A9 animate an optimistic state; the commit happens on toast timeout or leaving. A13 never shows success for it before the server confirms (§4.2). |
+| P12 | Partly rejected, with evidence. The PR 2 browser guard shows the paid status is written to the server **at the moment of the tap** (`update:invoices` with `status`, `paid_on`); "Späť" and Ctrl+Z write the previous state back; the toast timeout and `pagehide` add **no** write. So `onCommit` is not the server write. The accepted part: A8 must not move the row, and A13 shows success only after the server confirms the write (§4.2). |
 | P13 | Accepted. New rules only in `work/native.css`, appended after the prune; the first eight files get deletions only (§6). |
 
 ### Not native (review §2)
@@ -385,20 +430,22 @@ All 11 accepted; mapping R1–R11 is at the end of §6.
 | 6 | Accepted: "Uložiť faktúru", existing back label, "Hľadať (Ctrl+K)" kept; all §5 "Add" items moved out. |
 | 7 | Accepted (§2). |
 | 8 | Accepted (§2.2). |
-| 9 | Recorded as decisions D1–D4 below with recommendations. PR 1 and PR 2 do not depend on them; PR 3 needs D3, PR 4 needs D1 and D2, PR 6 needs D4. |
+| 9 | Decided by the owner (D1–D6 below). |
 | 10 | Accepted: isolation in PR 3, computed-font test in PR 2 (baseline) and PR 3 (after). Not in PR 1, because before PR 3 there is no platform font to isolate from; the static protection in PR 1 is the `invoice-doc.js` and `pdf-fonts.js` hashes. |
 
 ### Should-fix (review §7)
 
 1–5 accepted (§2.2, §2.3, §4.2). 6 accepted (A14, `motion()` kept as A3). 7 accepted (A13). 8 accepted. 9 accepted (PRs 5, 8). 10 accepted (PR 8). 11 accepted (PR 2 baseline, rule in §6). 12 accepted (PR 2). 13 accepted (§5). 14 accepted (PR 3). 15 accepted (PR 10).
 
-### Open owner decisions
+### Owner decisions (decided 2026-12-30)
 
-| ID | Question | Recommendation | Needed by |
+The owner took every recommendation. These are no longer open; the sections above that say "decision Dn" follow the answer below.
+
+| ID | Question | Decision | Applies from |
 |---|---|---|---|
-| D1 | Target generation: Liquid Glass (macOS 26 / iOS 26) or pre-Glass | Liquid Glass; `DESIGN.md` already uses it for navigation | PR 4 |
-| D2 | Mac body/row text 13 px (native) or 16 px (`DESIGN.md`) | 13 px rows in sidebar and lists, 16 px kept in forms and the invoice editor | PR 4 |
-| D3 | Do Windows desktops get the Mac-style shell? | No; keep today's look, proven by the Windows-UA baseline | PR 3 |
-| D4 | Full native shell in a Safari tab, or only IPA / home-screen | Only IPA / home-screen; Safari tab keeps solid bars | PR 6 |
-| D5 | Allow a glass Mac sidebar (new `DESIGN.md` exception) | Yes, with `prefers-reduced-transparency` and `prefers-contrast` fallbacks, as for the nav | PR 4 |
-| D6 | Add `playwright-core` as a devDependency for browser guards | Yes; one package, browsers not downloaded, uses installed Chrome / WebKit | PR 2 |
+| D1 | Target generation | **Liquid Glass** (macOS 26 / iOS 26) on both platforms | PR 4 |
+| D2 | Mac text size | **13 px** rows in the sidebar and in lists; **16 px** stays in forms and the invoice editor (`DESIGN.md` 16 px rule kept there) | PR 4 |
+| D3 | Mac shell on Windows | **No.** Windows (and Linux, Android) keep today's look; proven by the Windows-UA baseline from PR 2 | PR 3 |
+| D4 | Native shell in a Safari tab | **Only when installed or on the home screen** (`html.standalone`); a Safari tab keeps solid bars | PR 6 |
+| D5 | Glass Mac sidebar | **Yes**, with `prefers-reduced-transparency` and `prefers-contrast` fallbacks to a solid surface, plus a new `DESIGN.md` exception (recorded in `DESIGN.md` by PR 2, built in PR 4) | PR 4 |
+| D6 | `playwright-core` devDependency | **Yes**, no browser download; the harness uses the installed Chrome / Edge (and WebKit only when `WEBKIT_PATH` is set) | PR 2 |

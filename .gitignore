@@ -45,3 +45,4 @@ supabase/.temp/
 dist/
 __pycache__/
 *.pyc
+.ui-shots/
