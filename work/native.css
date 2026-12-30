@@ -156,3 +156,22 @@ html.native-ios body #app [data-quick-pay]{min-width:44px!important}
   html.native-ios body #app #ncDesk .nc-row{min-height:48px!important}
   html.native-ios body :is(#app,#dialog,#auth) :is(input:not([type=checkbox]):not([type=radio]),select,textarea){border-radius:10px!important;font-size:17px!important}
 }
+
+/* ---------- Menus, toasts and empty states (redesign PR 6, look and motion only) ---------- */
+html:is(.native-mac,.native-ios) body :is(.action-menu,.notification-menu,[data-notification-menu]){border-radius:12px!important;border:0!important;
+  box-shadow:0 0 0 .5px rgba(20,23,34,.14),0 12px 32px rgba(20,23,34,.18)!important}
+html:is(.native-mac,.native-ios) body :is(.undo-toast,#toast){border-radius:12px!important}
+html:is(.native-mac,.native-ios) body #app .empty-state{text-align:center!important;margin-inline:auto!important;max-width:420px}
+/* A5: a menu grows from its button. Purpose: shows which control opened it. */
+@media (prefers-reduced-motion:no-preference){
+  html:is(.native-mac,.native-ios) body :is(.action-menu,.notification-menu,[data-notification-menu]){transform-origin:top right;animation:native-menu .15s var(--native-ease-out) both}
+}
+@media (prefers-reduced-motion:reduce){
+  html:is(.native-mac,.native-ios) body :is(.action-menu,.notification-menu,[data-notification-menu]){animation:native-fade .1s linear both}
+}
+@keyframes native-menu{from{opacity:0;transform:scale(.96)}}
+/* iOS tab bar: SF-style labels and a clear selected tint; height and items unchanged. */
+@media (max-width:59.99rem){
+  html.native-ios body #app .sidebar :is(.side-nav button,.mobile-nav-more) span{font-size:10.5px!important;font-weight:600!important;letter-spacing:.01em!important}
+  html.native-ios body #app .sidebar .side-nav button.active,html.native-ios body #app .sidebar .side-nav button.active span{color:var(--native-accent)!important}
+}
