@@ -130,3 +130,29 @@ html.native-ios body #app [data-quick-pay]{min-width:44px!important}
 @keyframes native-sheet-mac{from{opacity:0;transform:scale(.98)}}
 @keyframes native-sheet-ios{from{transform:translateY(100%)}}
 @keyframes native-fade{from{opacity:0}}
+
+/* ---------- Lists, segmented controls, forms and Doklady (redesign PR 5, look only) ---------- */
+@media (min-width:60rem){
+  /* Grouped surfaces: hairline, no web shadow. */
+  html.native-mac body #app .panel{border-radius:10px!important;box-shadow:none!important;border:1px solid rgba(20,23,34,.09)!important}
+  html[data-nc-theme=dark].native-mac body #app .panel{border-color:rgba(255,255,255,.08)!important}
+  /* Metric cards already filter the invoice list; a hover tint shows they are clickable. */
+  @media (hover:hover) and (pointer:fine){
+    html.native-mac body #app [data-pro-filter]{cursor:pointer}
+    html.native-mac body #app [data-pro-filter]:hover{background:rgba(49,87,213,.05)!important}
+  }
+  /* Segmented controls (invoice filters, settings tabs, Doklady segments): macOS size. */
+  html.native-mac body #app :is([data-filter],[id^="settings-tab-"],[data-segment]){min-height:26px!important;height:auto!important;font-size:13px!important;border-radius:6px!important;padding-block:3px!important}
+  /* Forms keep 16 px text (D2); controls get the macOS corner. */
+  html.native-mac body :is(#app,#dialog,#auth) :is(input:not([type=checkbox]):not([type=radio]),select,textarea){border-radius:7px!important}
+  /* Doklady lists: 13 px rows like other macOS lists. */
+  html.native-mac body #app #ncDesk .nc-row{min-height:36px!important;font-size:13px!important}
+  html.native-mac body #app #ncDesk .nc-row small{font-size:12px!important}
+  /* Table header: quieter, like a macOS list header. */
+  html.native-mac body #app :is(.invoice-table,.data-table) thead th{font-size:12px!important;font-weight:600!important;text-transform:none!important;letter-spacing:0!important}
+}
+@media (max-width:59.99rem){
+  /* Inset grouped rows on iPhone: hairline separators, 44 pt rows. */
+  html.native-ios body #app #ncDesk .nc-row{min-height:48px!important}
+  html.native-ios body :is(#app,#dialog,#auth) :is(input:not([type=checkbox]):not([type=radio]),select,textarea){border-radius:10px!important;font-size:17px!important}
+}
