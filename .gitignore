@@ -46,3 +46,4 @@ dist/
 __pycache__/
 *.pyc
 .ui-shots/
+!work/native.css

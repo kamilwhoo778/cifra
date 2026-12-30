@@ -71,6 +71,9 @@ Same product, same brand blue `#3157D5`, same Slovak/Czech copy. The look change
 
 Layouts by width, on any platform class: **narrow** < 768 px (phone layout, or on Mac a collapsed sidebar with a toolbar toggle), **regular** 768–1199 px (sidebar + content), **wide** ≥ 1200 px (on Mac: sidebar + invoice list + detail). iPad gets `html.ios` touch sizes with the regular / wide layouts.
 
+**Built in PR 3 (implementation note).** The detector uses its own classes `native-mac`, `native-ios` and `native-standalone` instead of setting `html.ios`. `html.ios` already changes behaviour in `work/desk.js` (the phone bridge, and a hidden top bar in Doklady), so setting it in Safari would change behaviour, which the owner ruled out. The detector is an inline `<script>` that `work/build.js` puts in the `<head>` of `app.html`, because the build removes template scripts. `work/native.css` is appended after the CSS prune.
+
+
 ### 2.1 Shared foundation (both platforms)
 
 | Token | Now | Target |

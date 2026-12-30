@@ -24,7 +24,7 @@ const {prune,usedClasses}=require('./css-prune.js');
 const appCssRaw=['app.css','enhancements.css','compliance-theme.css','light-polish.css','audit.css','work/nacas-identity.css','work/app-polish.css','work/app-pro.css'].map(file=>fs.readFileSync(file,'utf8')).join(String.fromCharCode(10));
 // Triedy, ktoré aplikácia naozaj používa (markup bez landing page + JS). Ostatné v3–v6/landing pravidlá sú mŕtve.
 const usedSet=usedClasses(base.replace(/<style[\s\S]*?<\/style>/g,''),core,finance,polishJs);
-const appCss=prune(appCssRaw,usedSet)+'\n'+fs.readFileSync('work/app-surfaces.css','utf8')+'\n'+fs.readFileSync('work/logo-library.css','utf8')+'\n'+fs.readFileSync('work/overview.css','utf8')+'\n'+fs.readFileSync('work/platform.css','utf8')+'\n'+fs.readFileSync('work/desk.css','utf8')+'\n'+fs.readFileSync('work/theme.css','utf8');
+const appCss=prune(appCssRaw,usedSet)+'\n'+fs.readFileSync('work/app-surfaces.css','utf8')+'\n'+fs.readFileSync('work/logo-library.css','utf8')+'\n'+fs.readFileSync('work/overview.css','utf8')+'\n'+fs.readFileSync('work/platform.css','utf8')+'\n'+fs.readFileSync('work/desk.css','utf8')+'\n'+fs.readFileSync('work/theme.css','utf8')+'\n'+fs.readFileSync('work/native.css','utf8');
 const logoSrc=fs.readFileSync('assets/brand/nacas-logo.svg','utf8');
 const logoData='data:image/svg+xml;base64,'+Buffer.from(logoSrc).toString('base64');
 const iconData='data:image/svg+xml;base64,'+fs.readFileSync('assets/brand/nacas-icon.svg').toString('base64');
@@ -40,7 +40,7 @@ const branded=base.replaceAll('__NACAS_LOGO__',logoData).replaceAll('__NACAS_ICO
 const styled=branded.replace('</head>',()=>fontHints+'<style id="nacas-fonts">'+fontsCss+'</style><style id="nacas-product-ui">'+ui+'\n'+brand.replaceAll('__NACAS_ICON__',iconData)+'</style></head>');
 const out=styled.replace('</body>',()=>libs+'</body>');
 // Aplikácia beží na /app (app.html); úvodná stránka je samostatná statická landing page.
-const appOut=out.replace('<html lang="sk">','<html lang="sk" data-app-only="1">').replace('<meta charset="UTF-8" />','<meta charset="UTF-8" />\n  <meta name="robots" content="noindex" />').replace('href="tokens.css"','href="/tokens.css?v=2"').replace('</head>','<style>[data-app-only] #landing{display:none!important}</style></head>');
+const appOut=out.replace('<html lang="sk">','<html lang="sk" data-app-only="1">')/* Platform detector for work/native.css (SPEC §2): native-mac, native-ios, native-standalone. Windows/Linux/Android get none. */.replace('<meta charset="UTF-8" />','<meta charset="UTF-8" />\n  <meta name="robots" content="noindex" />\n  <script>(()=>{try{const c=document.documentElement.classList,n=navigator,ua=n.userAgent||\'\',p=(n.userAgentData&&n.userAgentData.platform)||n.platform||\'\',touch=n.maxTouchPoints||0;if(!/mac|iphone|ipad|ipod/i.test(p+\' \'+ua))return;if(/iphone|ipad|ipod/i.test(ua)||touch>1)c.add(\'native-ios\');else if(touch===0&&matchMedia(\'(pointer: fine) and (hover: hover)\').matches)c.add(\'native-mac\');if(matchMedia(\'(display-mode: standalone)\').matches||n.standalone)c.add(\'native-standalone\')}catch(e){}})();</script>').replace('href="tokens.css"','href="/tokens.css?v=2"').replace('</head>','<style>[data-app-only] #landing{display:none!important}</style></head>');
 if(!appOut.includes('data-app-only="1"')) throw new Error('App-only marker was not applied.');
 for(const f of ['app.html','outputs/faktury-dashboard.html']) fs.writeFileSync(f,appOut,'utf8');
 const landingSizes=require('./landing/build-landing.js').build();

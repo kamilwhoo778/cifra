@@ -1,0 +1,99 @@
+/* Native macOS / iOS layer (docs/redesign/SPEC.md §2, owner decisions D1–D5).
+   Look and motion only: no rule here changes what a control does.
+   Every rule is scoped to a platform class set by the detector in work/cifra-premium-rebuild.html:
+     html.native-mac  Mac with a fine pointer and no touch      html.native-ios  iPhone / iPad (also iPad with a Mac UA)
+     html.native-standalone  installed or home-screen app
+   Windows, Linux and Android get none of these classes and keep today's look (D3).
+   The invoice paper (editor preview, detail, public invoice) keeps its own font so it matches the PDF. */
+
+:root{
+  --native-ease-out:cubic-bezier(.2,.8,.2,1);   /* enter */
+  --native-ease-move:cubic-bezier(.32,.72,0,1); /* sheets and pushes, no overshoot */
+  --native-font:-apple-system,BlinkMacSystemFont,"SF Pro Text","SF Pro Display","Inter",system-ui,sans-serif;
+  --native-accent:#3157d5;
+  --native-glass:rgba(246,247,250,.72);
+  --native-glass-line:rgba(20,23,34,.08);
+}
+html[data-nc-theme=dark]{--native-glass:rgba(30,32,37,.68);--native-glass-line:rgba(255,255,255,.08)}
+
+/* ---------- Shared: system type, paper isolated ---------- */
+html:is(.native-mac,.native-ios) body :is(#app,#auth,#dialog,.nc-window){font-family:var(--native-font)!important}
+html:is(.native-mac,.native-ios) body :is(#app,#auth,#dialog,.nc-window) :is(button,input,select,textarea,h1,h2,h3,h4,p,span,label,td,th,small,b,strong,a,li){font-family:inherit!important}
+html:is(.native-mac,.native-ios) body :is(.invoice-preview,.invoice-preview *,#publicInvoice,#publicInvoice *,[class^="doc-"],[class^="doc-"] *,[class*=" doc-"],[class*=" doc-"] *){font-family:Inter,system-ui,sans-serif!important}
+html:is(.native-mac,.native-ios) body #app :is(.amount,.metric strong,.invoice-table td,time){font-variant-numeric:tabular-nums}
+
+/* Focus: one visible accent ring for keyboard users (SPEC §2.2). */
+html:is(.native-mac,.native-ios) body :is(#app,#auth,#dialog,.nc-window) :focus-visible{outline:3px solid color-mix(in srgb,var(--native-accent) 45%,transparent)!important;outline-offset:2px!important}
+
+/* ---------- macOS ---------- */
+@media (min-width:60rem){
+  /* Sidebar: Liquid Glass source list (D1, D5). */
+  html.native-mac body #app .sidebar{
+    background:var(--native-glass)!important;
+    -webkit-backdrop-filter:blur(28px) saturate(1.8);backdrop-filter:blur(28px) saturate(1.8);
+    border-right:1px solid var(--native-glass-line)!important;
+  }
+  html.native-mac body #app .sidebar .nav-label{font-size:11px!important;font-weight:600!important;letter-spacing:0!important;text-transform:none!important;opacity:.62}
+  /* One row style for both navigation groups: 28 px visual, 13 px label (D2). */
+  html.native-mac body #app .sidebar :is(.side-nav button,.nc-nav .nc-btn){
+    min-height:30px!important;height:30px!important;padding:0 10px!important;gap:8px!important;
+    font-size:13px!important;font-weight:500!important;border-radius:7px!important;color:inherit!important;
+    transition:none!important;
+  }
+  html.native-mac body #app .sidebar :is(.side-nav button,.nc-nav .nc-btn) :is(svg,.ui-icon){width:16px!important;height:16px!important}
+  html.native-mac body #app .sidebar .nc-nav{border-top:1px solid var(--native-glass-line)!important}
+  /* Selection: accent fill and white label while the sidebar has focus, grey when it does not. */
+  html.native-mac body #app .sidebar :is(.side-nav button.active,.nc-nav [aria-current=page]){background:rgba(20,23,34,.09)!important;color:inherit!important;font-weight:600!important}
+  html.native-mac body #app .sidebar:focus-within :is(.side-nav button.active,.nc-nav [aria-current=page]){background:var(--native-accent)!important;color:#fff!important}
+  html.native-mac body #app .sidebar:focus-within :is(.side-nav button.active,.nc-nav [aria-current=page]) :is(svg,.ui-icon){color:#fff!important}
+  html.native-mac body #app .sidebar :is(.side-nav button,.nc-nav .nc-btn):hover:not(.active):not([aria-current=page]){background:transparent!important}
+
+  /* Toolbar: 52 px, translucent, hairline. */
+  html.native-mac body #app .topbar{min-height:52px!important;background:color-mix(in srgb,var(--native-glass) 85%,transparent)!important;
+    -webkit-backdrop-filter:blur(20px) saturate(1.6);backdrop-filter:blur(20px) saturate(1.6);border-bottom:1px solid var(--native-glass-line)!important;box-shadow:none!important}
+
+  /* Page title: macOS large title size instead of a web headline. */
+  html.native-mac body #app .page-intro h1{font-size:26px!important;font-weight:700!important;letter-spacing:-.01em!important;line-height:1.2!important}
+
+  /* Buttons: regular macOS size and press. Labels stay as they are. */
+  html.native-mac body :is(#app,#dialog) .btn{min-height:32px!important;border-radius:7px!important;font-size:13px!important;font-weight:600!important;padding-inline:14px!important}
+  html.native-mac body :is(#app,#dialog,#auth) .btn:active{scale:1!important;filter:brightness(.93)}
+
+  /* Lists: 13 px rows (D2). Forms and the invoice editor keep 16 px. */
+  html.native-mac body #app .invoice-table :is(td,th){font-size:13px!important}
+  html.native-mac body #app .invoice-table th{font-weight:600!important;opacity:.7}
+
+  /* Doklady: the "+" is the window's primary action, in the accent like every other primary. */
+  html.native-mac body #app #ncDesk .nc-head :is([data-nc^="new:"],[data-nc=create]){background:var(--native-accent)!important;color:#fff!important}
+}
+
+/* ---------- iOS (iPhone, iPad) ---------- */
+/* Press: native buttons dim, they do not shrink (A1). */
+html.native-ios body :is(#app,#dialog,#auth) .btn:active{scale:1!important;opacity:.6}
+html.native-ios body :is(#app,#dialog,#auth) .btn{transition:opacity .15s var(--native-ease-out)!important}
+
+/* 44 pt targets everywhere a finger lands. */
+html.native-ios body #app :is([data-filter],[data-quick-pay],#showAll,#addLine,.text-button,[data-back-invoices]){min-height:44px!important}
+html.native-ios body #app [data-quick-pay]{min-width:44px!important}
+
+/* Large title on tab roots (34 pt bold). It scrolls with the content. */
+@media (max-width:59.99rem){
+  html.native-ios body #app .page-intro h1{font-size:34px!important;font-weight:700!important;letter-spacing:.01em!important;line-height:1.15!important}
+  /* Inset grouped surfaces. */
+  html.native-ios body #app :is(.panel,.metrics){border-radius:12px!important;box-shadow:none!important}
+  /* Tab bar: solid in a Safari tab (D4), Liquid Glass when installed or on the home screen. */
+  html.native-ios.native-standalone body #app .sidebar{
+    background:var(--native-glass)!important;-webkit-backdrop-filter:blur(24px) saturate(1.8);backdrop-filter:blur(24px) saturate(1.8);
+    border-top:1px solid var(--native-glass-line)!important;
+  }
+}
+
+/* ---------- Accessibility fallbacks ---------- */
+@media (prefers-reduced-transparency:reduce),(prefers-contrast:more){
+  html:is(.native-mac,.native-ios) body #app :is(.sidebar,.topbar){
+    -webkit-backdrop-filter:none!important;backdrop-filter:none!important;background:#f4f5f8!important;border-color:#c9ced8!important}
+  html[data-nc-theme=dark]:is(.native-mac,.native-ios) body #app :is(.sidebar,.topbar){background:#1e2025!important;border-color:#4a4e58!important}
+}
+@media (prefers-reduced-motion:reduce){
+  html:is(.native-mac,.native-ios) body :is(#app,#dialog,#auth) .btn{transition:none!important}
+}

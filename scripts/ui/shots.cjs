@@ -1,6 +1,7 @@
 /* Baseline screenshots and a UI inventory for the native redesign (SPEC §6, PR 2). Run after `npm run build`:
      npm run shots                     -> .ui-shots/<set>/<screen>.png + inventory.json
      npm run shots -- --out=E:\shots   -> another folder
+     npm run shots -- --only=mac         -> only sets whose name contains "mac"
    Sets: SK and CZ, light and dark, at 1440, 1280 and 390, plus 1440 with a Windows user agent.
    PR 3 compares its Windows set pixel by pixel against this baseline. Demo data only. */
 const fs = require("node:fs");
@@ -10,11 +11,18 @@ const { ROOT, startServer, launch, contextFor, open, nav } = require("./harness.
 const outArg = process.argv.find(a => a.startsWith("--out="));
 const OUT = outArg ? outArg.slice(6) : path.join(ROOT, ".ui-shots");
 const WINDOWS_UA = "Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/131.0.0.0 Safari/537.36";
+const MAC_UA = "Mozilla/5.0 (Macintosh; Intel Mac OS X 10_15_7) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/131.0.0.0 Safari/537.36";
+const IPHONE_UA = "Mozilla/5.0 (iPhone; CPU iPhone OS 18_0 like Mac OS X) AppleWebKit/605.1.15 (KHTML, like Gecko) Version/18.0 Mobile/15E148 Safari/604.1";
+const onlyArg = process.argv.find(a => a.startsWith("--only="));
+const ONLY = onlyArg ? onlyArg.slice(7) : "";
 const SETS = [
   ...["SK", "CZ"].flatMap(locale => [false, true].flatMap(dark => [1440, 1280, 390].map(width =>
     ({ name: `${locale.toLowerCase()}-${dark ? "dark" : "light"}-${width}`, locale, dark, width })))),
-  { name: "sk-light-1440-windows", locale: "SK", dark: false, width: 1440, userAgent: WINDOWS_UA }
-];
+  { name: "sk-light-1440-windows", locale: "SK", dark: false, width: 1440, userAgent: WINDOWS_UA },
+  { name: "sk-light-1440-mac", locale: "SK", dark: false, width: 1440, userAgent: MAC_UA },
+  { name: "sk-dark-1440-mac", locale: "SK", dark: true, width: 1440, userAgent: MAC_UA },
+  { name: "sk-light-390-iphone", locale: "SK", dark: false, width: 390, userAgent: IPHONE_UA }
+].filter(s => !ONLY || s.name.includes(ONLY));
 
 /* Reads what is on screen: buttons, the visible page title, running animations. */
 function inventory() {
@@ -55,12 +63,14 @@ async function ready(ctx, host) {
 }
 
 (async () => {
-  const server = await startServer(), browser = await launch("chromium"), report = {};
+  const server = await startServer(), report = {};
+  let browser = null;
   let failed = 0;
   try {
     for (const set of SETS) {
       const dir = path.join(OUT, set.name);
       fs.mkdirSync(dir, { recursive: true });
+      browser = await launch("chromium");   // one browser per set keeps memory low
       const ctx = await contextFor(browser, server.host, { ...set, height: set.width < 960 ? 844 : 900 });
       for (const [screen, go] of SCREENS) {
         try {
@@ -75,7 +85,7 @@ async function ready(ctx, host) {
       console.log("ok " + set.name);
     }
   } finally {
-    await browser.close(); await server.close();
+    if (browser) await browser.close(); await server.close();
     fs.mkdirSync(OUT, { recursive: true });
     fs.writeFileSync(path.join(OUT, "inventory.json"), JSON.stringify(report, null, 1));
   }
