@@ -219,3 +219,12 @@ html:is(.native-mac,.native-ios) body #publicInvoice [data-public-pdf]{border-ra
   html.native-ios body #auth .auth-card{box-shadow:none!important;border:0!important}
   html.native-ios body #auth .btn{min-height:50px!important;border-radius:12px!important;font-size:17px!important}
 }
+
+/* ---------- Dark mode tuning (redesign PR 9, look only) ---------- */
+@media (min-width:60rem){
+  html[data-nc-theme=dark].native-mac body #app .sidebar :is(.side-nav button.active,.nc-nav [aria-current=page]){background:rgba(255,255,255,.1)!important}
+  html[data-nc-theme=dark].native-mac body #app [data-pro-filter]:hover{background:rgba(124,178,255,.08)!important}
+}
+html[data-nc-theme=dark]:is(.native-mac,.native-ios) body :is(.action-menu,.notification-menu,[data-notification-menu]){box-shadow:0 0 0 .5px rgba(255,255,255,.12),0 12px 32px rgba(0,0,0,.45)!important}
+html[data-nc-theme=dark].native-mac body #dialog .dialog,html[data-nc-theme=dark].native-mac body dialog.nc-window{box-shadow:0 0 0 .5px rgba(255,255,255,.12),0 24px 70px rgba(0,0,0,.5)!important}
+html[data-nc-theme=dark].native-ios body #auth{background:var(--nc-bg,#101114)!important}
