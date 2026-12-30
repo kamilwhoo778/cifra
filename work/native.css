@@ -175,3 +175,28 @@ html:is(.native-mac,.native-ios) body #app .empty-state{text-align:center!import
   html.native-ios body #app .sidebar :is(.side-nav button,.mobile-nav-more) span{font-size:10.5px!important;font-weight:600!important;letter-spacing:.01em!important}
   html.native-ios body #app .sidebar .side-nav button.active,html.native-ios body #app .sidebar .side-nav button.active span{color:var(--native-accent)!important}
 }
+
+/* ---------- iOS nav bar look and motion pass (redesign PR 7, look and motion only) ---------- */
+@media (max-width:59.99rem){
+  /* Nav bar: hairline; glass only when installed or on the home screen (D4). */
+  html.native-ios body #app .topbar{border-bottom:1px solid var(--native-glass-line)!important;box-shadow:none!important}
+  html.native-ios.native-standalone body #app .topbar{background:var(--native-glass)!important;
+    -webkit-backdrop-filter:blur(24px) saturate(1.8);backdrop-filter:blur(24px) saturate(1.8);padding-top:env(safe-area-inset-top)!important}
+  /* Back link reads like an iOS back button: accent, 17 pt, same label. */
+  html.native-ios body #app :is([data-back-invoices],[data-back]){font-size:17px!important;font-weight:400!important;color:var(--native-accent)!important;padding-inline:0!important}
+}
+@media (prefers-reduced-transparency:reduce),(prefers-contrast:more){
+  html.native-ios.native-standalone body #app .topbar{-webkit-backdrop-filter:none!important;backdrop-filter:none!important;background:#f4f5f8!important}
+}
+/* A8: the status chip changes colour when an invoice is marked paid or unpaid. Purpose: shows the new state at once. */
+@media (prefers-reduced-motion:no-preference){
+  html:is(.native-mac,.native-ios) body #app .status{transition:background-color .2s ease,color .2s ease!important}
+  /* A11: chart bars grow once per year change, 300 ms instead of 380 ms. */
+  html:is(.native-mac,.native-ios) body #app .nc-bars i{animation-duration:.3s!important}
+  /* A12: the loading skeleton waits 300 ms, so fast loads do not flash. */
+  html:is(.native-mac,.native-ios) body [class*="skeleton"]{animation-delay:.3s!important}
+}
+/* Reduced motion: chips change instantly; no bar growth. */
+@media (prefers-reduced-motion:reduce){
+  html:is(.native-mac,.native-ios) body #app .status{transition:none!important}
+}
