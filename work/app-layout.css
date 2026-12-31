@@ -1,0 +1,56 @@
+/* Načas · app layout pass (Linear density, Apple type scale). Loaded after work/app-motion.css and uses its tokens.
+   Look only: same elements, same order, same actions. Desktop and Windows read as one system; iPhone keeps native.css. */
+
+@media (min-width:60rem){
+  /* ---------- Sidebar: one row style for both groups ---------- */
+  /* Before: the two groups sat 10 px apart horizontally, with 20 px and 16 px icons in two blues. */
+  html body #app .sidebar :is(.side-nav,.nc-nav){padding-inline:var(--s-3)!important;margin-inline:0!important}
+  html body #app .sidebar :is(.side-nav,.nc-nav){display:flex!important;flex-direction:column!important;gap:2px!important}
+  html body #app .sidebar :is(.side-nav button,.nc-nav .nc-btn){
+    width:100%!important;margin:0!important;min-height:30px!important;height:30px!important;
+    padding:0 var(--s-2)!important;gap:var(--s-2)!important;font-size:13px!important;border-radius:var(--r-control)!important}
+  html body #app .sidebar :is(.side-nav button,.nc-nav .nc-btn) :is(svg,.ui-icon){flex:none!important;width:16px!important;height:16px!important;margin:0!important}
+  html:not([data-nc-theme=dark]) body #app .sidebar :is(.side-nav button,.nc-nav .nc-btn):not(.active):not([aria-current=page]) :is(svg,.ui-icon){color:var(--color-accent,#3157d5)!important}
+  /* Groups: one 8 px gap and a hairline between them, no other space. */
+  html body #app .sidebar .nc-nav{margin-top:var(--s-2)!important;padding-top:var(--s-2)!important}
+
+  /* ---------- Page title ---------- */
+  /* One title size on every desktop platform (Windows had a 36 px web headline). */
+  html body #app .page .page-intro h1{font-size:26px!important;font-weight:700!important;letter-spacing:-.01em!important;line-height:1.2!important}
+  html body #app .page .page-intro p{font-size:14px!important;margin-top:var(--s-1)!important}
+
+  /* ---------- Panels: one inset ---------- */
+  /* Head text, table cells and the head's trailing link share one 20 px inset (head was 24, cells 20). */
+  html body #app .page .panel-head{padding:var(--s-5) var(--s-5) var(--s-4)!important}
+  html body #app .page .panel-head .text-button{margin-right:calc(-1 * var(--s-2))!important;padding-inline:var(--s-2)!important}
+  /* The head's tools (search, export, "Zobraziť všetky") had another 24 px of their own inside the 20 px head. */
+  html body #app .page .panel-head .table-tools{padding-inline:0!important}
+  /* Metric cards: the same 20 px inset as the panels under them (was a 16-27 px viewport clamp). */
+  html body #app .page .pro-summary button{padding-inline:var(--s-5)!important}
+
+  /* ---------- Invoice lists: dense rows ---------- */
+  /* 68 px rows became 48 px: one line of meta under the number, 8 px above and below. */
+  html body #app .page .invoice-table tbody td{padding-block:var(--s-2)!important}
+  html body #app .page .invoice-table tbody td .table-link{font-size:14px!important;font-weight:600!important;line-height:1.35!important;min-height:0!important}
+  html body #app .page .invoice-table tbody td small{font-size:12px!important;line-height:1.35!important}
+  @media (hover:hover) and (pointer:fine){
+    html body #app .page .invoice-table tbody :is(.payment-state,.quick-pay){min-height:28px!important;height:28px!important}
+    html body #app .page .invoice-table tbody .quick-pay{width:28px!important;min-width:28px!important}
+  }
+  html body #app .page .invoice-table thead th{padding-block:var(--s-2)!important;font-size:12px!important;font-weight:600!important}
+
+  /* ---------- List search: a toolbar-size field ---------- */
+  html body #app .page :is(#invoiceSearch,#search,.search){min-height:36px!important;height:36px!important;font-size:14px!important;
+    border:1px solid var(--color-rule,#d8dee8)!important;background-color:var(--nc-surface,#fff)!important;border-radius:var(--r-control)!important}
+  html[data-nc-theme=dark] body #app .page :is(#invoiceSearch,#search,.search){border-color:var(--nc-line,#34383f)!important}
+}
+@media (min-width:60rem){
+  html.native-mac body #app .page :is(#invoiceSearch,#search,.search){min-height:32px!important;height:32px!important;font-size:13px!important}
+}
+
+/* ---------- Hover reads one way ---------- */
+/* Every clickable surface gets the same state layer, Mac included (macOS HIG: rows and buttons show hover).
+   Selected rows keep their own fill. */
+@media (hover:hover) and (pointer:fine){
+  html body #app :is(.sidebar :is(.side-nav button,.nc-nav .nc-btn):not(.active):not([aria-current=page]),.invoice-table tbody tr,[data-pro-filter]):hover{background-image:var(--m-layer-hover)!important}
+}
