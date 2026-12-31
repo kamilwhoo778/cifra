@@ -1,42 +1,71 @@
 (()=>{
- const demo=document.querySelector('.hero .demo')
- if(!demo)return
- const find=s=>demo.querySelector(s)
+ const send=document.querySelector('.send')
+ if(!send)return
  const sk=document.documentElement.lang==='sk'
- const labels=sk?['Vystavenie','QR platba','Uhradené']:['Vystavení','QR platba','Uhrazeno']
  const motion=matchMedia('(prefers-reduced-motion: reduce)')
  const phone=matchMedia('(max-width:600px)')
- const total=find('.amount-label'),due=total.textContent
- const steps=[0,1800,4200,5800],end=steps[3]
- let time=0,active=-1
  const clamp=x=>Math.min(1,Math.max(0,x))
  const ease=x=>1-(1-x)**3
- const qr=find('.qr'),finder=find('.finder'),laser=find('.laser'),receipt=find('.receipt'),tick=find('.receipt path')
- const stack=find('.paper-stack')
- function draw(){
-   const i=time<steps[1]?0:time<steps[2]?1:2
-   if(i!==active){
-     active=i
-     demo.classList.toggle('is-paid',i===2)
-     total.textContent=i===2?labels[2]:due
-     find('.sheet-doc').setAttribute('aria-label',[(sk?'Ukážka faktúry':'Ukázka faktury'),find('.doc-no').textContent,find('.doc-total').textContent,labels[i]].join(', '))
-     demo.dataset.stage=String(i)
+ const ramp=(t,a,b)=>clamp((t-a)/(b-a))
+ const lerp=(a,b,t)=>a+(b-a)*t
+ // Scrubbed segments: expo-out for arrivals (the curve cubic-bezier(.19,1,.22,1) of the CSS approximates),
+ // cubic in-out for travel. Only transform and opacity change.
+ const arrive=x=>x>=1?1:1-2**(-10*x),glide=x=>x<.5?4*x**3:1-(2-2*x)**3/2
+ const qr=send.querySelector('.qr'),q=s=>send.querySelector(s)
+ const env=q('.env'),card=q('.send-card'),flap=q('.env-flap'),shade=flap.firstElementChild
+ const parts=[q('.env-back'),q('.env-front'),flap],shadow=q('.send-shadow'),chip=q('.send-chip'),mark=q('.env-front .postmark')
+ const seq=send.parentElement
+ let sendStart=0,sendLen=1,sendNow=-1,lastSend=-1,overlay=false,posed=false
+ let envRel={x:0,y:0,w:1,h:1},cardRel=envRel
+ const sendAt=y=>clamp((y-sendStart)/sendLen)
+ // Rounded, so no value is written in exponent form.
+ const n=v=>Math.round(v*1e3)/1e3
+ const place=(e,x,y,r,s)=>{e.style.transform='translate('+n(x)+'px,'+n(y)+'px) rotate('+n(r)+'deg) scale('+n(s)+')'}
+ // Send scene, one scroll position -> one pose, both ways: the finished invoice lifts off the laptop screen,
+ // drops into the envelope, the flap folds shut (real perspective) and the envelope leaves on an eased arc.
+ // In flow (phones, short screens) the invoice comes from just above the envelope instead.
+ function sendPose(s){
+   send.dataset.s=s.toFixed(3)
+   const enter=arrive(ramp(s,.14,.3)),move=glide(ramp(s,.22,.46)),drop=arrive(ramp(s,.46,.58)),fold=glide(ramp(s,.58,.72))
+   const fly=glide(ramp(s,.76,.96)),off=ramp(s,.76,.86),stamp=arrive(ramp(s,.7,.78)),sent=arrive(ramp(s,.88,1))
+   const sr=send.getBoundingClientRect(),eh=envRel.h,cw=cardRel.w,ch=cardRel.h,lift=eh*.45*(1-enter),above=-ch*.62
+   place(env,(innerWidth-sr.left-envRel.x+60)*fly,lift-(sr.top+envRel.y+eh+140)*fly*fly,-9*fly,1-.3*fly)
+   for(const p of parts)p.style.opacity=n(enter)
+   shadow.style.opacity=n(enter*(1-arrive(off)))
+   shadow.style.transform='scale('+n(1-.25*off)+')'
+   let x=0,y=above*(1-drop),sc=1,arc=Math.sin(Math.PI*move)
+   if(move<1){
+     let x0=0,y0=-ch*1.05,s0=1
+     const r=overlay&&screen.getBoundingClientRect(),up=arrive(ramp(s,.02,.12))
+     if(r&&r.width>4){
+       s0=Math.min(r.width*.8/cw,r.height*.86/ch)
+       x0=r.left+r.width/2-sr.left-cardRel.x-cw/2
+       y0=r.top+r.height/2-sr.top-cardRel.y-ch/2-lift
+     }
+     x=lerp(x0,0,move)
+     y=lerp(y0-ch*.04*up,above,move)-arc*ch*.16
+     sc=lerp(s0*(1+.06*up),1,move)
    }
-   const lift=clamp(time/steps[1])
-   stack.style.translate='0 '+(-4*lift)+'%'
-   const scan=clamp((time-1800)/2300)
-   const focus=Math.min(1,scan*6,(1-scan)*6)
-   const pass=(1-Math.cos(scan*2*Math.PI))/2
-   const fade=clamp((time-3940)/310)
-   qr.style.transform='scale('+(1+.09*focus-.32*fade)+')'
-   qr.style.opacity=1-fade
-   finder.style.opacity=laser.style.opacity=focus
-   finder.style.transform='scale('+(1.45-.28*focus)+')'
-   laser.style.transform='translateY('+(pass*100)+'%)'
-   const paid=ease(clamp((time-4100)/560))
-   receipt.style.opacity=paid
-   receipt.style.transform='scale('+(.62+.38*paid)+')'
-   tick.style.strokeDashoffset=1-ease(clamp((time-4420)/580))
+   place(card,x,y,-3*arc,sc)
+   card.style.opacity=n(overlay?ramp(s,0,.05):arrive(ramp(s,0,.14)))
+   flap.style.transform='perspective('+Math.round(envRel.w*2.2)+'px) rotateX('+n(180*(1-fold))+'deg)'
+   env.classList.toggle('is-open',fold<.5)
+   shade.style.opacity=n(Math.sin(Math.PI*fold)*.4)
+   mark.style.opacity=n(.78*stamp)
+   mark.style.scale=n(1.15-.15*stamp)
+   chip.style.opacity=n(sent)
+   chip.style.transform='translateY('+n((1-sent)*14)+'px)'
+   if(overlay)laptop.style.opacity=n(1-.4*enter*(1-fly))
+   posed=true
+ }
+ // Reduced motion (or switching to it): the still final state from the CSS, the sealed envelope with "sent".
+ function sendClear(){
+   for(const e of [env,card,shade,shadow,chip,mark,...parts])e.removeAttribute('style')
+   env.classList.remove('is-open')
+   laptop.style.opacity=''
+   send.dataset.s='1'
+   posed=false
+   lastSend=sendNow=-1
  }
  const root=document.documentElement
  const el=s=>document.querySelector(s)
@@ -87,7 +116,7 @@
    root.classList.add('no-editor')
    measure()
  })
- let frame=0,start=0,travel=1,lastProgress=-1,span=1,height=1,origin=0
+ let frame=0,span=1,height=1,origin=0
  let previousTime=null,openness=-1,playhead=.18,target=.18
  let lastChapter=-1,scrubStart=0,scrubRange=1,pinned=false
  const scenes=[.225,.59,.886]
@@ -230,6 +259,7 @@
      }
    }else if(!motion.matches){
      target=scrubAt(y)
+     if(target>.9)target=.9+.1*glide(ramp(sendAt(y),.76,.96))
      playhead=ready?approach(playhead,target,dt,90):target
      if(playhead!==target)queue()
    }
@@ -241,7 +271,6 @@
      lastChapter=current
      links.forEach((b,i)=>i===current?b.setAttribute('aria-current','step'):b.removeAttribute('aria-current'))
    }
-   const edges=[0,.305,.73,1]
    captions.forEach((item,i)=>item.classList.toggle('is-current',i===current))
  }
  let lastPose=-1,lastY=null
@@ -254,15 +283,14 @@
    const moved=layoutDirty||lastY!==y
    layoutDirty=false
    lastY=y
-   const goal=motion.matches?0:clamp((y-start)/travel)
-   const progress=motion.matches||lastProgress<0||y>origin-height*.72?goal:approach(lastProgress,goal,dt,67)
-   if(progress!==lastProgress){
-     time=progress*end
-     draw()
-     lastProgress=progress
-   }
-   if(progress!==goal)queue()
    chapter(y,dt)
+   if(motion.matches){if(posed)sendClear()}
+   else{
+     const goal=sendAt(y)
+     sendNow=sendNow<0?goal:approach(sendNow,goal,dt,90)
+     if(sendNow!==lastSend||moved){sendPose(sendNow);lastSend=sendNow}
+     if(sendNow!==goal)queue()
+   }
    if(moved)reveal(dt)
    if(!frame)previousTime=null
  }
@@ -270,12 +298,28 @@
  function measure(){
    height=innerHeight
    origin=sequence.getBoundingClientRect().top+scrollY-88
+   overlay=getComputedStyle(send).position==='absolute'
+   if(overlay)seq.style.setProperty('--pin-h',el('.pin').offsetHeight+'px')
+   const extra=overlay?height:send.offsetHeight+60
    span=Math.max(0,pin.offsetHeight-height+150)
    pinned=getComputedStyle(sequence).position==='sticky'
    scrubStart=pinned?origin-height*.1:origin-height*.55
-   scrubRange=pinned?Math.max(height*.6,pin.offsetHeight-height):Math.max(height*.9,pin.offsetHeight*.8)
-   travel=Math.max(180,hero.offsetHeight*.52)
-   start=Math.max(0,origin-hero.offsetHeight*.92)
+   scrubRange=pinned?Math.max(height*.6,pin.offsetHeight-height):Math.max(height*.9,(pin.offsetHeight-extra)*.8)
+   // Send scene geometry at rest (layout boxes, transforms ignored), and its scroll range: right after the editor
+   // reaches the send dialog while the laptop is held (desktop), or while the block crosses the viewport (in flow).
+   envRel={x:env.offsetLeft,y:env.offsetTop,w:env.offsetWidth,h:env.offsetHeight}
+   cardRel={x:envRel.x+card.offsetLeft,y:envRel.y+card.offsetTop,w:card.offsetWidth,h:card.offsetHeight}
+   if(overlay){
+     const edEnd=scrubStart+.9*scrubRange
+     const held=pin.getBoundingClientRect().top+scrollY+pin.offsetHeight-parseFloat(getComputedStyle(pin).paddingBottom)-seq.offsetHeight-96
+     sendStart=edEnd
+     sendLen=Math.max(height*.5,Math.min(height*1.1,held-40-edEnd))
+   }else{
+     sendStart=send.getBoundingClientRect().top+scrollY-height*.8
+     sendLen=height*.6
+   }
+   send.dataset.start=String(Math.round(sendStart))
+   send.dataset.len=String(Math.round(sendLen))
    layoutDirty=true
    queue()
  }
@@ -347,7 +391,6 @@
    })
  }
  const depth=all('.tile .ill,#otazky .postcard')
- const heroDemo=el('.hero .demo')
  function reveal(){
    if(motion.matches)return
    const vh=height
@@ -360,10 +403,6 @@
      else if(on&&tops[i]>vh){it.el.classList.remove('sr-in');if(it.live)it.el.classList.remove('is-live')}
    })
    depth.forEach((d,i)=>{if(centres[i]!==null)d.style.translate='0 '+(centres[i]*-22).toFixed(1)+'px'})
-   // Hand-off: the envelope drifts up and settles back as the walkthrough slides over the hero.
-   const h=clamp(scrollY/Math.max(1,hero.offsetHeight))
-   heroDemo.style.translate='0 '+(-60*h).toFixed(1)+'px'
-   heroDemo.style.scale=String(1-.05*h)
  }
  if(!motion.matches){root.classList.add('sr-on','m-on');layoutDirty=true;queue()}
 })()

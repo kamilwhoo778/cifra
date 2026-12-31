@@ -19,7 +19,10 @@ test('both home pages ship the invoice journey without adding it to the QR tool'
     assert.doesNotMatch(html, /#cena|id="cena"|cena-title/);
     assert.match(html, /href="\/(?:sk\/)?qr-platba\/"/);
     assert.doesNotMatch(html,/data-qr-demo|class="playback"/);
-    assert.match(html,/motion\.matches\?0:clamp/);
+    assert.match(html,/<div class="send" aria-hidden="true">/);
+    const heroPart = html.slice(html.indexOf('class="hero"'), html.indexOf('id="funkcie"'));
+    assert.match(heroPart,/class="hero-art" aria-hidden="true"><div class="env">/);
+    assert.doesNotMatch(heroPart,/sheet-doc/);
     assert.match(html,/visibilitychange/);
     assert.match(html,/class="payment-art"/);
   }
