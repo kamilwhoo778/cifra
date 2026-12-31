@@ -86,3 +86,66 @@ html body #app .nc-detail .nc-btn{margin-block:5px}
 html[data-nc-theme=dark] body #app#app :is(.pro-summary .pro-sub span,.chart-values div>span,.pro-summary .mixed-total span,.cash-recent button,.topbar-search span,.export-toggle .ui-icon,.export-toggle .ui-icon svg){color:var(--nc-dim)!important}
 html[data-nc-theme=dark] body #app#app :is(.cash-recent header button,.cash-actions button,.cash-entry .quick-pay,.cash-recent .cash-all,.export-toggle .ui-icon){color:var(--nc-accent)!important}
 html[data-nc-theme=dark] body #app#app .cash-recent .quick-pay{color:#067558!important}
+
+/* Sign-in inside the landing language (header, paper, Figtree/Inter, postcard art). Light and dark follow
+   data-nc-theme (system by default). Layout and colour only: ids, fields and handlers are unchanged. */
+html body #auth#auth{--au-bg:#f6f5f1;--au-surface:#fff;--au-ink:#172033;--au-ink-2:#344054;--au-muted:#5d6779;--au-rule:#d8dee8;--au-field:#fff;--au-link:#2d50c8;--au-tab:#ecebe6;
+ display:flex!important;flex-direction:column;align-items:stretch;justify-content:flex-start;min-height:100svh;padding:0!important;margin:0!important;width:100%!important;max-width:none!important;box-sizing:border-box;background:var(--au-bg)!important;color:var(--au-ink)}
+html[data-nc-theme=dark] body #auth#auth{--au-bg:#101218;--au-surface:#191c24;--au-ink:#f2f4f8;--au-ink-2:#d5d9e2;--au-muted:#a9b0be;--au-rule:#2e333f;--au-field:#11141b;--au-link:#9db4ff;--au-tab:#242833}
+html body #auth#auth.hidden{display:none!important}
+html body #auth#auth .auth-nav{border-bottom:1px solid var(--au-rule);background:var(--au-bg)}
+html body #auth#auth .auth-nav-inner{width:min(calc(100% - 2rem),1220px);margin-inline:auto;min-height:80px;display:flex;align-items:center;justify-content:space-between;gap:16px}
+html body #auth#auth .auth-nav .auth-card-brand{display:inline-flex;margin:0!important;position:static!important}
+html body #auth#auth .auth-nav .auth-locale{position:static!important;inset:auto!important;margin:0!important;background:var(--au-tab)!important;border:0!important}
+html body #auth#auth .auth-locale button{color:var(--au-muted)!important;background:transparent!important}
+html body #auth#auth .auth-locale button.active{color:var(--au-ink)!important;background:var(--au-surface)!important;box-shadow:0 1px 2px rgb(16 24 40 / 14%)!important}
+html body #auth#auth .auth-stage{flex:1;width:min(calc(100% - 2rem),1220px);margin-inline:auto;display:grid;grid-template-columns:minmax(0,440px) minmax(0,1fr);align-items:center;gap:clamp(32px,7vw,112px);padding-block:clamp(32px,7vh,88px)}
+html body #auth#auth .auth-card{position:relative;width:100%;max-width:440px!important;margin:0!important;padding:36px!important;background:var(--au-surface)!important;border:1px solid var(--au-rule)!important;border-radius:16px!important;box-shadow:0 1px 2px rgb(16 24 40 / 5%),0 24px 48px -32px rgb(23 32 51 / 28%)!important;color:var(--au-ink)!important}
+html[data-nc-theme=dark] body #auth#auth .auth-card{box-shadow:none!important}
+html.native-mac body #auth#auth .auth-card{border-radius:12px!important}
+html body #auth#auth .auth-card h1{color:var(--au-ink)!important;margin-top:0}
+html body #auth#auth #authDescription{color:var(--au-muted)!important}
+html body #auth#auth .auth-card label{color:var(--au-ink-2)!important}
+html body #auth#auth .auth-card :is(input:not([type=checkbox]):not([type=radio]),select){background:var(--au-field)!important;color:var(--au-ink)!important;border:1px solid var(--au-rule)!important}
+html body #auth#auth .auth-card :is(input,select):focus{border-color:var(--au-link)!important}
+html body #auth#auth .auth-tabs{background:var(--au-tab)!important;border:0!important}
+html body #auth#auth .auth-tabs button{color:var(--au-muted)!important;background:transparent!important}
+html body #auth#auth .auth-tabs button.active{color:var(--au-ink)!important;background:var(--au-surface)!important;box-shadow:0 1px 2px rgb(16 24 40 / 14%)!important}
+html body #auth#auth .btn-primary{background:#3157d5!important;color:#fff!important}
+html body #auth#auth .btn-primary:hover{background:#2747b8!important}
+html body #auth#auth .btn-google{background:var(--au-surface)!important;color:var(--au-ink)!important;border:1px solid var(--au-rule)!important}
+html[data-nc-theme=dark] body #auth#auth .btn-google{background:#232733!important}
+html body #auth#auth :is(.auth-reset,.auth-back,#forgotPassword){color:var(--au-link)!important;background:none!important}
+html body #auth#auth :is(.auth-divider,.auth-divider span){color:var(--au-muted)!important}
+html body #auth#auth .auth-divider:before,html body #auth#auth .auth-divider:after{background:var(--au-rule)!important;border-color:var(--au-rule)!important}
+html body #auth#auth .reveal-password{color:var(--au-muted)!important}
+html body #auth#auth #authMessage{color:#b42318}
+html[data-nc-theme=dark] body #auth#auth #authMessage{color:#ff9b93}
+html body #auth#auth #authMessage[data-success=true]{color:#067647}
+html[data-nc-theme=dark] body #auth#auth #authMessage[data-success=true]{color:#6ce0b4}
+html[data-nc-theme=dark] body #auth#auth .auth-nav .brand-logo{filter:brightness(0) invert(1)}
+html body #auth#auth .auth-art{position:relative;margin:0;justify-self:center;width:min(100%,600px);aspect-ratio:300/190}
+html body #auth#auth .auth-art-card{position:absolute;left:0;top:8%;width:86%;height:auto;rotate:-4deg;filter:drop-shadow(0 30px 40px rgb(23 32 51 / 16%))}
+html body #auth#auth .auth-art-stamp{position:absolute;right:2%;top:0;width:24%;height:auto;rotate:7deg;filter:drop-shadow(0 10px 14px rgb(23 32 51 / 14%))}
+html[data-nc-theme=dark] body #auth#auth :is(.auth-art-card,.auth-art-stamp){filter:none}
+/* Motion (M3 emphasized decelerate): the panel rises from where the landing's sign-in button sits; the art settles after it. */
+@media (prefers-reduced-motion:no-preference){
+ html body #auth#auth:not(.hidden) .auth-card{animation:au-panel .5s cubic-bezier(.05,.7,.1,1) both!important;transform-origin:50% 0}
+ html body #auth#auth:not(.hidden) .auth-art-card{animation:au-card .9s cubic-bezier(.05,.7,.1,1) .12s both}
+ html body #auth#auth:not(.hidden) .auth-art-stamp{animation:au-stamp .7s cubic-bezier(.05,.7,.1,1) .42s both}
+}
+@keyframes au-panel{from{opacity:0;transform:translateY(-12px) scale(.97)}}
+@keyframes au-card{from{opacity:0;transform:translate(6%,8%) rotate(5deg)}}
+@keyframes au-stamp{from{opacity:0;transform:translateY(-30%) scale(1.25)}}
+@media (max-width:960px){
+ html body #auth#auth .auth-stage{grid-template-columns:minmax(0,1fr);justify-items:center;padding-block:28px 40px}
+ html body #auth#auth .auth-art{display:none}
+}
+@media (max-width:600px){
+ html body #auth#auth .auth-nav-inner{min-height:64px}
+ html body #auth#auth .auth-stage{width:100%;padding:8px 0 32px}
+ html body #auth#auth#auth .auth-card{padding:20px 20px 8px!important;border:0!important;border-radius:0!important;box-shadow:none!important;background:transparent!important;max-width:none!important}
+}
+html.native-ios body #auth#auth#auth .auth-card{background:var(--au-surface)!important;border-radius:14px!important}
+@media (max-width:600px){html.native-ios body #auth#auth .auth-stage{width:calc(100% - 32px)}}
+html body #auth#auth :is(a,button):focus-visible{outline:2px solid var(--au-link)!important;outline-offset:2px!important}
