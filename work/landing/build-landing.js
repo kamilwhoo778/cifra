@@ -32,7 +32,7 @@ qr: { sk: "/sk/qr-platba/", cs: "/qr-platba/" }, tpl: { sk: "/sk/vzor-faktury/",
 const MOTION = fs.readFileSync(path.join(__dirname, "motion.js"), "utf8").replace(/\/\*[\s\S]*?\*\//g, "").trim();
 const css = fs.readFileSync(path.join(ROOT,"tokens.css"),"utf8") + fs.readFileSync(path.join(ROOT,"work/nacas-fonts.css"),"utf8") + fs.readFileSync(path.join(__dirname, "landing.css"), "utf8").replace(/\/\*[\s\S]*?\*\//g, "").replace(/\s*\n\s*/g, "").trim();
 /* Slovenská a česká typografia: jednopísmenové predložky a spojky nenechávame na konci riadka. */
-const typo = (v) => String(v).replace(/(^|[\s(])([kKsSvVzZaAiIoOuU])\s+/g, "$1$2\u00a0");
+const typo = (v) => String(v).replace(/(^|[\s(])([kKsSvVzZaAiIoOuU])\s+/g, "$1$2\u00a0").replace(/\b([eE])-mail(em|om)\b/g, "$1-\u2060mail$2");
 const esc = (v) => typo(v).replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/>/g, "&gt;").replace(/"/g, "&quot;");
 const attr = (v) => String(v).replace(/&/g, "&amp;").replace(/"/g, "&quot;").replace(/</g, "&lt;");
 
@@ -162,7 +162,7 @@ ${noindex ? '<meta name="robots" content="noindex">' : `<link rel="canonical" hr
 <link rel="preload" href="/assets/fonts/figtree-v1.woff2" as="font" type="font/woff2" crossorigin>
 <link rel="preload" href="/assets/fonts/inter-v1.woff2" as="font" type="font/woff2" crossorigin>
 <style>${css}</style>
-${canonical === SITE + t.path ? '<link rel="stylesheet" href="/assets/journey.css?v=9">' : ''}
+${canonical === SITE + t.path ? '<link rel="stylesheet" href="/assets/journey.css?v=10">' : ''}
 ${schema}
 </head>`;
 }
@@ -176,7 +176,7 @@ function nav(t) {
     <a class="logo" href="${home}" aria-label="Načas">${logoSvg()}</a>
     <ul class="nav-links">${links.map(([h, l]) => `<li><a href="${h}">${esc(l)}</a></li>`).join("")}</ul>
     <div class="nav-actions">
-      <a class="lang" href="${t.other}" hreflang="${other}" lang="${other}">${t.otherLabel}</a>
+      <div class="lang-seg">${["sk", "cs"].map((l) => l === t.lang ? `<span aria-current="true">${l === "sk" ? "SK" : "CZ"}</span>` : `<a class="lang" href="${t.other}" hreflang="${other}" lang="${other}">${t.otherLabel}</a>`).join("")}</div>
       <a class="nav-login" href="/app?mode=login" data-guest>${esc(n.login)}</a>
       <a class="btn btn-primary btn-small" href="/app?mode=signup" data-cta>${esc(n.signup)}</a>
       <button class="menu-btn" type="button" aria-expanded="false" aria-controls="menu" aria-label="${esc(n.menu)}" data-label-open="${esc(n.menu)}" data-label-close="${esc(n.close)}"><span></span><span></span></button>
@@ -315,7 +315,7 @@ function footer(t) {
       ${col(f.product, [[home + "#funkcie", t.features.h2], [home + "#prehled", t.product.highlights.nav], [home + "#otazky", n.faq], ["/app?mode=login", n.login]])}
       ${col(f.tools, [[t.qrPage.path, n.qr], [t.templatePage.path, n.template]])}
     </div>
-    <div class="footer-base"><span>© ${new Date().getFullYear()} ${esc(f.rights)}</span><a href="${LEGAL(t).privacy.path}">${esc(f.privacy)}</a><a href="${LEGAL(t).terms.path}">${esc(LEGAL(t).labels.terms)}</a><a href="mailto:kamil.hortik@gmail.com">${cs ? "Napiš nám" : "Napíš nám"}</a><a class="footer-lang" href="${t.other}" hreflang="${cs ? "sk" : "cs"}" lang="${cs ? "sk" : "cs"}">${cs ? "Slovensky" : "Česky"}</a></div>
+    <div class="footer-base"><span>© <span data-year>${new Date().getFullYear()}</span> ${esc(f.rights)}</span><script>document.querySelectorAll("[data-year]").forEach((e) => { e.textContent = new Date().getFullYear(); });</script><a href="${LEGAL(t).privacy.path}">${esc(f.privacy)}</a><a href="${LEGAL(t).terms.path}">${esc(LEGAL(t).labels.terms)}</a><a href="mailto:kamil.hortik@gmail.com">${cs ? "Napiš nám" : "Napíš nám"}</a><a class="footer-lang" href="${t.other}" hreflang="${cs ? "sk" : "cs"}" lang="${cs ? "sk" : "cs"}">${cs ? "Slovensky" : "Česky"}</a></div>
   </div>
 </footer>`;
 }
@@ -431,14 +431,14 @@ function templatePageHtml(t) {
     <div class="inv-grid"><div><small>Dodávateľ</small><b>Tvoja firma s.r.o.</b><br>Hlavná 1, 811 01 Bratislava<br>IČO 12 345 678 · DIČ 2020123456<br>IČ DPH SK2020123456</div><div><small>Odberateľ</small><b>Ateliér Lipa s.r.o.</b><br>Lipová 7, 040 01 Košice<br>IČO 87 654 321<br>IČ DPH SK2020654321</div></div>
     <div class="inv-grid"><div><small>Dátum vyhotovenia</small>1. 12. 2026</div><div><small>Dátum dodania</small>30. 11. 2026</div></div>
     <table class="inv-table"><thead><tr><th>Položka</th><th class="r">Bez DPH</th><th class="r">DPH 23 %</th></tr></thead><tbody><tr><td>Návrh vizuálnej identity, 1 ks</td><td class="r num">1 000,00 €</td><td class="r num">230,00 €</td></tr></tbody></table>
-    <div class="doc-foot"><div class="doc-meta"><span>Splatnosť 15. 12. 2026 · VS 20260142</span><span>Na úhradu<strong class="doc-total num">1 230,00 €</strong></span></div><div class="qr-wrap">${qrSvg(9, "Ukážka QR kódu")}<span class="qr-cap">PAY by square</span></div></div>
+    <div class="doc-foot"><div class="doc-meta"><span>Splatnosť 15. 1. 2027 · VS 20260142</span><span>Na úhradu<strong class="doc-total num">1 230,00 €</strong></span></div><div class="qr-wrap">${qrSvg(9, "Ukážka QR kódu")}<span class="qr-cap">PAY by square</span></div></div>
   </div><p class="muted" style="font-size:13px;margin-top:12px">${esc(c.sampleNote)}</p></div>`;
   const sampleCz = `<div class="invoice-sample"><p class="muted" style="font-size:14px;margin-bottom:12px">${esc(c.sampleTitle)}</p><div class="sheet-doc">
     <div class="doc-head"><div><span class="doc-kicker">Faktura</span><strong class="doc-no num">20260142</strong></div><span class="chip chip-waiting">Čeká na úhradu</span></div>
     <div class="inv-grid"><div><small>Dodavatel</small><b>Tvoje firma s.r.o.</b><br>Hlavní 1, 110 00 Praha 1<br>IČO 12345678<br>DIČ CZ12345678</div><div><small>Odběratel</small><b>Ateliér Lípa s.r.o.</b><br>Lipová 7, 602 00 Brno<br>IČO 87654321<br>DIČ CZ87654321</div></div>
     <div class="inv-grid"><div><small>Datum vystavení</small>1. 12. 2026</div><div><small>Datum uskutečnění plnění</small>30. 11. 2026</div></div>
     <table class="inv-table"><thead><tr><th>Položka</th><th class="r">Bez DPH</th><th class="r">DPH 21 %</th></tr></thead><tbody><tr><td>Návrh vizuální identity, 1 ks</td><td class="r num">25 000,00 Kč</td><td class="r num">5 250,00 Kč</td></tr></tbody></table>
-    <div class="doc-foot"><div class="doc-meta"><span>Splatnost 15. 12. 2026 · VS 20260142</span><span>K úhradě<strong class="doc-total num">30 250,00 Kč</strong></span></div><div class="qr-wrap">${qrSvg(9, "Ukázka QR kódu")}<span class="qr-cap">QR Platba</span></div></div>
+    <div class="doc-foot"><div class="doc-meta"><span>Splatnost 15. 1. 2027 · VS 20260142</span><span>K úhradě<strong class="doc-total num">30 250,00 Kč</strong></span></div><div class="qr-wrap">${qrSvg(9, "Ukázka QR kódu")}<span class="qr-cap">QR Platba</span></div></div>
   </div><p class="muted" style="font-size:13px;margin-top:12px">${esc(c.sampleNote)}</p></div>`;
   return `${head(t, { title: c.title, description: c.description, canonical: url, alternates: TOOL_ALT.tpl, schema })}
 <body>

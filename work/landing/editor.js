@@ -8,7 +8,7 @@ export function mount(host,sk,qr) {
  const currency=sk?'EUR':'CZK'
  const state={locale:sk?'SK':'CZ',clients:[{name:client}],items:[{name:description}]}
  const inv={currency,number:'20260142',vat_rate:0,iban:sk?'SK•• •••• 7541':'CZ•• •••• 0800',
-   due_on:'2026-12-14',issued_on:'2026-12-01'}
+   due_on:'2027-01-14',issued_on:'2026-12-01'}
  const company={company_name:'Studio Sever',iban:inv.iban}
  const $=(s,r=dom)=>r.querySelector(s), $$=(s,r=dom)=>Array.from(r.querySelectorAll(s))
  const esc=x=>String(x).replaceAll('&','&amp;').replaceAll('<','&lt;').replaceAll('"','&quot;')
@@ -42,7 +42,7 @@ export function mount(host,sk,qr) {
  form.addEventListener('submit',e=>e.preventDefault())
  form.autocomplete='off'
  fields.due.type='text'
- fields.due.value='14. 12. 2026'
+ fields.due.value='14. 1. 2027'
  fields.customer_email.placeholder='—'
  fields.description.placeholder='—'
  const panel=$('.workspace'),save=$('[type=submit]'),popup=$('.suggestion'),compose=$('.compose'),sent=$('.sent'),pointer=$('.cursor')
