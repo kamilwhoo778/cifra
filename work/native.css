@@ -88,12 +88,7 @@ html.native-ios body #app [data-quick-pay]{min-width:44px!important}
   }
 }
 
-/* ---------- Accessibility fallbacks ---------- */
-@media (prefers-reduced-transparency:reduce),(prefers-contrast:more){
-  html:is(.native-mac,.native-ios) body #app :is(.sidebar,.topbar){
-    -webkit-backdrop-filter:none!important;backdrop-filter:none!important;background:#f4f5f8!important;border-color:#c9ced8!important}
-  html[data-nc-theme=dark]:is(.native-mac,.native-ios) body #app :is(.sidebar,.topbar){background:#1e2025!important;border-color:#4a4e58!important}
-}
+/* ---------- Accessibility fallbacks (glass fallback lives at the end of the file) ---------- */
 @media (prefers-reduced-motion:reduce){
   html:is(.native-mac,.native-ios) body :is(#app,#dialog,#auth) .btn{transition:none!important}
 }
@@ -112,6 +107,8 @@ html.native-ios body #app [data-quick-pay]{min-width:44px!important}
 /* iOS: editors read as a bottom sheet with a rounded top (A4). No grabber: there is no swipe-to-close today. */
 @media (max-width:59.99rem){
   html.native-ios body #dialog .dialog,html.native-ios body dialog.nc-window{border-radius:14px 14px 0 0!important}
+  /* The sheet sits on the bottom edge, so its square bottom corners never float. */
+  html.native-ios body #dialog .dialog{align-self:end!important}
   html.native-ios body #auth .auth-card{border-radius:14px!important}
 }
 /* A4: the sheet arrives from where it lives. Purpose: shows the task sits on top and is temporary. */
@@ -136,10 +133,9 @@ html.native-ios body #app [data-quick-pay]{min-width:44px!important}
   /* Grouped surfaces: hairline, no web shadow. */
   html.native-mac body #app .panel{border-radius:10px!important;box-shadow:none!important;border:1px solid rgba(20,23,34,.09)!important}
   html[data-nc-theme=dark].native-mac body #app .panel{border-color:rgba(255,255,255,.08)!important}
-  /* Metric cards already filter the invoice list; a hover tint shows they are clickable. */
+  /* Metric cards filter the invoice list. No hover tint: the sidebar has none either, so hover reads one way. */
   @media (hover:hover) and (pointer:fine){
     html.native-mac body #app [data-pro-filter]{cursor:pointer}
-    html.native-mac body #app [data-pro-filter]:hover{background:rgba(49,87,213,.05)!important}
   }
   /* Segmented controls (invoice filters, settings tabs, Doklady segments): macOS size. */
   html.native-mac body #app :is([data-filter],[id^="settings-tab-"],[data-segment]){min-height:26px!important;height:auto!important;font-size:13px!important;border-radius:6px!important;padding-block:3px!important}
@@ -162,12 +158,13 @@ html:is(.native-mac,.native-ios) body :is(.action-menu,.notification-menu,[data-
   box-shadow:0 0 0 .5px rgba(20,23,34,.14),0 12px 32px rgba(20,23,34,.18)!important}
 html:is(.native-mac,.native-ios) body :is(.undo-toast,#toast){border-radius:12px!important}
 html:is(.native-mac,.native-ios) body #app .empty-state{text-align:center!important;margin-inline:auto!important;max-width:420px}
-/* A5: a menu grows from its button. Purpose: shows which control opened it. */
+/* A5: a menu grows from its button. Purpose: shows which control opened it.
+   The id in :is() lifts specificity over the app-polish.css blanket (.app .topbar *, .app .page * {animation:none!important}). */
 @media (prefers-reduced-motion:no-preference){
-  html:is(.native-mac,.native-ios) body :is(.action-menu,.notification-menu,[data-notification-menu]){transform-origin:top right;animation:native-menu .15s var(--native-ease-out) both}
+  html:is(.native-mac,.native-ios) :is(#app,#dialog,body) :is(.action-menu,.notification-menu,[data-notification-menu]){transform-origin:top right;animation:native-menu .15s var(--native-ease-out) both!important}
 }
 @media (prefers-reduced-motion:reduce){
-  html:is(.native-mac,.native-ios) body :is(.action-menu,.notification-menu,[data-notification-menu]){animation:native-fade .1s linear both}
+  html:is(.native-mac,.native-ios) :is(#app,#dialog,body) :is(.action-menu,.notification-menu,[data-notification-menu]){animation:native-fade .1s linear both!important}
 }
 @keyframes native-menu{from{opacity:0;transform:scale(.96)}}
 /* iOS tab bar: SF-style labels and a clear selected tint; height and items unchanged. */
@@ -185,17 +182,16 @@ html:is(.native-mac,.native-ios) body #app .empty-state{text-align:center!import
   /* Back link reads like an iOS back button: accent, 17 pt, same label. */
   html.native-ios body #app :is([data-back-invoices],[data-back]){font-size:17px!important;font-weight:400!important;color:var(--native-accent)!important;padding-inline:0!important}
 }
-@media (prefers-reduced-transparency:reduce),(prefers-contrast:more){
-  html.native-ios.native-standalone body #app .topbar{-webkit-backdrop-filter:none!important;backdrop-filter:none!important;background:#f4f5f8!important}
-}
 /* A8: the status chip changes colour when an invoice is marked paid or unpaid. Purpose: shows the new state at once. */
 @media (prefers-reduced-motion:no-preference){
   html:is(.native-mac,.native-ios) body #app .status{transition:background-color .2s ease,color .2s ease!important}
-  /* A11: chart bars grow once per year change, 300 ms instead of 380 ms. */
-  html:is(.native-mac,.native-ios) body #app .nc-bars i{animation-duration:.3s!important}
-  /* A12: the loading skeleton waits 300 ms, so fast loads do not flash. */
-  html:is(.native-mac,.native-ios) body [class*="skeleton"]{animation-delay:.3s!important}
+  /* A11: chart bars grow once per year change, 300 ms instead of 380 ms.
+     Full shorthand: app-polish.css sets animation:none!important on .app .page *, so only a duration would leave the name none. */
+  html:is(.native-mac,.native-ios) body #app .page .nc-bars i{animation:nc-rise .3s cubic-bezier(.15,.83,.3,1)!important}
 }
+/* A12: the loading skeleton stays hidden for 300 ms, then fades in, so fast loads do not flash.
+   An opacity fade only, so it also runs under reduced motion. */
+html:is(.native-mac,.native-ios) body #app .mobile-skeleton{animation:native-fade .2s ease-out .3s backwards!important}
 /* Reduced motion: chips change instantly; no bar growth. */
 @media (prefers-reduced-motion:reduce){
   html:is(.native-mac,.native-ios) body #app .status{transition:none!important}
@@ -223,8 +219,15 @@ html:is(.native-mac,.native-ios) body #publicInvoice [data-public-pdf]{border-ra
 /* ---------- Dark mode tuning (redesign PR 9, look only) ---------- */
 @media (min-width:60rem){
   html[data-nc-theme=dark].native-mac body #app .sidebar :is(.side-nav button.active,.nc-nav [aria-current=page]){background:rgba(255,255,255,.1)!important}
-  html[data-nc-theme=dark].native-mac body #app [data-pro-filter]:hover{background:rgba(124,178,255,.08)!important}
-}
+  }
 html[data-nc-theme=dark]:is(.native-mac,.native-ios) body :is(.action-menu,.notification-menu,[data-notification-menu]){box-shadow:0 0 0 .5px rgba(255,255,255,.12),0 12px 32px rgba(0,0,0,.45)!important}
 html[data-nc-theme=dark].native-mac body #dialog .dialog,html[data-nc-theme=dark].native-mac body dialog.nc-window{box-shadow:0 0 0 .5px rgba(255,255,255,.12),0 24px 70px rgba(0,0,0,.5)!important}
 html[data-nc-theme=dark].native-ios body #auth{background:var(--nc-bg,#101114)!important}
+
+/* ---------- Reduced transparency / more contrast (last, so it beats every glass rule above) ---------- */
+/* Only bars that are glass get the solid fallback: Mac, and iOS when installed. Safari-tab bars on iPhone keep their own solid colour. */
+@media (prefers-reduced-transparency:reduce),(prefers-contrast:more){
+  :is(html.native-mac,html.native-ios.native-standalone) body #app :is(.sidebar,.topbar){
+    -webkit-backdrop-filter:none!important;backdrop-filter:none!important;background:#f4f5f8!important;border-color:#c9ced8!important}
+  :is(html.native-mac,html.native-ios.native-standalone)[data-nc-theme=dark] body #app :is(.sidebar,.topbar){background:#1e2025!important;border-color:#4a4e58!important}
+}
