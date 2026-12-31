@@ -29,10 +29,6 @@
 html body :is(#app,#dialog) :is(.btn,.text-button,.table-link,.topbar-search,.settings-nav [role=tab],[data-filter],.action-menu :is(button,a),.cmdk button):not(:disabled):active{background-image:var(--m-layer-press)!important}
 /* Press is a layer, never a shrink (Apple and Material agree). */
 html body :is(#app,#dialog) .btn:active{scale:none!important}
-/* Windows and other platforms: rows and sidebar items get the same layer. Mac lists and the Mac sidebar stay without hover, as on macOS. */
-@media (hover:hover) and (pointer:fine){
-  html:not(.native-mac) body #app :is(.side-nav button:not(.active),.invoice-table tbody tr):hover{background-image:var(--m-layer-hover)!important}
-}
 /* Focus: one ring for keyboard users on every platform (the Mac/iOS ring lives in native.css). */
 html:not(.native-mac):not(.native-ios) body :is(#app,#dialog) :focus-visible{outline:2px solid var(--color-accent,#3157d5)!important;outline-offset:2px!important}
 

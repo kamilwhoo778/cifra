@@ -35,6 +35,7 @@ work/*
 !work/native.css
 !work/app-motion.css
 !work/app-motion.js
+!work/app-layout.css
 *.log
 node_modules/
 .env

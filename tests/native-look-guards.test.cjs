@@ -34,8 +34,10 @@ test("reduced-transparency fallback only touches glass bars and comes last", () 
   assert.match(fallback, /:is\(html\.native-mac,html\.native-ios\.native-standalone\)/);
 });
 
-test("Mac metric cards have no hover tint, matching the sidebar", () => {
-  assert.doesNotMatch(css, /\[data-pro-filter\]:hover/);
+test("hover reads one way: sidebar rows, list rows and metric cards share one state layer (work/app-layout.css)", () => {
+  assert.doesNotMatch(css, /\[data-pro-filter\]:hover/, "no separate metric-card hover tint in native.css");
+  const layout = fs.readFileSync(path.join(ROOT, "work", "app-layout.css"), "utf8");
+  assert.match(layout, /\.sidebar :is\(\.side-nav button,\.nc-nav \.nc-btn\)[^{]*\.invoice-table tbody tr,\[data-pro-filter\]\)\:hover\{background-image:var\(--m-layer-hover\)!important\}/);
 });
 
 test("platform detector gives the iPhone look only for more than one touch point (SPEC §2)", () => {
