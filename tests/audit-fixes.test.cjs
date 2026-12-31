@@ -10,7 +10,7 @@ const pro = read("work/app-pro.js");
 
 test("invoices remember the payment date, and every status path writes it", () => {
   assert.match(read("supabase/migrations/20261210_invoice_paid_on.sql"), /add column if not exists paid_on date/);
-  const setters = core.match(/paid_on=status==="paid"\?\(inv\.paid_on\|\|today\(\)\):null/g) || [];
+  const setters = core.match(/paid_on=status==="paid"\?\((?:paidDate\|\|)?inv\.paid_on\|\|today\(\)\):null/g) || [];
   const definitions = core.match(/updateInvoiceStatus\s*=\s*async function|async function updateInvoiceStatus/g) || [];
   assert.equal(setters.length, definitions.length, "each updateInvoiceStatus must set paid_on");
   assert.doesNotMatch(core, /\.update\(\{status\}\)/);
