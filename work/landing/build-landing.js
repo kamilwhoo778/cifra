@@ -32,6 +32,8 @@ qr: { sk: "/sk/qr-platba/", cs: "/qr-platba/" }, tpl: { sk: "/sk/vzor-faktury/",
 const MOTION = fs.readFileSync(path.join(__dirname, "motion.js"), "utf8").replace(/\/\*[\s\S]*?\*\//g, "").trim();
 const css = fs.readFileSync(path.join(ROOT,"tokens.css"),"utf8") + fs.readFileSync(path.join(ROOT,"work/nacas-fonts.css"),"utf8") + fs.readFileSync(path.join(__dirname, "landing.css"), "utf8").replace(/\/\*[\s\S]*?\*\//g, "").replace(/\s*\n\s*/g, "").trim();
 /* Slovenská a česká typografia: jednopísmenové predložky a spojky nenechávame na konci riadka. */
+/* Landing header rules for the pages without journey.css (legal, tools), so every page has the same header. */
+const NAV_CSS = fs.readFileSync(path.join(__dirname, "nav.css"), "utf8").replace(/\/\*[\s\S]*?\*\//g, "").replace(/\s*\n\s*/g, "").trim();
 const typo = (v) => String(v).replace(/(^|[\s(])([kKsSvVzZaAiIoOuU])\s+/g, "$1$2\u00a0").replace(/\b([eE])-mail(em|om)\b/g, "$1-\u2060mail$2");
 const esc = (v) => typo(v).replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/>/g, "&gt;").replace(/"/g, "&quot;");
 const attr = (v) => String(v).replace(/&/g, "&amp;").replace(/"/g, "&quot;").replace(/</g, "&lt;");
@@ -162,7 +164,7 @@ ${noindex ? '<meta name="robots" content="noindex">' : `<link rel="canonical" hr
 <link rel="preload" href="/assets/fonts/figtree-v1.woff2" as="font" type="font/woff2" crossorigin>
 <link rel="preload" href="/assets/fonts/inter-v1.woff2" as="font" type="font/woff2" crossorigin>
 <style>${css}</style>
-${canonical === SITE + t.path ? '<link rel="stylesheet" href="/assets/journey.css?v=10">' : ''}
+${canonical === SITE + t.path ? '<link rel="stylesheet" href="/assets/journey.css?v=10">' : `<style>${NAV_CSS}</style>`}
 ${schema}
 </head>`;
 }
@@ -315,7 +317,7 @@ function footer(t) {
       ${col(f.product, [[home + "#funkcie", t.features.h2], [home + "#prehled", t.product.highlights.nav], [home + "#otazky", n.faq], ["/app?mode=login", n.login]])}
       ${col(f.tools, [[t.qrPage.path, n.qr], [t.templatePage.path, n.template]])}
     </div>
-    <div class="footer-base"><span>© <span data-year>${new Date().getFullYear()}</span> ${esc(f.rights)}</span><script>document.querySelectorAll("[data-year]").forEach((e) => { e.textContent = new Date().getFullYear(); });</script><a href="${LEGAL(t).privacy.path}">${esc(f.privacy)}</a><a href="${LEGAL(t).terms.path}">${esc(LEGAL(t).labels.terms)}</a><a href="mailto:kamil.hortik@gmail.com">${cs ? "Napiš nám" : "Napíš nám"}</a><a class="footer-lang" href="${t.other}" hreflang="${cs ? "sk" : "cs"}" lang="${cs ? "sk" : "cs"}">${cs ? "Slovensky" : "Česky"}</a></div>
+    <div class="footer-base"><span>© <span data-year>${new Date().getFullYear()}</span> ${esc(f.rights)}</span><script>for(const e of document.querySelectorAll("[data-year]"))e.textContent=new Date().getFullYear()</script><a href="${LEGAL(t).privacy.path}">${esc(f.privacy)}</a><a href="${LEGAL(t).terms.path}">${esc(LEGAL(t).labels.terms)}</a><a href="mailto:kamil.hortik@gmail.com">${cs ? "Napiš nám" : "Napíš nám"}</a><a class="footer-lang" href="${t.other}" hreflang="${cs ? "sk" : "cs"}" lang="${cs ? "sk" : "cs"}">${cs ? "Slovensky" : "Česky"}</a></div>
   </div>
 </footer>`;
 }
