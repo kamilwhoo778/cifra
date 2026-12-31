@@ -194,25 +194,8 @@ function nav(t) {
 
 function invoiceDoc(t) {
   const d = t.demo, cz = t.lang === "cs";
-  return `<div class="paper-stack"><div class="sheet-doc" role="img" aria-label="${attr(d.aria)}">
-        <div class="doc-head">
-          <strong>${esc(d.invoice)}</strong><span class="doc-no num">${esc(d.number)}</span>
-        </div>
-        <div class="bill-client"><div><small>${cz?'Odběratel':'Odberateľ'}</small>${esc(d.client)}</div><div><small>${esc(d.due)}</small>${esc(d.dueDate)}</div></div>
-        <div class="doc-line"><span>${esc(d.item)}</span><strong class="num">${esc(d.amount)}</strong></div>
-        <div class="doc-foot">
-          <div class="doc-meta"><span class="amount-label">${esc(d.total)}</span><strong class="doc-total num">${esc(d.amount)}</strong></div>
-          <div class="qr-wrap">
-            <div class="payment-art" aria-hidden="true">
-              ${qrSvg(cz ? 77 : 42, d.qr, "qr-glyph")}
-              <svg class="finder" viewBox="0 0 100 100"><path d="M18 3H9Q3 3 3 9V18 M82 3H91Q97 3 97 9V18 M3 82V91Q3 97 9 97H18 M97 82V91Q97 97 91 97H82"/></svg>
-              <i class="laser"></i>
-              <svg class="receipt" viewBox="0 0 100 100">
-                <path d="M17 51l22 21 44-48" stroke="#087a55" fill="none" stroke-width="6" stroke-linecap="round" stroke-linejoin="round" pathLength="1" stroke-dasharray="1"/>
-              </svg>
-            </div></div>
-        </div>
-      </div></div>`;
+  return `<div class="sheet-doc"><div class="doc-head"><strong>${esc(d.invoice)}</strong><span class="doc-no num">${esc(d.number)}</span></div><div class="bill-client"><div><small>${cz?'Odběratel':'Odberateľ'}</small>${esc(d.client)}</div><div><small>${esc(d.due)}</small>${esc(d.dueDate)}</div></div><div class="doc-line"><span>${esc(d.item)}</span><strong class="num">${esc(d.amount)}</strong></div><div class="doc-foot"><div class="doc-meta"><span class="amount-label">${esc(d.total)}</span><strong class="doc-total num">${esc(d.amount)}</strong></div><div class="qr-wrap"><div class="payment-art" aria-hidden="true">
+              ${qrSvg(cz ? 77 : 42, d.qr, "qr-glyph")}</div></div></div></div>`;
 }
 
 function hero(t) {
@@ -230,24 +213,15 @@ function hero(t) {
       </div>
       <p class="fine">${esc(p.closing.note)}</p>
     </div>
-    <figure class="demo">
-      <div class="mail">
-        <div class="mail-back" aria-hidden="true"></div>
-        ${invoiceDoc(t)}
-        <div class="mail-front" aria-hidden="true"><img class="wordmark" src="/assets/brand/nacas-logo.svg" alt=""><img class="stamp" src="/assets/brand/postage.svg" width="100" height="120" alt="">
-          <svg class="postmark" viewBox="0 0 188 90" fill="none" stroke="currentColor" stroke-width="2">
-            <circle cx="45" cy="45" r="41"/><circle cx="45" cy="45" r="36" stroke-width="1"/>
-            <path d="M8 32h74M8 57h74M91 32q22-10 45 0t48 0M91 43q22-10 45 0t48 0M91 54q22-10 45 0t48 0"/>
-            <g stroke="none" fill="currentColor" text-anchor="middle" font-weight="700">
-              <text x="45" y="26" font-size="12">NAČAS</text>
-              <text x="45" y="50" font-size="14">01.12.26</text>
-              <text x="45" y="71" font-size="11">${t.lang==='cs'?'CZ · SK':'SK · CZ'}</text>
-            </g>
-          </svg></div>
-      </div>
-    </figure>
+    <figure class="hero-art" aria-hidden="true">${envelope(t)}</figure>
   </div>
 </section></div>`;
+}
+
+/* One envelope for the still hero and the send scene; `inner` sits between the back and the front pocket. */
+function envelope(t, inner = "") {
+  const mark = inner ? '<use href="#postmark"/>' : `<g id="postmark" fill="none" stroke="currentColor" stroke-width="2"><circle cx="45" cy="45" r="41"/><circle cx="45" cy="45" r="36" stroke-width="1"/><path d="M8 32h74M8 57h74M91 32q22-10 45 0t48 0M91 43q22-10 45 0t48 0M91 54q22-10 45 0t48 0"/><g stroke="none" fill="currentColor" text-anchor="middle" font-weight="700"><text x="45" y="26" font-size="12">NAČAS</text><text x="45" y="50" font-size="14">01.12.26</text><text x="45" y="71" font-size="11">${t.lang==='cs'?'CZ · SK':'SK · CZ'}</text></g></g>`;
+  return `<div class="env"><div class="env-back"></div>${inner}<div class="env-front"><i class="wordmark"></i><i class="stamp"></i><svg class="postmark" viewBox="0 0 188 90">${mark}</svg></div><div class="env-flap"><i></i></div></div>`;
 }
 
 function walkthrough(t) {
@@ -293,6 +267,8 @@ function walkthrough(t) {
           <div class="task-actions"></div>
         </div>
         </div>
+        <div class="send" aria-hidden="true"><div class="send-shadow"></div>${envelope(t, `<div class="send-card demo">${invoiceDoc(t)}</div>`)}<p class="send-chip">${esc(t.demo.sent)}</p></div>
+
       </div>
     </div>
   </section>`;
