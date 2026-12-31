@@ -162,7 +162,7 @@ ${noindex ? '<meta name="robots" content="noindex">' : `<link rel="canonical" hr
 <link rel="preload" href="/assets/fonts/figtree-v1.woff2" as="font" type="font/woff2" crossorigin>
 <link rel="preload" href="/assets/fonts/inter-v1.woff2" as="font" type="font/woff2" crossorigin>
 <style>${css}</style>
-${canonical === SITE + t.path ? '<link rel="stylesheet" href="/assets/journey.css?v=8">' : ''}
+${canonical === SITE + t.path ? '<link rel="stylesheet" href="/assets/journey.css?v=9">' : ''}
 ${schema}
 </head>`;
 }

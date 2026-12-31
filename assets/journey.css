@@ -335,7 +335,12 @@
 @media (prefers-reduced-motion:no-preference){
  .challenge:not([hidden]){animation:sr-grow .32s var(--sr-ease) both;transform-origin:0 0}
 }
-@keyframes sr-grow{from{opacity:0;transform:scale(.94)}}
+@keyframes sr-grow{from{opacity:0;transform:scale(.94)}}/* The send scene's envelope flies off to the right: clip it here so a phone page never widens or zooms out. */
+.opening{overflow-x:clip}
+/* The rendered MacBook and the phone card draw their own lid: no flat black screen layer until the live screen fades in. */
+.notebook.is-3d .screen{background:transparent}
+@media (max-width:600px){.rolling:not(.no-editor) .screen{background:transparent}}
+
 /* Načas · produktová stránka v duchu Apple/Google.
    Veľké nadpisy, dlaždice so skutočnými prvkami rozhrania a jedna výzva na plochu.
    Farby iba z brand palety (BRAND.md). Pripája sa za journey.css do /assets/journey.css. */
