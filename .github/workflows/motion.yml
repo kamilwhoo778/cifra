@@ -34,6 +34,15 @@ jobs:
         run: node scripts/ui/motion-check.cjs
         env:
           CHROMIUM_PATH: /usr/bin/google-chrome
+      # The built landing pages, so a PC that skips local builds (low memory) can commit them as built here.
+      - name: Built landing pages
+        if: always()
+        run: mkdir -p built/sk built/assets && cp index.html built/ && cp sk/index.html built/sk/ && cp assets/journey.css built/assets/ && git status --porcelain > built/changes.txt
+      - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        if: always()
+        with:
+          name: built-landing
+          path: built/
       - name: Send scene screenshots (1440x900)
         if: always()
         uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2

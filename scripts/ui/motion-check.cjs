@@ -11,7 +11,9 @@
    Send scene (.send, after the three steps): scrolled to each key step down and back up, it checks that the invoice
    moves from the laptop screen into the envelope, the flap closes, the envelope leaves the viewport going down and
    comes back going up, and saves one 1440x900 screenshot per step (motion-shots/, uploaded by motion.yml).
-   With reduced motion the scene is the still final state: sealed envelope and the "sent" note. */
+   With reduced motion the scene is the still final state: sealed envelope and the "sent" note.
+   Opening: at scroll 0 the whole laptop is in view (1440x900 and a 390x844 phone), the hero has no envelope, the
+   lid is closed and part-opens a third of a screen down (shots: hero-rest, hero-mid-open, phone-rest). */
 const fs = require("node:fs");
 const { startServer, launch } = require("./harness.cjs");
 const SHOTS = process.env.MOTION_SHOTS || "motion-shots";
@@ -102,6 +104,61 @@ async function sendScene(page, label, lang, reduced) {
   }
 }
 
+// The page opens on the laptop: at scroll 0 the whole laptop is in view below the header, the hero has no
+// envelope and the lid is closed; it opens as you start to scroll. Shots: hero at rest and mid-open.
+function heroSnap() {
+  const n = document.querySelector(".notebook"), r = n.getBoundingClientRect(), nav = document.querySelector(".nav");
+  return { y: Math.round(scrollY), top: r.top, bottom: r.bottom, left: r.left, right: r.right, navBottom: nav ? nav.getBoundingClientRect().bottom : 0,
+    vw: innerWidth, vh: innerHeight, frame: Number(n.dataset.frame ?? -1), is3d: n.classList.contains("is-3d"),
+    lid: document.querySelector(".lid").style.transform, envInHero: !!document.querySelector(".hero .env,.hero-art"), h1: !!document.querySelector(".hero h1") };
+}
+function laptopInView(label, x) {
+  console.log(`${label}: laptop at y=${x.y} (${Math.round(x.left)},${Math.round(x.top)})-(${Math.round(x.right)},${Math.round(x.bottom)}) nav=${Math.round(x.navBottom)} vw=${x.vw} vh=${x.vh} frame=${x.frame}`);
+  if (x.top < x.navBottom - 1 || x.bottom > x.vh + 1 || x.left < -1 || x.right > x.vw + 1 || x.bottom - x.top < 40) fail(`${label}: laptop not fully in view at scroll 0`);
+  if (x.envInHero) fail(`${label}: envelope still in the hero`);
+  if (!x.h1) fail(`${label}: hero headline missing`);
+}
+async function heroCheck(page, label, lang, reduced) {
+  await page.waitForFunction(() => document.querySelector(".notebook.is-3d"), null, { timeout: 10000 }).catch(() => fail(`${label}: rendered laptop not loaded at the top`));
+  await page.evaluate(() => scrollTo(0, 0));
+  await page.waitForTimeout(reduced ? 300 : 1300);
+  const rest = await page.evaluate(heroSnap);
+  laptopInView(`${label} 1440x900`, rest);
+  if (reduced) return;
+  if (rest.frame !== 0) fail(`${label}: lid not closed at scroll 0 (frame ${rest.frame})`);
+  fs.mkdirSync(SHOTS, { recursive: true });
+  await page.screenshot({ path: `${SHOTS}/${lang}-hero-rest.png` });
+  await page.evaluate(() => scrollTo(0, Math.round(innerHeight * .31)));
+  await page.waitForTimeout(1300);
+  const mid = await page.evaluate(heroSnap);
+  console.log(`${label}: mid-open y=${mid.y} frame=${mid.frame}`);
+  if (!(mid.frame > 0 && mid.frame < 23)) fail(`${label}: lid not part-open at y=${mid.y} (frame ${mid.frame})`);
+  await page.screenshot({ path: `${SHOTS}/${lang}-hero-mid-open.png` });
+  await page.evaluate(() => scrollTo(0, 0));
+  await page.waitForTimeout(1300);
+  const back = await page.evaluate(heroSnap);
+  if (back.frame !== 0) fail(`${label}: lid did not close again at scroll 0 (frame ${back.frame})`);
+}
+async function phoneCheck(browser, base, path) {
+  const ctx = await browser.newContext({ viewport: { width: 390, height: 844 }, deviceScaleFactor: 1, isMobile: true, hasTouch: true });
+  await ctx.route(/^https?:\/\/(?!127\.0\.0\.1)/, r => r.abort());
+  const page = await ctx.newPage(), errors = [];
+  page.on("pageerror", e => errors.push("pageerror: " + e.message));
+  await page.goto(base + path, { waitUntil: "load" });
+  await page.waitForTimeout(1600);
+  const label = `${path} phone 390x844`, lang = path === "/" ? "cz" : path.replace(/\//g, "");
+  laptopInView(label, await page.evaluate(heroSnap));
+  fs.mkdirSync(SHOTS, { recursive: true });
+  await page.screenshot({ path: `${SHOTS}/${lang}-phone-rest.png` });
+  await page.evaluate(() => scrollTo(0, Math.round(innerHeight * .31)));
+  await page.waitForTimeout(1300);
+  const mid = await page.evaluate(() => document.querySelector(".lid").style.transform);
+  console.log(`${label}: lid at y=${Math.round(844 * .31)} ${mid}`);
+  await page.screenshot({ path: `${SHOTS}/${lang}-phone-mid-open.png` });
+  for (const e of errors) fail(`${label}: ${e}`);
+  await ctx.close();
+}
+
 async function run(browser, base, path, reduced) {
   const ctx = await browser.newContext({ viewport: { width: 1440, height: 900 }, deviceScaleFactor: 1, reducedMotion: reduced ? "reduce" : "no-preference" });
   if (!live) await ctx.route(/^https?:\/\/(?!127\.0\.0\.1)/, r => r.abort());
@@ -112,6 +169,7 @@ async function run(browser, base, path, reduced) {
   await page.goto(base + path, { waitUntil: "load" });
   await page.waitForTimeout(1600);
   const label = `${path} ${reduced ? "reduced" : "motion"}`;
+  if (!live) await heroCheck(page, label, path === "/" ? "cz" : path.replace(/\//g, ""), reduced);
   const first = await page.evaluate(snapshot);
   console.log(`${label}: html="${first.html}" toggle=${first.toggle} is3d=${first.is3d} frame=${first.frame} sr=${first.sr.length} height=${first.max}`);
   const stops = [];
@@ -168,6 +226,7 @@ async function run(browser, base, path, reduced) {
   const browser = await launch();
   try {
     for (const p of paths) for (const reduced of [false, true]) await run(browser, base, p, reduced);
+    if (!live) for (const p of paths) await phoneCheck(browser, base, p);
   } finally { await browser.close(); if (server) await server.close(); }
   console.log(problems.length ? `${problems.length} problem(s)` : "motion check passed");
   if (problems.length && !live) process.exit(1);
