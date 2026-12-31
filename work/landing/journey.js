@@ -353,9 +353,10 @@
    const vh=height
    const tops=srItems.map(it=>it.el.getBoundingClientRect().top)
    const centres=depth.map(d=>{const r=d.getBoundingClientRect();return r.bottom<0||r.top>vh?null:(r.top+r.height/2-vh/2)/vh})
+   const atEnd=scrollY>=document.documentElement.scrollHeight-vh-2
    srItems.forEach((it,i)=>{
      const on=it.el.classList.contains('sr-in')
-     if(!on&&tops[i]<vh*.88){it.el.classList.add('sr-in');if(it.live)it.el.classList.add('is-live')}
+     if(!on&&(tops[i]<vh*.88||atEnd&&tops[i]<vh)){it.el.classList.add('sr-in');if(it.live)it.el.classList.add('is-live')}
      else if(on&&tops[i]>vh){it.el.classList.remove('sr-in');if(it.live)it.el.classList.remove('is-live')}
    })
    depth.forEach((d,i)=>{if(centres[i]!==null)d.style.translate='0 '+(centres[i]*-22).toFixed(1)+'px'})

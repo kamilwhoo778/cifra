@@ -30,7 +30,7 @@ function snapshot() {
   }
   return {
     y: Math.round(scrollY), max: document.documentElement.scrollHeight - vh,
-    frame: n ? Number(n.dataset.frame ?? -1) : -1, is3d: !!(n && n.classList.contains("is-3d")),
+    frame: n ? Number(n.dataset.frame ?? -1) : -1, canvas: (() => { const c = n && n.querySelector(".mbp"); if (!c || c.width < 4) return ""; try { const d = c.getContext("2d").getImageData(0, 0, c.width, c.height).data; let a = 0; for (let k = 3; k < d.length; k += 4096) a += d[k]; return String(a); } catch (e) { return "err"; } })(), is3d: !!(n && n.classList.contains("is-3d")),
     lid: document.querySelector(".lid")?.style.transform || "", toggle: !!document.querySelector(".demo-toggle"),
     html: document.documentElement.className,
     sr: [...document.querySelectorAll("[data-sr]")].map(e => [e.dataset.sr, e.classList.contains("sr-in"), Math.round(e.getBoundingClientRect().top)]),
@@ -67,6 +67,7 @@ async function run(browser, base, path, reduced) {
   for (const e of errors) fail(`${label}: ${e}`);
   const frames = s => s.map(x => x.frame);
   console.log(`${label}: frames down ${frames(down).join(",")} | up ${frames(up).join(",")}`);
+  console.log(`${label}: canvas alpha down ${down.map(s => s.canvas).join(",")} | up ${up.map(s => s.canvas).join(",")}`);
   if (!reduced) {
     const fd = frames(down), fu = frames(up);
     if (!down.some(s => s.is3d)) fail(`${label}: rendered laptop never loaded`);
