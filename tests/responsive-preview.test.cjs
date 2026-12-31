@@ -21,7 +21,10 @@ test('both home pages ship the invoice journey without adding it to the QR tool'
     assert.doesNotMatch(html,/data-qr-demo|class="playback"/);
     assert.match(html,/<div class="send" aria-hidden="true">/);
     const heroPart = html.slice(html.indexOf('class="hero"'), html.indexOf('id="funkcie"'));
-    assert.match(heroPart,/class="hero-art" aria-hidden="true"><div class="env">/);
+    // The page opens on the laptop: no envelope in the hero, the hero copy shares the walkthrough grid.
+    assert.doesNotMatch(heroPart,/hero-art|class="env"/);
+    assert.ok(html.indexOf('class="wrap chapters"') > 0 && html.indexOf('class="wrap chapters"') < html.indexOf('class="hero"') && html.indexOf('class="hero"') < html.indexOf('class="notebook"'));
+    assert.equal((html.match(/class="env"/g)||[]).length,1);
     assert.doesNotMatch(heroPart,/sheet-doc/);
     assert.match(html,/visibilitychange/);
     assert.match(html,/class="payment-art"/);

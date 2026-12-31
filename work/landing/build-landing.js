@@ -162,7 +162,7 @@ ${noindex ? '<meta name="robots" content="noindex">' : `<link rel="canonical" hr
 <link rel="preload" href="/assets/fonts/figtree-v1.woff2" as="font" type="font/woff2" crossorigin>
 <link rel="preload" href="/assets/fonts/inter-v1.woff2" as="font" type="font/woff2" crossorigin>
 <style>${css}</style>
-${canonical === SITE + t.path ? '<link rel="stylesheet" href="/assets/journey.css?v=7">' : ''}
+${canonical === SITE + t.path ? '<link rel="stylesheet" href="/assets/journey.css?v=8">' : ''}
 ${schema}
 </head>`;
 }
@@ -201,8 +201,7 @@ function invoiceDoc(t) {
 function hero(t) {
   const h1 = esc(t.hero.h1).replace('Od práce', '<span class="opening-line">Od práce</span>').replace(/Načas\.$/, '<span class="stop">Načas.<svg aria-hidden="true" viewBox="0 0 272 20" fill="currentColor"><path d="M3 16C65 2 189-4 264 8Q275 11 267 12C174 7 76 10 5 19Q-1 19 3 16Z"/></svg></span>');
   const p = t.product;
-  return `<div class="opening"><section class="hero" aria-labelledby="hero-title">
-  <div class="wrap hero-grid">
+  return `<section class="hero" aria-labelledby="hero-title">
     <div class="hero-copy">
       <p class="eyebrow">${esc(t.heroKicker)}</p>
       <h1 id="hero-title">${h1}</h1>
@@ -213,14 +212,12 @@ function hero(t) {
       </div>
       <p class="fine">${esc(p.closing.note)}</p>
     </div>
-    <figure class="hero-art" aria-hidden="true">${envelope(t)}</figure>
-  </div>
-</section></div>`;
+</section>`;
 }
 
-/* One envelope for the still hero and the send scene; `inner` sits between the back and the front pocket. */
+/* The NAČAS envelope of the send scene; `inner` sits between the back and the front pocket. */
 function envelope(t, inner = "") {
-  const mark = inner ? '<use href="#postmark"/>' : `<g id="postmark" fill="none" stroke="currentColor" stroke-width="2"><circle cx="45" cy="45" r="41"/><circle cx="45" cy="45" r="36" stroke-width="1"/><path d="M8 32h74M8 57h74M91 32q22-10 45 0t48 0M91 43q22-10 45 0t48 0M91 54q22-10 45 0t48 0"/><g stroke="none" fill="currentColor" text-anchor="middle" font-weight="700"><text x="45" y="26" font-size="12">NAČAS</text><text x="45" y="50" font-size="14">01.12.26</text><text x="45" y="71" font-size="11">${t.lang==='cs'?'CZ · SK':'SK · CZ'}</text></g></g>`;
+  const mark = `<g fill="none" stroke="currentColor" stroke-width="2"><circle cx="45" cy="45" r="41"/><circle cx="45" cy="45" r="36" stroke-width="1"/><path d="M8 32h74M8 57h74M91 32q22-10 45 0t48 0M91 43q22-10 45 0t48 0M91 54q22-10 45 0t48 0"/><g stroke="none" fill="currentColor" text-anchor="middle" font-weight="700"><text x="45" y="26" font-size="12">NAČAS</text><text x="45" y="50" font-size="14">01.12.26</text><text x="45" y="71" font-size="11">${t.lang==='cs'?'CZ · SK':'SK · CZ'}</text></g></g>`;
   return `<div class="env"><div class="env-back"></div>${inner}<div class="env-front"><i class="wordmark"></i><i class="stamp"></i><svg class="postmark" viewBox="0 0 188 90">${mark}</svg></div><div class="env-flap"><i></i></div></div>`;
 }
 
@@ -236,9 +233,10 @@ function walkthrough(t) {
     ["Pridaj položku","Napíš, čo fakturuješ, a zadaj cenu. V náhľade hneď vidíš celkovú sumu a QR kód."],
     ["Pošli faktúru","Skontroluj náhľad, ulož faktúru a pošli ju klientovi e-mailom ako PDF."]
   ];
-  return `<section class="section walkthrough" id="funkcie" aria-labelledby="funkcie-title">
+  return `<div class="opening"><section class="section walkthrough" aria-labelledby="funkcie-title">
     <div class="wrap chapters">
-      <div class="chapter-title">
+      ${hero(t)}
+      <div class="chapter-title" id="funkcie">
         <h2 id="funkcie-title">${esc(t.features.h2)}</h2>
         <div class="anchors" role="group" aria-label="${esc(t.features.h2)}">
           ${chapters.map(([h],i)=>`<button type="button" data-chapter="${i}"><span class="step-index">0${i+1}</span><span class="step-title">${esc(h)}</span></button>`).join("")}
@@ -271,7 +269,7 @@ function walkthrough(t) {
 
       </div>
     </div>
-  </section>`;
+  </section></div>`;
 }
 
 function page(t) {
@@ -280,7 +278,6 @@ function page(t) {
 <body>
 ${nav(t)}
 <main id="obsah">
-${hero(t)}
 ${walkthrough(t)}
 ${highlights(t)}
 ${stats(t)}

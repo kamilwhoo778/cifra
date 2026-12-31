@@ -116,7 +116,7 @@
    root.classList.add('no-editor')
    measure()
  })
- let frame=0,span=1,height=1,origin=0
+ let frame=0,span=1,height=1,origin=0,lidFrom=0
  let previousTime=null,openness=-1,playhead=.18,target=.18
  let lastChapter=-1,scrubStart=0,scrubRange=1,pinned=false
  const scenes=[.225,.59,.886]
@@ -236,8 +236,9 @@
  }
  function chapter(y,dt){
    const distance=y-origin
-   // Opens while the laptop rises through the lower part of the viewport, so the lid move is seen.
-   const opening=clamp(1+(distance+height*.12)/(height*.62))
+   // Opens over .62 of a screen of scroll: while the laptop rises through the viewport, or from the very
+   // top when the page opens on it (closed at scroll 0, open as you start to scroll, closed again going up).
+   const opening=clamp((y-lidFrom)/(height*.62))
    const closing=clamp(1-(distance-span-.25*height)/(.52*height))
    const goal=motion.matches||task!==-1?1:opening*closing
    if(motion.matches||openness<0||distance<-.95*height||distance>span+.78*height){
@@ -303,8 +304,13 @@
    const extra=overlay?height:send.offsetHeight+60
    span=Math.max(0,pin.offsetHeight-height+150)
    pinned=getComputedStyle(sequence).position==='sticky'
-   scrubStart=pinned?origin-height*.1:origin-height*.55
-   scrubRange=pinned?Math.max(height*.6,pin.offsetHeight-height):Math.max(height*.9,(pin.offsetHeight-extra)*.8)
+   lidFrom=Math.max(0,origin-height*.74)
+   // The steps start .43 of a screen before the lid is fully open; the range ends where it did when the
+   // laptop came after the hero, so the page opening on the laptop only adds a lead-in (the pin is longer).
+   const base=pinned?origin-height*.1:origin-height*.55
+   scrubStart=Math.max(base,lidFrom+height*.19)
+   scrubRange=(pinned?Math.max(height*.6,pin.offsetHeight-height):Math.max(height*.9,(pin.offsetHeight-extra)*.8))-(scrubStart-base)
+   scrubRange=Math.max(height*.6,scrubRange)
    // Send scene geometry at rest (layout boxes, transforms ignored), and its scroll range: right after the editor
    // reaches the send dialog while the laptop is held (desktop), or while the block crosses the viewport (in flow).
    envRel={x:env.offsetLeft,y:env.offsetTop,w:env.offsetWidth,h:env.offsetHeight}
