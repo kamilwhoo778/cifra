@@ -26,7 +26,7 @@
  // In flow (phones, short screens) the invoice comes from just above the envelope instead.
  function sendPose(s){
    send.dataset.s=s.toFixed(3)
-   const enter=arrive(ramp(s,0,.16)),move=glide(ramp(s,.1,.44)),drop=arrive(ramp(s,.44,.58)),fold=glide(ramp(s,.58,.72))
+   const enter=arrive(ramp(s,.14,.3)),move=glide(ramp(s,.22,.46)),drop=arrive(ramp(s,.46,.58)),fold=glide(ramp(s,.58,.72))
    const fly=glide(ramp(s,.76,.96)),off=ramp(s,.76,.86),stamp=arrive(ramp(s,.7,.78)),sent=arrive(ramp(s,.88,1))
    const sr=send.getBoundingClientRect(),eh=envRel.h,cw=cardRel.w,ch=cardRel.h,lift=eh*.45*(1-enter),above=-ch*.62
    place(env,(innerWidth-sr.left-envRel.x+60)*fly,lift-(sr.top+envRel.y+eh+140)*fly*fly,-9*fly,1-.3*fly)
