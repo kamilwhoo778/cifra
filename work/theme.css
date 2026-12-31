@@ -1,24 +1,24 @@
 /* Follow system appearance without recolouring printable documents. */
-html[data-nc-theme=dark] body,html[data-nc-theme=dark] body :is(#app#app,#dialog#dialog,#auth#auth,.mobile-nav-sheet){
+html[data-nc-theme=dark] body,html[data-nc-theme=dark] body :is(#app#app,#dialog#dialog,.mobile-nav-sheet){
  --primary:var(--nc-ink);--secondary:var(--nc-dim);--tint:var(--nc-accent);--control:var(--nc-input);--separator:var(--nc-line);
  --ink:var(--nc-ink);--muted:var(--nc-dim);--panel:var(--nc-surface);--line:var(--nc-line);
  color:var(--nc-ink)!important;background-color:var(--nc-bg)!important
 }
-html[data-nc-theme=dark] body :is(#app#app,#dialog#dialog,#auth#auth) :is(.main,.topbar,.page,.cash-home,.dashboard-insights,.page-intro,.editor-body,.modal-body,.form-body,.panel-head,.detail-intro,.auth-screen){
+html[data-nc-theme=dark] body :is(#app#app,#dialog#dialog) :is(.main,.topbar,.page,.cash-home,.dashboard-insights,.page-intro,.editor-body,.modal-body,.form-body,.panel-head,.detail-intro,.auth-screen){
  background:var(--nc-bg)!important;color:var(--nc-ink)!important;border-color:var(--nc-line)!important
 }
-html[data-nc-theme=dark] body :is(#app#app,#dialog#dialog,#auth#auth) :is(.sidebar,.panel,.card,.auth-card,.modal,.dialog-card,.modal-head,.modal-foot,.editor-footer,.action-menu,.empty-state,.cash-list,.ios-group,.summary-card,.metric,.quick-list,.chart-card,.insight-card,.form-section,.invoice-row,.client-row,.item-row,table,tbody,tr,th,td):not(.invoice-paper *,.nc *){
+html[data-nc-theme=dark] body :is(#app#app,#dialog#dialog) :is(.sidebar,.panel,.card,.auth-card,.modal,.dialog-card,.modal-head,.modal-foot,.editor-footer,.action-menu,.empty-state,.cash-list,.ios-group,.summary-card,.metric,.quick-list,.chart-card,.insight-card,.form-section,.invoice-row,.client-row,.item-row,table,tbody,tr,th,td):not(.invoice-paper *,.nc *){
  background:var(--nc-surface)!important;color:var(--nc-ink)!important;border-color:var(--nc-line)!important;box-shadow:none!important
 }
-html[data-nc-theme=dark] body :is(#app#app,#dialog#dialog,#auth#auth) :is(h1,h2,h3,h4,label,b,strong,legend,.cash-balance,.cash-value,.row-title,.amount,.client-name,.action-item,.nav-item,.field):not(.invoice-paper *,.nc *,.primary *,.btn-primary *){
+html[data-nc-theme=dark] body :is(#app#app,#dialog#dialog) :is(h1,h2,h3,h4,label,b,strong,legend,.cash-balance,.cash-value,.row-title,.amount,.client-name,.action-item,.nav-item,.field):not(.invoice-paper *,.nc *,.primary *,.btn-primary *){
  color:var(--nc-ink)!important;border-color:var(--nc-line)!important
 }
-html[data-nc-theme=dark] body :is(#app#app,#dialog#dialog,#auth#auth) :is(small,.muted,.sub,.hint,.eyebrow,.row-meta,.page-intro p,.empty-state p):not(.invoice-paper *,.nc *){color:var(--nc-dim)!important}
-html[data-nc-theme=dark] body :is(#app#app,#dialog#dialog,#auth#auth) :is(input,textarea,select,.secondary,.btn-secondary,.btn.ghost,.segmented,.filters,.tab-switch,.cash-actions button>span):not(.nc *,.invoice-paper *){
+html[data-nc-theme=dark] body :is(#app#app,#dialog#dialog) :is(small,.muted,.sub,.hint,.eyebrow,.row-meta,.page-intro p,.empty-state p):not(.invoice-paper *,.nc *){color:var(--nc-dim)!important}
+html[data-nc-theme=dark] body :is(#app#app,#dialog#dialog) :is(input,textarea,select,.secondary,.btn-secondary,.btn.ghost,.segmented,.filters,.tab-switch,.cash-actions button>span):not(.nc *,.invoice-paper *){
  color:var(--nc-ink)!important;border-color:var(--nc-line)!important;background:var(--nc-input)!important
 }
-html[data-nc-theme=dark] body :is(#app#app,#dialog#dialog,#auth#auth) :is(.segmented,.tab-switch,.filters) button{color:var(--nc-dim)!important}
-html[data-nc-theme=dark] body :is(#app#app,#dialog#dialog,#auth#auth) :is(.segmented,.tab-switch,.filters) :is(button.active,button[aria-selected=true]){color:var(--nc-ink)!important;background:var(--nc-surface)!important}
+html[data-nc-theme=dark] body :is(#app#app,#dialog#dialog) :is(.segmented,.tab-switch,.filters) button{color:var(--nc-dim)!important}
+html[data-nc-theme=dark] body :is(#app#app,#dialog#dialog) :is(.segmented,.tab-switch,.filters) :is(button.active,button[aria-selected=true]){color:var(--nc-ink)!important;background:var(--nc-surface)!important}
 html[data-nc-theme=dark] body #app#app :is(.cash-actions button,.action-item){color:var(--nc-ink)!important;background:transparent!important}
 html[data-nc-theme=dark] body #app#app :is(.topbar-logo,.sidebar img.logo){filter:brightness(0) invert(1)}
 html body :is(#app,#dialog) .invoice-paper{color-scheme:light;--primary:#141720;--secondary:#545867;--ink:#141720;--muted:#545867;--line:#e4e6eb;color:#141720!important;background:white!important}
@@ -41,7 +41,7 @@ html body #app .table-tools [data-nc=invoiceFilter][aria-pressed=true]{color:whi
 html body #app .mobile-nav-sheet [data-nc]{display:flex;align-items:center;gap:12px}
 html body #app .mobile-nav-sheet [data-nc] svg{color:var(--nc-accent)}
 @media(max-width:900px){html body #app#app .sidebar{overflow:visible!important}}
-html[data-nc-theme=dark] body :is(#app#app,#dialog#dialog,#auth#auth) :is(.cash-recent,.cash-zero,.cash-sheet,.phone-signout,.phone-group,.phone-row,.pro-summary,.finance-summary,.line-row,.dialog,.dialog-head,.dialog-foot,.settings-form,.settings-actions,.mobile-nav-sheet,.notification-menu,.profile-menu,.export-pop,.cash-groups,.detail-side,.data-card,#recurringPanel){
+html[data-nc-theme=dark] body :is(#app#app,#dialog#dialog) :is(.cash-recent,.cash-zero,.cash-sheet,.phone-signout,.phone-group,.phone-row,.pro-summary,.finance-summary,.line-row,.dialog,.dialog-head,.dialog-foot,.settings-form,.settings-actions,.mobile-nav-sheet,.notification-menu,.profile-menu,.export-pop,.cash-groups,.detail-side,.data-card,#recurringPanel){
  color:var(--nc-ink)!important;background:var(--nc-surface)!important;border-color:var(--nc-line)!important
 }
 html[data-nc-theme=dark] body #app#app :is(.cash-entry+.cash-entry,.phone-row+.phone-row,.pro-summary>*,.client-track,.insight-actions,.insight-body,.finance-summary>*){border-color:var(--nc-line)!important}
@@ -57,7 +57,7 @@ html[data-nc-theme=dark] body #app#app :is(.topbar [data-notification],.topbar-s
  color:var(--nc-ink)!important;background:var(--nc-input)!important;border-color:var(--nc-line)!important
 }
 html[data-nc-theme=dark] body #app#app :is(.settings-nav,.status-filter,.phone-lang) button:is([aria-selected=true],[aria-pressed=true],.active){background:#494e59!important;color:white!important}
-html[data-nc-theme=dark] body #app#app .brand-logo,html[data-nc-theme=dark] body #auth#auth .brand-logo{filter:brightness(0) invert(1)}
+html[data-nc-theme=dark] body #app#app .brand-logo{filter:brightness(0) invert(1)}
 html[data-nc-theme=dark]:not(.nc-open) body #app#app .sidebar [data-nav].active{background:var(--nc-hit)!important;color:var(--nc-accent)!important}
 html[data-nc-theme=dark] body #app#app :is(.detail-actions,.table-tools,.data-card,.client-row,.item-row) .btn-light{color:var(--nc-accent)!important;background:var(--nc-input)!important}
 html[data-nc-theme=dark] body #app#app .status{color:var(--nc-accent)!important;background:var(--nc-hit)!important}
@@ -68,7 +68,7 @@ html[data-nc-theme=dark] body #dialog#dialog :is(.dialog-head h2,.line-row label
 html[data-nc-theme=dark] body #dialog#dialog :is(.dialog-head button,.dialog-foot .phone-preview,.text-button,.btn-light){background:transparent!important;color:var(--nc-accent)!important}
 html[data-nc-theme=dark] body #dialog#dialog :is(.dialog-head,.dialog-foot,.line-row){background:var(--nc-surface)!important}
 html[data-nc-theme=dark] body #dialog#dialog.open{background-color:#0006!important}
-html[data-nc-theme=dark] body :is(#app#app,#dialog#dialog,#auth#auth) :is(input,textarea)::placeholder{color:var(--nc-dim)!important}
+html[data-nc-theme=dark] body :is(#app#app,#dialog#dialog) :is(input,textarea)::placeholder{color:var(--nc-dim)!important}
 html[data-nc-theme=dark] body :is(.cmdk,.cmdk-panel,.cmdk-list,.cmdk-input,.cash-search-header,.cmdk-item){color:var(--nc-ink)!important;background-color:var(--nc-surface)!important;border-color:var(--nc-line)!important}
 
 html body #app #ncDesk .nc-trend{position:absolute;width:100%;height:calc(100% - 24px);top:0;left:0;pointer-events:none;z-index:1;overflow:visible}
@@ -87,11 +87,17 @@ html[data-nc-theme=dark] body #app#app :is(.pro-summary .pro-sub span,.chart-val
 html[data-nc-theme=dark] body #app#app :is(.cash-recent header button,.cash-actions button,.cash-entry .quick-pay,.cash-recent .cash-all,.export-toggle .ui-icon){color:var(--nc-accent)!important}
 html[data-nc-theme=dark] body #app#app .cash-recent .quick-pay{color:#067558!important}
 
-/* Sign-in inside the landing language (header, paper, Figtree/Inter, postcard art). Light and dark follow
-   data-nc-theme (system by default). Layout and colour only: ids, fields and handlers are unchanged. */
+/* Sign-in inside the landing language (header, paper, Figtree/Inter, postcard art). Always light, like the
+   landing, whatever data-nc-theme says: the dark app rules above leave #auth out, and the block below puts back
+   the light tokens #auth would otherwise inherit from a dark body. Layout and colour only: ids, fields and handlers are unchanged. */
 html body #auth#auth{--au-bg:#f6f5f1;--au-surface:#fff;--au-ink:#172033;--au-ink-2:#344054;--au-muted:#5d6779;--au-rule:#d8dee8;--au-field:#fff;--au-link:#2d50c8;--au-tab:#ecebe6;
- display:flex!important;flex-direction:column;align-items:stretch;justify-content:flex-start;min-height:100svh;padding:0!important;margin:0!important;width:100%!important;max-width:none!important;box-sizing:border-box;background:var(--au-bg)!important;color:var(--au-ink)}
-html[data-nc-theme=dark] body #auth#auth{--au-bg:#101218;--au-surface:#191c24;--au-ink:#f2f4f8;--au-ink-2:#d5d9e2;--au-muted:#a9b0be;--au-rule:#2e333f;--au-field:#11141b;--au-link:#9db4ff;--au-tab:#242833}
+ color-scheme:light;display:flex!important;flex-direction:column;align-items:stretch;justify-content:flex-start;min-height:100svh;padding:0!important;margin:0!important;width:100%!important;max-width:none!important;box-sizing:border-box;background:var(--au-bg)!important;color:var(--au-ink)}
+html[data-nc-theme=dark] body #auth#auth{--nc-bg:#f3f4f8;--nc-surface:#fff;--nc-input:#eff1f5;--nc-ink:#141722;--nc-dim:#626776;--nc-line:#e4e6ed;--nc-accent:#155bd6;--nc-green:#087659;--nc-red:#ba3639;--nc-hit:#e7efff;--nc-primary:#155ade;
+ --native-glass:rgba(246,247,250,.72);--primary:initial;--secondary:initial;--tint:initial;--control:initial;--separator:initial;--panel:initial;
+ --ink:var(--color-ink,#172033);--muted:var(--color-muted,#5b6478);--line:var(--color-rule,#e4e8ef)}
+/* While the sign-in shows, the page behind it (overscroll, scrollbars) is light too. */
+html[data-nc-theme=dark]:has(body #auth:not(.hidden)){color-scheme:light}
+html[data-nc-theme=dark]:has(body #auth:not(.hidden)) body{background-color:#f6f5f1!important}
 html body #auth#auth.hidden{display:none!important}
 html body #auth#auth .auth-nav{border-bottom:1px solid var(--au-rule);background:var(--au-bg)}
 html body #auth#auth .auth-nav-inner{width:min(calc(100% - 2rem),1220px);margin-inline:auto;min-height:80px;display:flex;align-items:center;justify-content:space-between;gap:16px}
@@ -101,7 +107,6 @@ html body #auth#auth .auth-locale button{color:var(--au-muted)!important;backgro
 html body #auth#auth .auth-locale button.active{color:var(--au-ink)!important;background:var(--au-surface)!important;box-shadow:0 1px 2px rgb(16 24 40 / 14%)!important}
 html body #auth#auth .auth-stage{flex:1;width:min(calc(100% - 2rem),1220px);margin-inline:auto;display:grid;grid-template-columns:minmax(0,440px) minmax(0,1fr);align-items:center;gap:clamp(32px,7vw,112px);padding-block:clamp(32px,7vh,88px)}
 html body #auth#auth .auth-card{position:relative;width:100%;max-width:440px!important;margin:0!important;padding:36px!important;background:var(--au-surface)!important;border:1px solid var(--au-rule)!important;border-radius:16px!important;box-shadow:0 1px 2px rgb(16 24 40 / 5%),0 24px 48px -32px rgb(23 32 51 / 28%)!important;color:var(--au-ink)!important}
-html[data-nc-theme=dark] body #auth#auth .auth-card{box-shadow:none!important}
 html.native-mac body #auth#auth .auth-card{border-radius:12px!important}
 html body #auth#auth .auth-card h1{color:var(--au-ink)!important;margin-top:0}
 html body #auth#auth #authDescription{color:var(--au-muted)!important}
@@ -114,20 +119,15 @@ html body #auth#auth .auth-tabs button.active{color:var(--au-ink)!important;back
 html body #auth#auth .btn-primary{background:#3157d5!important;color:#fff!important}
 html body #auth#auth .btn-primary:hover{background:#2747b8!important}
 html body #auth#auth .btn-google{background:var(--au-surface)!important;color:var(--au-ink)!important;border:1px solid var(--au-rule)!important}
-html[data-nc-theme=dark] body #auth#auth .btn-google{background:#232733!important}
 html body #auth#auth :is(.auth-reset,.auth-back,#forgotPassword){color:var(--au-link)!important;background:none!important}
 html body #auth#auth :is(.auth-divider,.auth-divider span){color:var(--au-muted)!important}
 html body #auth#auth .auth-divider:before,html body #auth#auth .auth-divider:after{background:var(--au-rule)!important;border-color:var(--au-rule)!important}
 html body #auth#auth .reveal-password{color:var(--au-muted)!important}
 html body #auth#auth #authMessage{color:#b42318}
-html[data-nc-theme=dark] body #auth#auth #authMessage{color:#ff9b93}
 html body #auth#auth #authMessage[data-success=true]{color:#067647}
-html[data-nc-theme=dark] body #auth#auth #authMessage[data-success=true]{color:#6ce0b4}
-html[data-nc-theme=dark] body #auth#auth .auth-nav .brand-logo{filter:brightness(0) invert(1)}
 html body #auth#auth .auth-art{position:relative;margin:0;justify-self:center;width:min(100%,600px);aspect-ratio:300/190}
 html body #auth#auth .auth-art-card{position:absolute;left:0;top:8%;width:86%;height:auto;rotate:-4deg;filter:drop-shadow(0 30px 40px rgb(23 32 51 / 16%))}
 html body #auth#auth .auth-art-stamp{position:absolute;right:2%;top:0;width:24%;height:auto;rotate:7deg;filter:drop-shadow(0 10px 14px rgb(23 32 51 / 14%))}
-html[data-nc-theme=dark] body #auth#auth :is(.auth-art-card,.auth-art-stamp){filter:none}
 /* Motion (M3 emphasized decelerate): the panel rises from where the landing's sign-in button sits; the art settles after it. */
 @media (prefers-reduced-motion:no-preference){
  html body #auth#auth:not(.hidden) .auth-card{animation:au-panel .5s cubic-bezier(.05,.7,.1,1) both!important;transform-origin:50% 0}

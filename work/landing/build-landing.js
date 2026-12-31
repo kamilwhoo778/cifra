@@ -513,7 +513,7 @@ ${nav(t)}
   </div>
 </section>
 <div class="wrap legal-body">
-  <div class="prose">${c.sections.map(([h, ps]) => `<section class="law"><h2>${esc(h)}</h2>${ps.filter(Boolean).map((x) => `<p>${esc(x)}</p>`).join("")}</section>`).join("")}
+  <div class="prose">${c.updated ? `<p class="source">${esc(c.updated)}</p>` : ""}${c.sections.map(([h, ps]) => `<section class="law"><h2>${esc(h)}</h2>${ps.filter(Boolean).map((x) => Array.isArray(x) ? `<ol>${x.map((li) => `<li><span>${esc(li)}</span></li>`).join("")}</ol>` : `<p>${esc(x)}</p>`).join("")}</section>`).join("")}
     <section class="law"><h2>Kontakt</h2><p>${esc(L.labels.contact)} <a href="mailto:kamil.hortik@gmail.com">kamil.hortik@gmail.com</a>.</p></section>
     <p class="note">${esc(L.labels.related)}: <a href="${L[otherKind].path}">${esc(L.labels[otherKind])}</a></p>
   </div>
