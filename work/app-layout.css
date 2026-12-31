@@ -54,3 +54,21 @@
 @media (hover:hover) and (pointer:fine){
   html body #app :is(.sidebar :is(.side-nav button,.nc-nav .nc-btn):not(.active):not([aria-current=page]),.invoice-table tbody tr,[data-pro-filter]):hover{background-image:var(--m-layer-hover)!important}
 }
+
+/* ---------- Invoice detail: one meta line ---------- */
+/* The status chip in the meta line had padding but no fill, so it looked 10 px indented from the title. */
+html body #app .page .detail-title p{display:flex!important;flex-wrap:wrap;align-items:center;gap:var(--s-1) var(--s-3)!important}
+html body #app .page .detail-title p .status{margin:0!important;padding:2px var(--s-2)!important;border-radius:6px!important;font-size:12px!important;line-height:1.4!important}
+html body #app .page .detail-title p .status-waiting{background-color:color-mix(in srgb,currentColor 10%,transparent)!important}
+
+/* ---------- Clients: one accent per screen ---------- */
+/* "Pridať klienta" is the screen's primary action; each row's "Nová faktúra" becomes a bordered button with accent text,
+   so three blue fills no longer compete with it. Same button, same action. */
+html body #app .page .client-row-actions .btn-primary{background-color:var(--nc-surface,#fff)!important;color:var(--color-accent,#3157d5)!important;
+  border:1px solid var(--color-rule,#d8dee8)!important}
+html[data-nc-theme=dark] body #app .page .client-row-actions .btn-primary{border-color:var(--nc-line,#34383f)!important;color:var(--nc-accent,#7c9cff)!important}
+@media (min-width:60rem){
+  /* Client search: the same toolbar-size field as the invoice list. */
+  html body #app .page .record-tools .record-search{min-height:36px!important;height:36px!important;font-size:14px!important;border-radius:var(--r-control)!important}
+  html.native-mac body #app .page .record-tools .record-search{min-height:32px!important;height:32px!important;font-size:13px!important}
+}
