@@ -1,0 +1,81 @@
+/* Načas · app tokens and motion (Apple calm, Linear speed, Material 3 patterns).
+   Loaded last, after work/native.css. Look and motion only: no rule here changes what a control does.
+   Every value below comes from these tokens; work/app-motion.js mirrors the motion ones.
+   Motion animates transform and opacity only. State layers and chips change colour instantly or in 150 ms. */
+
+:root{
+  /* Spacing: 4 px grid. */
+  --s-1:4px;--s-2:8px;--s-3:12px;--s-4:16px;--s-5:20px;--s-6:24px;--s-8:32px;--s-10:40px;
+  /* Radii: control, surface, sheet. */
+  --r-control:8px;--r-surface:12px;--r-sheet:14px;
+  /* Durations (Material 3 short / medium; Linear keeps everyday feedback at 150-200 ms). */
+  --m-short:150ms;--m-short2:200ms;--m-medium:250ms;--m-long:300ms;
+  /* Easings (Material 3): standard for small changes, emphasized decelerate for arrivals, accelerate for exits. */
+  --m-standard:cubic-bezier(.2,0,0,1);
+  --m-decel:cubic-bezier(.05,.7,.1,1);
+  --m-accel:cubic-bezier(.3,0,.8,.15);
+  /* State layers (Material 3): a tint of the control's own text colour. */
+  --m-hover:8%;--m-press:12%;
+  --m-layer-hover:linear-gradient(color-mix(in srgb,currentColor var(--m-hover),transparent) 0 0);
+  --m-layer-press:linear-gradient(color-mix(in srgb,currentColor var(--m-press),transparent) 0 0);
+}
+
+/* ---------- State layers: hover, press, focus ---------- */
+/* Purpose: every control answers the pointer the same way, on every platform.
+   The layer sits on top of the control's own background, so base colours stay as they are. */
+@media (hover:hover) and (pointer:fine){
+  html body :is(#app,#dialog) :is(.btn,.text-button,.table-link,.topbar-search,.settings-nav [role=tab],[data-filter],.action-menu :is(button,a),.cmdk button):not(:disabled):hover{background-image:var(--m-layer-hover)!important}
+}
+html body :is(#app,#dialog) :is(.btn,.text-button,.table-link,.topbar-search,.settings-nav [role=tab],[data-filter],.action-menu :is(button,a),.cmdk button):not(:disabled):active{background-image:var(--m-layer-press)!important}
+/* Press is a layer, never a shrink (Apple and Material agree). */
+html body :is(#app,#dialog) .btn:active{scale:none!important}
+/* Windows and other platforms: rows and sidebar items get the same layer. Mac lists and the Mac sidebar stay without hover, as on macOS. */
+@media (hover:hover) and (pointer:fine){
+  html:not(.native-mac) body #app :is(.side-nav button:not(.active),.invoice-table tbody tr):hover{background-image:var(--m-layer-hover)!important}
+}
+/* Focus: one ring for keyboard users on every platform (the Mac/iOS ring lives in native.css). */
+html:not(.native-mac):not(.native-ios) body :is(#app,#dialog) :focus-visible{outline:2px solid var(--color-accent,#3157d5)!important;outline-offset:2px!important}
+
+/* Everyday feedback timing: 150 ms, standard easing. */
+html body :is(#app,#dialog) :is(.btn,.text-button,.side-nav button,.settings-nav [role=tab],[data-filter],.status){transition-duration:var(--m-short)!important;transition-timing-function:var(--m-standard)!important}
+
+/* Keyboard first: the primary "new invoice" button shows its shortcut (N, handled in work/app-ux.js) on a keyboard device. */
+@media (hover:hover) and (pointer:fine) and (min-width:60rem){
+  html body #app :is(#newInvoice,.page-actions [data-create=invoice])::after{
+    content:"N";display:inline-grid;place-items:center;min-width:18px;height:18px;margin-left:var(--s-2);padding:0 var(--s-1);
+    border-radius:4px;font-size:11px;font-weight:600;line-height:1;color:currentColor;opacity:.72;
+    box-shadow:inset 0 0 0 1px color-mix(in srgb,currentColor 40%,transparent)}
+}
+
+/* ---------- Container transform surface (work/app-motion.js) ---------- */
+.nc-morph{position:fixed;z-index:30;pointer-events:none;transform-origin:0 0;will-change:transform,opacity;
+  background:var(--nc-surface,#fff);border:1px solid var(--color-rule,#d8dee8);border-radius:var(--r-surface)}
+html[data-nc-theme=dark] .nc-morph{background:var(--nc-surface,#1e2025);border-color:var(--nc-line,#34383f)}
+/* The iPhone push travels sideways; the window must not grow a horizontal scrollbar while it does. */
+html body #app .main{overflow-x:clip}
+
+/* ---------- Menus, sheets, toasts, command menu ---------- */
+@media (prefers-reduced-motion:no-preference){
+  /* Menus grow from their button (A5). Mac and iOS have this in native.css; here for Windows and the rest. */
+  html:not(.native-mac):not(.native-ios) :is(#app,#dialog,body) :is(.action-menu,.notification-menu,[data-notification-menu]){transform-origin:top right;animation:nc-m-menu var(--m-short) var(--m-decel) both!important}
+  /* Command menu (Ctrl+K / ⌘K): drops in 4 px, fast. */
+  html body .cmdk:not([hidden]) > *{animation:nc-m-drop var(--m-short2) var(--m-decel) both}
+  /* Sheets and dialogs on Windows and the rest: fade and settle from 98 %, like the Mac sheet. */
+  html:not(.native-mac):not(.native-ios) body #dialog.open .dialog,html:not(.native-mac):not(.native-ios) body dialog.nc-window[open] .nc-form{animation:nc-m-sheet var(--m-medium) var(--m-decel) both!important}
+  /* The window behind dims in step with the sheet. */
+  html body #dialog.open{animation:nc-m-fade var(--m-short) linear both}
+  /* Chart bars grow once per year change (A11) and the skeleton waits 300 ms (A12), as on Mac and iOS (native.css). */
+  html:not(.native-mac):not(.native-ios) body #app .page .nc-bars i{animation:nc-rise var(--m-long) var(--m-decel)!important}
+  html:not(.native-mac):not(.native-ios) body #app .mobile-skeleton{animation:nc-m-fade var(--m-short2) var(--m-standard) .3s backwards!important}
+  /* Undo toast: arrives with emphasis, colour-free. */
+  html body .undo-toast{transition:opacity var(--m-short) var(--m-standard),transform var(--m-medium) var(--m-decel)!important}
+}
+@media (prefers-reduced-motion:reduce){
+  html body :is(#dialog.open .dialog,dialog.nc-window[open] .nc-form,.cmdk:not([hidden]) > *,.action-menu,.notification-menu,[data-notification-menu]){animation:nc-m-fade .12s linear both!important}
+  html body #dialog.open{animation:none!important}
+  html body .undo-toast{transition:opacity .12s linear!important}
+}
+@keyframes nc-m-menu{from{opacity:0;transform:scale(.96)}}
+@keyframes nc-m-drop{from{opacity:0;transform:translateY(-4px)}}
+@keyframes nc-m-sheet{from{opacity:0;transform:scale(.98)}}
+@keyframes nc-m-fade{from{opacity:0}}

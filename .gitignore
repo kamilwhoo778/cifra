@@ -32,6 +32,9 @@ work/*
 !work/books.js
 !work/desk.css
 !work/theme.css
+!work/native.css
+!work/app-motion.css
+!work/app-motion.js
 *.log
 node_modules/
 .env
