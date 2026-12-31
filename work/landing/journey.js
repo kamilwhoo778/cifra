@@ -43,6 +43,7 @@
  const all=s=>Array.from(document.querySelectorAll(s))
  const hero=el('.hero'),sequence=el('.walkthrough'),pin=el('.chapters')
  const laptop=el('.notebook'),lid=el('.lid'),hinge=el('.hinge'),keyboard=el('.keyboard')
+ const mbp={ready:false,frames:[],shown:-1,canvas:laptop.querySelector('.mbp')}
  const captions=all('.instructions li'),links=all('[data-chapter]'),screen=el('.workspace-demo')
  const reveals=all('.highlights .headline,.tile,.stat-row>div,.free-tools .headline,.tool,#otazky .split>div,.closing .wrap>*,.footer-grid>*')
  // Each row follows the narrowing aluminium deck, including the staggered
@@ -192,6 +193,15 @@
      screen.style.opacity=clamp((open-.2)/.5)
      return
    }
+   if(mbp.ready){
+     // Rendered MacBook: one frame per lid angle; the live screen switches on once the lid is fully open,
+     // where the rendered display is an exact rectangle under it.
+     const i=Math.round(open*(mbp.frames.length-1))
+     if(i!==mbp.shown&&mbp.frames[i]){mbp.ctx.clearRect(0,0,mbp.canvas.width,mbp.canvas.height);mbp.ctx.drawImage(mbp.frames[i],0,0,mbp.canvas.width,mbp.canvas.height);mbp.shown=i}
+     laptop.style.transform='scale('+(1-.06*closed)+')'
+     screen.style.opacity=i===mbp.frames.length-1?1:0
+     return
+   }
    // Perspective origin is the hinge. Project the base towards the viewer
    // and pivot the two sides of the very same lid around its back edge.
    const depth=.65*Math.sin(tilt)/(1-.65*Math.cos(tilt)/5)
@@ -317,6 +327,34 @@
  document.fonts.ready.then(measure)
  if('ResizeObserver' in window){const layout=new ResizeObserver(measure);layout.observe(hero);layout.observe(pin)}
  measure()
+ // Rendered MacBook (assets/3d): desktop only, fetched when the walkthrough is near. The CSS laptop stays
+ // until every frame is decoded, so a slow or failed load never shows a half-built laptop.
+ let near3d=false
+ function load3d(){
+   if(mbp.loading||mbp.ready||phone.matches)return
+   mbp.loading=true
+   fetch('/assets/3d/macbook.json').then(r=>r.ok?r.json():Promise.reject(r.status)).then(m=>{
+     const last=m.frames-1,ids=motion.matches?[last]:Array.from({length:m.frames},(_,i)=>i)
+     return Promise.all(ids.map(i=>{const im=new Image();im.decoding='async';im.src='/assets/3d/'+m.path.replace('###',String(i).padStart(3,'0'));return im.decode().then(()=>[i,im])})).then(list=>{
+       const frames=new Array(m.frames).fill(null)
+       list.forEach(([i,im])=>{frames[i]=im})
+       for(let i=0;i<m.frames;i++)if(!frames[i])frames[i]=frames[last]
+       mbp.canvas.width=m.width;mbp.canvas.height=m.height
+       mbp.ctx=mbp.canvas.getContext('2d');mbp.frames=frames;mbp.shown=-1
+       const s=m.screen
+       Object.assign(hinge.style,{left:s.x*100+'%',top:s.y*100+'%',width:s.w*100+'%',height:s.h*100+'%',transform:''})
+       lid.style.transform='';keyboard.style.transform=''
+       laptop.style.setProperty('--mbp-aspect',m.width+'/'+m.height)
+       laptop.classList.remove('back-facing');laptop.classList.add('is-3d')
+       mbp.ready=true;lastPose=-1;measure()
+     })
+   }).catch(()=>{mbp.loading=false})
+ }
+ if(mbp.canvas&&'IntersectionObserver' in window){
+   const watch=new IntersectionObserver(entries=>{if(entries.some(e=>e.isIntersecting)){watch.disconnect();near3d=true;load3d()}},{rootMargin:'120% 0px'})
+   watch.observe(sequence)
+   phone.addEventListener('change',()=>{if(near3d)load3d();lastPose=-1;queue()})
+ }
  // Feature illustrations play their one product beat when they come into view.
  if(!motion.matches&&'IntersectionObserver' in window){
    root.classList.add('m-on')

@@ -272,7 +272,7 @@ function walkthrough(t) {
       </div>
       <div class="sequence">
         <div class="pin" aria-hidden="true" inert>
-          <div class="notebook">
+          <div class="notebook"><canvas class="mbp" width="2" height="2"></canvas>
             <div class="keyboard"><svg viewBox="0 0 1140 205" preserveAspectRatio="none" aria-hidden="true"><rect x="406" y="126" width="328" height="70" rx="9" fill="#cfd0d6" stroke="#9698a0" stroke-width="2"/></svg></div>
             <div class="hinge">
               <div class="lid"><div class="cover">${logo}</div><div class="screen">
