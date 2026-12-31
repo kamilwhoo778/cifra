@@ -18,18 +18,16 @@ html body #app .side-nav button{border-radius:var(--radius-control)!important}
 @media (hover:hover) and (prefers-reduced-motion:no-preference){
   #app :is(.side-nav button,tbody tr){transition:background-color .18s ease,color .18s ease}
   #app .side-nav button:not(.active):hover{background-color:#7896dd18!important}
-  #app .metric{transition:translate .32s cubic-bezier(.16,1,.3,1)}
-  #app .metric:hover{translate:0 -3px}
 }
 
 /* Invoice workspace */
 #dialog .invoice-preview {
-  background:radial-gradient(ellipse at 70% 0%,#e0ebff,transparent 58%),#f1f4fa;
+  background:#f1f4fa;
   overscroll-behavior:contain;
   scrollbar-width:thin;
 }
 #dialog .invoice-preview-label {display:flex;align-items:center;gap:8px;color:#425475}
-#dialog .invoice-preview-label:before {content:"";width:7px;height:7px;background:#128960;border-radius:50%;box-shadow:0 0 0 4px #12896014}
+#dialog .invoice-preview-label:before {content:"";width:7px;height:7px;background:#128960;border-radius:50%}
 #dialog .invoice-preview-doc .doc{overflow-wrap:anywhere;box-shadow:0 14px 32px -12px #20396130!important}
 #dialog .preview-toggle{display:none}
 @media(max-width:1179.98px){
@@ -50,12 +48,12 @@ html body #app .side-nav button{border-radius:var(--radius-control)!important}
   #dialog .has-preview #dialogTitle{font-size:18px!important;line-height:1.15!important}
 }
 @media(prefers-reduced-motion:no-preference){
-  #dialog .invoice-preview{animation:paper-enter .42s cubic-bezier(.16,1,.3,1)}
-  #dialog .preview-toggle{transition:background-color .2s,color .2s}
-  @keyframes paper-enter{from{opacity:.35;transform:translateY(12px)}}
+  #dialog .invoice-preview{animation:paper-enter var(--m-short2,200ms) var(--m-standard,ease-out)}
+  #dialog .preview-toggle{transition:background-color var(--m-short,150ms),color var(--m-short,150ms)}
+  @keyframes paper-enter{from{opacity:0}}
   @media(max-width:1179.98px){
-    #dialog .has-preview:not(.show-paper) #invoiceForm{animation:form-enter .28s ease-out}
-    @keyframes form-enter{from{opacity:.5;translate:-8px 0}}
+    #dialog .has-preview:not(.show-paper) #invoiceForm{animation:form-enter var(--m-short2,200ms) var(--m-standard,ease-out)}
+    @keyframes form-enter{from{opacity:0}}
   }
 }
 #dialog .dialog-head .preview-toggle{

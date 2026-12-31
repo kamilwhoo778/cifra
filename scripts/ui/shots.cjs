@@ -21,7 +21,9 @@ const SETS = [
   { name: "sk-light-1440-windows", locale: "SK", dark: false, width: 1440, userAgent: WINDOWS_UA },
   { name: "sk-light-1440-mac", locale: "SK", dark: false, width: 1440, userAgent: MAC_UA },
   { name: "sk-dark-1440-mac", locale: "SK", dark: true, width: 1440, userAgent: MAC_UA },
-  { name: "sk-light-390-iphone", locale: "SK", dark: false, width: 390, userAgent: IPHONE_UA }
+  { name: "sk-light-390-iphone", locale: "SK", dark: false, width: 390, userAgent: IPHONE_UA },
+  { name: "sk-dark-390-iphone", locale: "SK", dark: true, width: 390, userAgent: IPHONE_UA },
+  { name: "sk-dark-1440-windows", locale: "SK", dark: true, width: 1440, userAgent: WINDOWS_UA }
 ].filter(s => !ONLY || s.name.includes(ONLY));
 
 /* Reads what is on screen: buttons, the visible page title, running animations. */

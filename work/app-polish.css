@@ -6,9 +6,6 @@
 .app .topbar { background: var(--color-paper-2, #f7f8fa) !important; }
 .dialog-backdrop { background-color: rgb(23 32 51 / 42%); }
 
-/* Prechod medzi obrazovkami: iba jemné stmavnutie, bez posunu obsahu. */
-.app .page.view-enter { transform: none !important; opacity: .85; }
-.app .page { transition: opacity .16s ease; }
 
 /* ---------- Jednotné plochy ---------- */
 .app .panel, .app .metrics, .app .data-card {
@@ -68,7 +65,6 @@
 
 .settings-section { scroll-margin-top: 130px; }
 
-@media (prefers-reduced-motion: reduce) { .app .page { transition: none; } }
 
 /* Prázdny stav zoznamu mal omylom strojové písmo. */
 .app .invoice-empty p { font-family: var(--font-body, inherit) !important; letter-spacing: normal; }
@@ -151,7 +147,6 @@
 
 /* Rýchlosť: obsah sa nikdy znova nenaťahuje animáciou. Iba načítavací skeleton pulzuje. */
 html body .app .page, html body .app .page *:not([class*="skeleton"]):not([class*="spinner"]), html body .app .sidebar *, html body .app .topbar * { animation: none !important; }
-html body .app .page.view-enter { opacity: 1 !important; }
 
 /* Karty a dialógy */
 html body .app .panel, html body .app .metrics, html body .app .finance-summary, html body .app .client-directory, html body .dialog-backdrop .dialog, .cmdk-panel { border-radius: var(--r-card) !important; }
