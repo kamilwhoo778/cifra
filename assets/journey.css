@@ -340,6 +340,13 @@
 /* The rendered MacBook and the phone card draw their own lid: no flat black screen layer until the live screen fades in. */
 .notebook.is-3d .screen{background:transparent}
 @media (max-width:600px){.rolling:not(.no-editor) .screen{background:transparent}}
+/* Language: the same SK | CZ segmented switch as the sign-in page. */
+.lang-seg{display:inline-flex;gap:2px;padding:3px;margin-right:8px;border-radius:12px;background:#eeece6}
+.nav .lang-seg>*{display:inline-grid;place-items:center;min-width:40px;min-height:38px;height:38px;margin:0;padding:0 10px;border-radius:9px;font:700 13px var(--text);color:var(--muted);text-decoration:none}
+.nav .lang-seg>[aria-current]{background:white;color:var(--ink);box-shadow:0 1px 2px rgb(17 31 66 / 14%)}
+.nav .lang-seg>a:hover{background:rgb(23 32 51 / 6%);color:var(--ink)}
+/* Footer links: at least 24 px tall to tap. */
+.footer-base a{display:inline-flex;align-items:center;min-height:24px}@media (prefers-color-scheme:dark){html.legal .lang-seg{background:var(--warm-2)}html.legal .nav .lang-seg>[aria-current]{background:var(--paper);color:var(--ink)}}
 
 /* Načas · produktová stránka v duchu Apple/Google.
    Veľké nadpisy, dlaždice so skutočnými prvkami rozhrania a jedna výzva na plochu.
