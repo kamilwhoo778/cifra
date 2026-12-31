@@ -82,3 +82,13 @@ test('envelope and chapter controls stay in normal flow on both landing pages', 
     assert.match(html,/class="try-invoice"/);
   }
 });
+
+test('sign-in sits in a landing-style header and stage with the same controls', () => {
+  const html = read('app.html');
+  const auth = html.slice(html.indexOf('id="auth"'), html.indexOf('</section>', html.indexOf('id="auth"')));
+  assert.match(auth, /<header class="auth-nav">.*class="brand auth-card-brand" href="\/".*data-language="SK".*data-language="CZ".*<\/header><div class="auth-stage"><div class="auth-card">/s);
+  for (const id of ['authTitle', 'authForm', 'authSubmit', 'forgotPassword', 'googleAuth']) assert.ok(auth.includes(`id="${id}"`), id);
+  assert.match(auth, /data-auth-tab="login".*data-auth-tab="register"/s);
+  assert.match(auth, /class="auth-back" data-back/);
+  assert.match(auth, /<figure class="auth-art" aria-hidden="true">/);
+});
