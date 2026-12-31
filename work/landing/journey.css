@@ -13,7 +13,6 @@
 .anchors button[aria-current],.anchors button:hover{color:var(--blue)}
 .anchors button[aria-current]{border-color:currentColor}
 .step-index{font:500 14px var(--font-mono)}
-.rolling:not(.no-editor) .demo-toggle{right:0;top:-6px;background:var(--warm);height:44px;width:44px;border-radius:50%}
 .postcard{width:clamp(190px,17vw,260px);height:auto;margin:32px 0 0 -12px}
 #otazky .split-note{line-height:1.55;max-width:29ch}
 .sequence{min-width:0}
@@ -40,9 +39,6 @@
 .back-facing .cover{display:grid}
 .back-facing .screen{visibility:hidden}
 .back-facing .lid{background:#a7aab2;box-shadow:none;clip-path:polygon(0 0,100% 0,93.86% 100%,6.14% 100%)}
-.demo-toggle{display:none}
-.rolling:not(.no-editor) .demo-toggle{position:absolute;display:grid;place-items:center;z-index:1;border:0;color:var(--ink);cursor:pointer}
-.demo-toggle:hover{color:var(--ink)}
 .rolling .instructions h3{padding-right:48px}
 .rolling .payment-art .laser{will-change:transform}
 .workspace-demo{position:absolute;inset:0}
@@ -294,3 +290,33 @@
  .notebook.is-3d .lid{inset:0;padding:0;background:none;box-shadow:none;border-radius:.8cqw;clip-path:none;transform:none!important}
  .notebook.is-3d .screen{border-radius:.8cqw;visibility:visible;transition:opacity .35s cubic-bezier(.2,0,0,1)}
 }
+
+/* Scroll motion (no timers): reveals switch on as a block passes 88% of the viewport and back off once it is
+   below the fold again; the walkthrough is a pinned scene on desktop, scrubbed by scroll in both directions.
+   Easing: expo-out for arrivals, short and calm; transform and opacity only. Reduced motion: no .sr-on, final state. */
+:root{--sr-ease:cubic-bezier(.19,1,.22,1);--sr-dur:.9s}
+.sr-on [data-sr]{transition:opacity calc(var(--sr-dur)*.7) var(--sr-ease),translate var(--sr-dur) var(--sr-ease),scale var(--sr-dur) var(--sr-ease);transition-delay:calc(var(--i,0)*70ms)}
+.sr-on [data-sr]:not(.sr-in){opacity:0;translate:0 28px}
+.sr-on [data-sr=card]:not(.sr-in){translate:0 40px;scale:.97}
+.sr-on [data-sr=media]:not(.sr-in){scale:1.08;translate:0 16px}
+.sr-on [data-sr=heading]{transition-delay:0s}
+.sr-on [data-sr=heading]:not(.sr-in){opacity:1;translate:none}
+.sr-w{display:inline-block;overflow:hidden;vertical-align:top;padding-bottom:.08em;margin-bottom:-.08em}
+.sr-w>span{display:inline-block}
+.sr-on [data-sr=heading] .sr-w>span{transition:translate 1s var(--sr-ease),opacity .6s var(--sr-ease);transition-delay:calc(var(--j,0)*45ms)}
+.sr-on [data-sr=heading]:not(.sr-in) .sr-w>span{translate:0 105%;opacity:0}
+.sr-on .tile .ill,.sr-on #otazky .postcard{transition:translate .25s linear}
+/* Pinned walkthrough on desktop: the title and the laptop hold while scroll plays the three steps. */
+@media (min-width:961px) and (min-height:640px) and (prefers-reduced-motion:no-preference){
+ .rolling:not(.no-editor) .walkthrough .chapters{min-height:230svh;align-items:start}
+ .rolling:not(.no-editor) .walkthrough .chapters>.chapter-title,.rolling:not(.no-editor) .walkthrough .chapters>.sequence{position:sticky;top:96px}
+ .rolling:not(.no-editor) .walkthrough .chapter-title{padding-top:clamp(24px,10svh,120px)}
+}
+/* Step captions cross-fade with a small rise when the step changes; the current one is always fully shown. */
+.rolling:not(.no-editor) .instructions li{visibility:hidden;opacity:0;translate:0 10px;transition:opacity .28s var(--sr-ease),translate .4s var(--sr-ease),visibility 0s .28s}
+.rolling:not(.no-editor) .instructions li.is-current{visibility:visible;opacity:1;translate:none;transition-delay:0s}
+/* Accents: the practice task grows from the button that opened it; hovers stay short. */
+@media (prefers-reduced-motion:no-preference){
+ .challenge:not([hidden]){animation:sr-grow .32s var(--sr-ease) both;transform-origin:0 0}
+}
+@keyframes sr-grow{from{opacity:0;transform:scale(.94)}}

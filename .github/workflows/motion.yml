@@ -1,0 +1,35 @@
+name: Motion
+# Headless Chrome at 1440x900 scrolls the landing (CZ and SK) down and back up and checks the
+# scroll motion: lid frames both ways, reveal and reverse, text fully visible at rest, reduced motion
+# still, no console errors (scripts/ui/motion-check.cjs). The live site is checked too, report only.
+on:
+  pull_request:
+    paths: ["work/landing/**", "index.html", "sk/index.html", "assets/journey.css", "assets/3d/**", "scripts/ui/motion-check.cjs", ".github/workflows/motion.yml"]
+  workflow_dispatch:
+permissions:
+  contents: read
+concurrency:
+  group: ${{ github.workflow }}-${{ github.ref }}
+  cancel-in-progress: true
+jobs:
+  motion:
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - run: git config --global core.autocrlf true
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+      - uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7.2.0
+        with:
+          node-version: 24
+          cache: npm
+      - run: npm ci
+      - run: npm run build
+      - name: Live site (report only)
+        continue-on-error: true
+        run: node scripts/ui/motion-check.cjs --live=https://nacas.pages.dev --paths=/
+        env:
+          CHROMIUM_PATH: /usr/bin/google-chrome
+      - name: This branch (dist)
+        run: node scripts/ui/motion-check.cjs
+        env:
+          CHROMIUM_PATH: /usr/bin/google-chrome
