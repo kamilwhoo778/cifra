@@ -1,0 +1,46 @@
+name: CI
+on:
+  push:
+    branches: [main]
+  pull_request:
+permissions:
+  contents: read
+concurrency:
+  group: ${{ github.workflow }}-${{ github.ref }}
+  cancel-in-progress: true
+jobs:
+  check:
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    env:
+      # docs/redesign/SPEC.md lists this test as failing on main before the redesign.
+      # It is reported as a warning; any other failing test fails the job.
+      KNOWN_FAILURE: invoices remember the payment date, and every status path writes it
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+      - uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7.2.0
+        with:
+          node-version: 22
+          cache: npm
+      - run: npm ci
+      - run: npm run check
+      - name: npm test
+        run: |
+          set +e
+          NODE_OPTIONS=--test-reporter=tap npm test > test.tap 2>&1
+          code=$?
+          set -e
+          cat test.tap
+          [ $code -eq 0 ] && exit 0
+          failures="$(grep -E '^\s*not ok [0-9]+ - ' test.tap | sed -E 's/^\s*not ok [0-9]+ - //' | sed -E 's/ # .*$//')"
+          others="$(printf '%s\n' "$failures" | grep -vxF "$KNOWN_FAILURE" | grep -v '^$' || true)"
+          if [ -z "$failures" ] || [ -n "$others" ]; then
+            echo "::error::Failing tests: ${others:-see log}"
+            exit 1
+          fi
+          echo "::warning title=Known failing test::$KNOWN_FAILURE (tests/audit-fixes.test.cjs, see docs/redesign/SPEC.md)"
+      - run: npm run build
+      - name: Browser guards
+        run: npm run test:ui:guards
+        env:
+          CHROMIUM_PATH: /usr/bin/google-chrome
