@@ -121,3 +121,33 @@
     });
   });
 })();
+
+/* A6 (iPhone): the large title scrolls away with the content, then a 17 pt inline title fades into the nav bar.
+   Purpose: the screen name stays visible after the large title has gone. The inline title is a copy of the h1,
+   hidden from screen readers; the fade lives in work/native.css (none with reduced motion). */
+(() => {
+  const root = document.documentElement;
+  if (!root.classList.contains("native-ios") || typeof IntersectionObserver !== "function") return;
+  const bar = document.querySelector("#app .topbar"), page = document.querySelector("#app .page");
+  if (!bar || !page) return;
+  const inline = document.createElement("span");
+  inline.className = "native-inline-title";
+  inline.setAttribute("aria-hidden", "true");
+  bar.prepend(inline);
+  let seen = null, io = null;
+  const watch = () => {
+    const h1 = page.querySelector(".page-intro h1");
+    if (h1 === seen) return;
+    seen = h1;
+    io?.disconnect();
+    bar.classList.remove("title-collapsed");
+    inline.textContent = h1 ? h1.textContent.trim() : "";
+    if (!h1) return;
+    io = new IntersectionObserver(([e]) => {
+      bar.classList.toggle("title-collapsed", e.target.isConnected && !e.isIntersecting && e.boundingClientRect.bottom <= (e.rootBounds?.top ?? 0) + 1);
+    }, { rootMargin: `-${Math.round(bar.getBoundingClientRect().height)}px 0px 0px 0px` });
+    io.observe(h1);
+  };
+  new MutationObserver(watch).observe(page, { childList: true, subtree: true });
+  watch();
+})();
