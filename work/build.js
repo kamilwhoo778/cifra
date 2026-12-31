@@ -52,7 +52,7 @@ fs.copyFileSync('_headers','outputs/_headers');
 // Na web ide iba dist/ (wrangler.toml: pages_build_output_dir). Zdrojáky, testy a SQL zostávajú v repozitári.
 const dist='dist';
 fs.rmSync(dist,{recursive:true,force:true});
-const keep=['index.html','app.html','404.html','robots.txt','sitemap.xml','_headers','_redirects','tokens.css','favicon.svg','sk','assets','qr-platba','vzor-faktury','google6a573895e8984dac.html'];
+const keep=['index.html','app.html','404.html','robots.txt','sitemap.xml','_headers','_redirects','tokens.css','favicon.svg','sk','assets','qr-platba','vzor-faktury','ochrana-udajov','podmienky','google6a573895e8984dac.html'];
 for(const f of keep){if(!fs.existsSync(f))continue;fs.cpSync(f,dist+'/'+f,{recursive:true,filter:src=>!/\.ttf$/i.test(src)});}
 console.log('dist ready:',fs.readdirSync(dist).join(', '));
 

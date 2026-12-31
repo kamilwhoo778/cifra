@@ -26,6 +26,7 @@ for (const k of Object.keys(COPY)) {
 /* CZ vzor faktúry: rovnaké zákonné body, české poradie a nadpisy. */
 { const sk = COPY.sk.templatePage, cz = COPY.cs.templatePage;
   if (cz && !cz.sections) cz.sections = cz.sectionOrder.map((i) => ({ ...sk.sections[i], h2: cz.sectionTitles[i] })); }
+const LEGAL = require("./copy-legal.js");
 const TOOL_ALT = {
 qr: { sk: "/sk/qr-platba/", cs: "/qr-platba/" }, tpl: { sk: "/sk/vzor-faktury/", cs: "/vzor-faktury/" } };
 const MOTION = fs.readFileSync(path.join(__dirname, "motion.js"), "utf8").replace(/\/\*[\s\S]*?\*\//g, "").trim();
@@ -128,9 +129,9 @@ function landingLd(t) {
   ]);
 }
 
-function head(t, { title, description, canonical, noindex = false, alternates = true, schema = "" }) {
+function head(t, { title, description, canonical, noindex = false, alternates = true, schema = "", dark = false }) {
   return `<!doctype html>
-<html lang="${t.lang}">
+<html lang="${t.lang}"${dark ? ' class="legal"' : ""}>
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
@@ -143,8 +144,8 @@ ${noindex ? '<meta name="robots" content="noindex">' : `<link rel="canonical" hr
 <link rel="alternate" hreflang="cs" href="${SITE}/">
 <link rel="alternate" hreflang="sk" href="${SITE}/sk/">
 <link rel="alternate" hreflang="x-default" href="${SITE}/">` : ""}`}
-<meta name="theme-color" content="#f6f5f1">
-<meta name="color-scheme" content="light">
+<meta name="theme-color" content="#f6f5f1"${dark ? ' media="(prefers-color-scheme: light)"><meta name="theme-color" content="#171a22" media="(prefers-color-scheme: dark)"' : ""}>
+<meta name="color-scheme" content="${dark ? "light dark" : "light"}">
 <meta property="og:type" content="website">
 <meta property="og:site_name" content="Načas">
 <meta property="og:locale" content="${t.ogLocale}">
@@ -343,7 +344,7 @@ function footer(t) {
       ${col(f.product, [[home + "#funkcie", t.features.h2], [home + "#prehled", t.product.highlights.nav], [home + "#otazky", n.faq], ["/app?mode=login", n.login]])}
       ${col(f.tools, [[t.qrPage.path, n.qr], [t.templatePage.path, n.template]])}
     </div>
-    <div class="footer-base"><span>© ${new Date().getFullYear()} ${esc(f.rights)}</span><a href="${home}#ochrana-udajov" data-open-privacy>${esc(f.privacy)}</a><a href="mailto:kamil.hortik@gmail.com">${cs ? "Napiš nám" : "Napíš nám"}</a><a class="footer-lang" href="${t.other}" hreflang="${cs ? "sk" : "cs"}" lang="${cs ? "sk" : "cs"}">${cs ? "Slovensky" : "Česky"}</a></div>
+    <div class="footer-base"><span>© ${new Date().getFullYear()} ${esc(f.rights)}</span><a href="${LEGAL(t).privacy.path}">${esc(f.privacy)}</a><a href="${LEGAL(t).terms.path}">${esc(LEGAL(t).labels.terms)}</a><a href="mailto:kamil.hortik@gmail.com">${cs ? "Napiš nám" : "Napíš nám"}</a><a class="footer-lang" href="${t.other}" hreflang="${cs ? "sk" : "cs"}" lang="${cs ? "sk" : "cs"}">${cs ? "Slovensky" : "Česky"}</a></div>
   </div>
 </footer>`;
 }
@@ -494,6 +495,37 @@ ${script(t)}
 `;
 }
 
+function legalPage(t, kind) {
+  const L = LEGAL(t), c = L[kind], url = SITE + c.path;
+  t = { ...t, other: c.other };
+  const alternates = { sk: (t.lang === "sk" ? c.path : c.other), cs: (t.lang === "cs" ? c.path : c.other) };
+  const schema = ld([ORG, crumbs([["Načas", t.path], [c.h1, c.path]]), { "@context": "https://schema.org", "@type": "WebPage", name: c.h1, url, inLanguage: t.lang, description: c.description, publisher: { "@id": SITE + "/#org" } }]);
+  const otherKind = kind === "privacy" ? "terms" : "privacy";
+  return `${head(t, { title: c.title, description: c.description, canonical: url, alternates, schema, dark: true })}
+<body>
+${nav(t)}
+<main id="obsah">
+<section class="page-hero">
+  <div class="wrap">
+    <ol class="crumbs"><li><a href="${t.path}">Načas</a></li><li>${esc(c.h1)}</li></ol>
+    <h1>${esc(c.h1)}</h1>
+    <p class="lead">${esc(c.lead)}</p>
+  </div>
+</section>
+<div class="wrap legal-body">
+  <div class="prose">${c.sections.map(([h, ps]) => `<section class="law"><h2>${esc(h)}</h2>${ps.filter(Boolean).map((x) => `<p>${esc(x)}</p>`).join("")}</section>`).join("")}
+    <section class="law"><h2>Kontakt</h2><p>${esc(L.labels.contact)} <a href="mailto:kamil.hortik@gmail.com">kamil.hortik@gmail.com</a>.</p></section>
+    <p class="note">${esc(L.labels.related)}: <a href="${L[otherKind].path}">${esc(L.labels[otherKind])}</a></p>
+  </div>
+</div>
+</main>
+${footer(t)}
+${script(t)}
+</body>
+</html>
+`;
+}
+
 function notFound(t) {
   return `${head(t, { title: t.notFound.title, description: t.description, noindex: true })}
 <body>
@@ -521,6 +553,10 @@ function build() {
     "vzor-faktury/index.html": templatePageHtml(COPY.cs),
     "sk/qr-platba/index.html": qrToolPage(COPY.sk),
     "sk/vzor-faktury/index.html": templatePageHtml(COPY.sk),
+    "ochrana-udajov/index.html": legalPage(COPY.cs, "privacy"),
+    "podmienky/index.html": legalPage(COPY.cs, "terms"),
+    "sk/ochrana-udajov/index.html": legalPage(COPY.sk, "privacy"),
+    "sk/podmienky/index.html": legalPage(COPY.sk, "terms"),
     "404.html": notFound(COPY.cs)
   };
   for (const [f, html] of Object.entries(out)) {
@@ -531,7 +567,7 @@ function build() {
   const today = new Date().toISOString().slice(0, 10);
   const alt = `\n    <xhtml:link rel="alternate" hreflang="cs" href="${SITE}/"/>\n    <xhtml:link rel="alternate" hreflang="sk" href="${SITE}/sk/"/>\n    <xhtml:link rel="alternate" hreflang="x-default" href="${SITE}/"/>`;
   const url = (loc, withAlt) => `  <url>\n    <loc>${SITE}${loc}</loc>\n    <lastmod>${today}</lastmod>${withAlt ? alt : ""}\n  </url>`;
-  fs.writeFileSync(path.join(ROOT, "sitemap.xml"), `<?xml version="1.0" encoding="UTF-8"?>\n<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9" xmlns:xhtml="http://www.w3.org/1999/xhtml">\n${url("/", true)}\n${url("/sk/", true)}\n${url("/qr-platba/")}\n${url("/vzor-faktury/")}\n${url("/sk/qr-platba/")}\n${url("/sk/vzor-faktury/")}\n</urlset>\n`);
+  fs.writeFileSync(path.join(ROOT, "sitemap.xml"), `<?xml version="1.0" encoding="UTF-8"?>\n<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9" xmlns:xhtml="http://www.w3.org/1999/xhtml">\n${url("/", true)}\n${url("/sk/", true)}\n${url("/qr-platba/")}\n${url("/vzor-faktury/")}\n${url("/sk/qr-platba/")}\n${url("/sk/vzor-faktury/")}\n${url("/ochrana-udajov/")}\n${url("/podmienky/")}\n${url("/sk/ochrana-udajov/")}\n${url("/sk/podmienky/")}\n</urlset>\n`);
   return Object.fromEntries(Object.entries(out).map(([k, v]) => [k, Buffer.byteLength(v)]));
 }
 
