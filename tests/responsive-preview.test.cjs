@@ -118,3 +118,15 @@ test('privacy and terms pages exist in both languages and the footer links to th
   const keep = read('work/build.js');
   assert.match(keep, /'ochrana-udajov','podmienky'/);
 });
+
+test('rendered MacBook frames ship with their screen rectangle and keep the CSS laptop as fallback', () => {
+  const meta = JSON.parse(read('assets/3d/macbook.json'));
+  assert.ok(meta.frames >= 12 && meta.width > 0 && meta.height > 0);
+  for (const k of ['x', 'y', 'w', 'h']) assert.ok(meta.screen[k] > 0 && meta.screen[k] < 1, k);
+  for (let i = 0; i < meta.frames; i++) assert.ok(fs.existsSync('assets/3d/' + meta.path.replace('###', String(i).padStart(3, '0'))), 'frame ' + i);
+  assert.ok(fs.existsSync('assets/3d/macbook.py') && fs.existsSync('assets/3d/macbook.blend'));
+  for (const page of ['index.html', 'sk/index.html']) assert.match(read(page), /<div class="notebook"><canvas class="mbp"/);
+  const journey = read('work/landing/journey.js');
+  assert.match(journey, /if\(mbp\.loading\|\|mbp\.ready\|\|phone\.matches\)return/);
+  assert.match(journey, /ids=motion\.matches\?\[last\]/);
+});
