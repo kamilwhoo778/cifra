@@ -181,7 +181,20 @@ html:is(.native-mac,.native-ios) body #app .empty-state{text-align:center!import
     -webkit-backdrop-filter:blur(24px) saturate(1.8);backdrop-filter:blur(24px) saturate(1.8);padding-top:env(safe-area-inset-top)!important}
   /* Back link reads like an iOS back button: accent, 17 pt, same label. */
   html.native-ios body #app :is([data-back-invoices],[data-back]){font-size:17px!important;font-weight:400!important;color:var(--native-accent)!important;padding-inline:0!important}
+  /* A6: once the large title has scrolled away, the inline title takes the logo's place in the nav bar (work/app-motion.js). */
+  html.native-ios body #app .topbar .native-inline-title{position:absolute;inset-block:0;inset-inline-start:16px;display:flex;align-items:center;
+    max-width:calc(100% - 200px);overflow:hidden;white-space:nowrap;text-overflow:ellipsis;font-size:17px;font-weight:600;line-height:1.2;color:inherit;
+    opacity:0;pointer-events:none;transition:opacity .2s var(--native-ease-out)}
+  html.native-ios.native-standalone body #app .topbar .native-inline-title{inset-block-start:env(safe-area-inset-top)}
+  html.native-ios body #app .topbar.title-collapsed .native-inline-title{opacity:1}
+  html.native-ios body #app .topbar .topbar-logo{transition:opacity .2s var(--native-ease-out)}
+  html.native-ios body #app .topbar.title-collapsed .topbar-logo{opacity:0}
 }
+@media (prefers-reduced-motion:reduce){
+  html.native-ios body #app .topbar :is(.native-inline-title,.topbar-logo){transition:none!important}
+}
+/* The inline title is an iPhone-width element only (iPad and wide windows keep the page title). */
+@media (min-width:60rem){html body #app .topbar .native-inline-title{display:none!important}}
 /* A8: the status chip changes colour when an invoice is marked paid or unpaid. Purpose: shows the new state at once. */
 @media (prefers-reduced-motion:no-preference){
   html:is(.native-mac,.native-ios) body #app .status{transition:background-color .2s ease,color .2s ease!important}
