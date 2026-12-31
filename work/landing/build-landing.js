@@ -283,9 +283,7 @@ function walkthrough(t) {
           </div>
         </div>
         <div class="step-copy">
-        <button type="button" class="demo-toggle" aria-label="${cz?'Pozastavit ukázku':'Pozastaviť ukážku'}">
-          <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M8 5v14M16 5v14"/></svg>
-        </button>
+        
         <ol class="instructions">${chapters.map(([h,p])=>`<li><div><h3>${esc(h)}</h3><p>${esc(p)}</p></div></li>`).join("")}</ol>
         <button type="button" class="try-invoice">${cz?"Vyzkoušet si fakturaci":"Vyskúšať si fakturáciu"} ${ICON.arrow}</button>
         <div class="challenge" hidden>

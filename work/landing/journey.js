@@ -45,7 +45,6 @@
  const laptop=el('.notebook'),lid=el('.lid'),hinge=el('.hinge'),keyboard=el('.keyboard')
  const mbp={ready:false,frames:[],shown:-1,canvas:laptop.querySelector('.mbp')}
  const captions=all('.instructions li'),links=all('[data-chapter]'),screen=el('.workspace-demo')
- const reveals=all('.highlights .headline,.tile,.stat-row>div,.free-tools .headline,.tool,#otazky .split>div,.closing .wrap>*,.footer-grid>*')
  // Each row follows the narrowing aluminium deck, including the staggered
  // modifiers, space bar and half-height arrow keys. Paint once, tilt as a unit.
  const keybed=keyboard.querySelector('svg')
@@ -89,29 +88,18 @@
    measure()
  })
  let frame=0,start=0,travel=1,lastProgress=-1,span=1,height=1,origin=0
- let previousTime=null,openness=-1,playhead=.18,target=.18,paused=motion.matches
- let lastButton='',lastChapter=-1,layoutDirty=true
- const toggle=el('.demo-toggle')
+ let previousTime=null,openness=-1,playhead=.18,target=.18
+ let lastChapter=-1,scrubStart=0,scrubRange=1,pinned=false
  const scenes=[.225,.59,.886]
- const buttons={
-   pause:[sk?'Pozastaviť ukážku':'Pozastavit ukázku','M8 5v14M16 5v14'],
-   play:[sk?'Pokračovať v ukážke':'Pokračovat v ukázce','M6 4l13 8-13 8Z'],
-   replay:[sk?'Prehrať znova':'Přehrát znovu','M3 5v6h6 M3 11a9 9 0 1 1 2 7']
- }
+ // Scroll position -> demo time. Pinned (desktop): the scene holds while the steps play over the pin's length.
+ // Not pinned (phones, short screens): the steps play while the section crosses the viewport.
+ const scrubAt=y=>clamp((y-scrubStart)/scrubRange)
  function seek(t){
-   paused=motion.matches
    previousTime=null
-   target=playhead=t
-   queue()
+   if(motion.matches){target=playhead=t;queue();return}
+   scrollTo({top:Math.round(scrubStart+t*scrubRange),behavior:'smooth'})
  }
- toggle.onclick=()=>{
-   if(playhead===1){seek(0);paused=false;return}
-   paused=!paused
-   target=playhead
-   previousTime=null
-   queue()
- }
- links.forEach((b,i)=>b.onclick=()=>{seek(scenes[i]);paused=true})
+ links.forEach((b,i)=>b.onclick=()=>seek(scenes[i]))
  const startGame=el('.try-invoice'),game=el('.challenge'),actions=el('.task-actions')
  const exitGame=el('.task-exit'),prompt=el('.task-prompt'),hint=el('.task-hint')
  const tasks=sk?[
@@ -197,7 +185,7 @@
      // Rendered MacBook: one frame per lid angle; the live screen switches on once the lid is fully open,
      // where the rendered display is an exact rectangle under it.
      const i=Math.round(open*(mbp.frames.length-1))
-     if(i!==mbp.shown&&mbp.frames[i]){mbp.ctx.clearRect(0,0,mbp.canvas.width,mbp.canvas.height);mbp.ctx.drawImage(mbp.frames[i],0,0,mbp.canvas.width,mbp.canvas.height);mbp.shown=i}
+     if(i!==mbp.shown&&mbp.frames[i]){mbp.ctx.clearRect(0,0,mbp.canvas.width,mbp.canvas.height);mbp.ctx.drawImage(mbp.frames[i],0,0,mbp.canvas.width,mbp.canvas.height);mbp.shown=i;laptop.dataset.frame=i}
      laptop.style.transform='scale('+(1-.06*closed)+')'
      screen.style.opacity=i===mbp.frames.length-1?1:0
      return
@@ -240,33 +228,21 @@
        if(playhead===target)showTask(task+1)
        else queue()
      }
-   }else if(ready&&!paused&&playhead<1){
-     playhead=target=clamp(playhead+dt/18000)
-     queue()
+   }else if(!motion.matches){
+     target=scrubAt(y)
+     playhead=ready?approach(playhead,target,dt,90):target
+     if(playhead!==target)queue()
    }
    if(!updateEditor)return
    const t=playhead
    if(openness>0)updateEditor(t)
-   const control=t===1?'replay':paused?'play':'pause'
-   if(lastButton!==control){
-     lastButton=control
-     toggle.setAttribute('aria-label',buttons[control][0])
-     toggle.querySelector('path').setAttribute('d',buttons[control][1])
-   }
    const current=t<.305?0:t<.73?1:2
    if(current!==lastChapter){
      lastChapter=current
      links.forEach((b,i)=>i===current?b.setAttribute('aria-current','step'):b.removeAttribute('aria-current'))
    }
    const edges=[0,.305,.73,1]
-   captions.forEach((item,i)=>{
-     const dist=Math.min(t-edges[i],edges[i+1]-t)
-     const show=i===current
-     const change=motion.matches||t<.1||t>.9?0:1-clamp(dist/.06)
-     item.style.visibility=show?'visible':'hidden'
-     item.style.opacity=show?1-.27*change:0
-     item.style.transform='translateY('+((t>(edges[i]+edges[i+1])/2?-1:1)*12*change)+'px)'
-   })
+   captions.forEach((item,i)=>item.classList.toggle('is-current',i===current))
  }
  let lastPose=-1,lastY=null
  function render(now){
@@ -275,9 +251,7 @@
    const dt=previousTime===null?16.67:Math.min(50,Math.max(1,now-previousTime))
    previousTime=now
    const y=scrollY
-   // Read geometry before writing styles, and only on a real scroll or reflow.
-   const positions=layoutDirty||(lastY!==y&&y>origin+span-height)
-     ?reveals.map(e=>e.getBoundingClientRect().top-(Number(e.dataset.shift)||0)):null
+   const moved=layoutDirty||lastY!==y
    layoutDirty=false
    lastY=y
    const goal=motion.matches?0:clamp((y-start)/travel)
@@ -289,15 +263,7 @@
    }
    if(progress!==goal)queue()
    chapter(y,dt)
-   if(positions)reveals.forEach((item,i)=>{
-     const p=motion.matches?1:clamp((height-positions[i])/(.26*height))
-     const shift=Math.round(36*(1-p))
-     if(item.dataset.shift!==String(shift)){
-       item.dataset.shift=shift
-       item.style.translate='0 '+shift+'px'
-       item.style.opacity=.32+.68*p
-     }
-   })
+   if(moved)reveal(dt)
    if(!frame)previousTime=null
  }
  function queue(){if(!frame&&!document.hidden)frame=requestAnimationFrame(render)}
@@ -305,6 +271,9 @@
    height=innerHeight
    origin=sequence.getBoundingClientRect().top+scrollY-88
    span=Math.max(0,pin.offsetHeight-height+150)
+   pinned=getComputedStyle(sequence).position==='sticky'
+   scrubStart=pinned?origin-height*.1:origin-height*.55
+   scrubRange=pinned?Math.max(height*.6,pin.offsetHeight-height):Math.max(height*.9,pin.offsetHeight*.8)
    travel=Math.max(180,hero.offsetHeight*.52)
    start=Math.max(0,origin-hero.offsetHeight*.92)
    layoutDirty=true
@@ -320,7 +289,7 @@
    queue()
  })
  motion.addEventListener('change',()=>{
-   paused=motion.matches
+   root.classList.toggle('sr-on',!motion.matches)
    if(motion.matches){playhead=target=task<0?scenes[0]:checkpoints[task+(advancing?1:0)]}
    measure()
  })
@@ -355,10 +324,45 @@
    watch.observe(sequence)
    phone.addEventListener('change',()=>{if(near3d)load3d();lastPose=-1;queue()})
  }
- // Feature illustrations play their one product beat when they come into view.
- if(!motion.matches&&'IntersectionObserver' in window){
-   root.classList.add('m-on')
-   const live=new IntersectionObserver(entries=>entries.forEach(e=>{if(e.isIntersecting){e.target.classList.add('is-live');live.unobserve(e.target)}}),{threshold:.35})
-   all('.tile,.tool').forEach(t=>live.observe(t))
+ const srGroups=[
+   ['.walkthrough .chapter-title h2','heading'],['.walkthrough .anchors button','item'],['.walkthrough .step-copy','block'],
+   ['.highlights .headline','heading'],['.tile','card'],['.stat-row>div','item'],
+   ['.free-tools .headline','heading'],['.tool','card'],
+   ['#otazky .split>div:first-child h2','heading'],['#otazky .split>div:first-child p','block'],['#otazky .postcard','media'],['.faq>details','item'],
+   ['.closing .wrap>*','block'],['.footer-grid>*','item'],['.footer-base','block']
+ ]
+ const srItems=[]
+ for(const [sel,kind] of srGroups){
+   all(sel).forEach((e,i)=>{
+     if(e.dataset.sr)return
+     e.dataset.sr=kind
+     e.style.setProperty('--i',String(i%6))
+     if(kind==='heading'&&!e.querySelector('*')){
+       // Words keep their natural wrapping; each one rises inside its own line mask.
+       const words=e.textContent.trim().split(/\s+/)
+       e.setAttribute('aria-label',e.textContent.trim())
+       e.replaceChildren(...words.flatMap((w,j)=>{const m=document.createElement('span'),inner=document.createElement('span');m.className='sr-w';m.setAttribute('aria-hidden','true');inner.textContent=w;inner.style.setProperty('--j',String(j));m.append(inner);return j<words.length-1?[m,' ']:[m]}))
+     }
+     srItems.push({el:e,live:e.matches('.tile,.tool')})
+   })
  }
+ const depth=all('.tile .ill,#otazky .postcard')
+ const heroDemo=el('.hero .demo')
+ function reveal(){
+   if(motion.matches)return
+   const vh=height
+   const tops=srItems.map(it=>it.el.getBoundingClientRect().top)
+   const centres=depth.map(d=>{const r=d.getBoundingClientRect();return r.bottom<0||r.top>vh?null:(r.top+r.height/2-vh/2)/vh})
+   srItems.forEach((it,i)=>{
+     const on=it.el.classList.contains('sr-in')
+     if(!on&&tops[i]<vh*.88){it.el.classList.add('sr-in');if(it.live)it.el.classList.add('is-live')}
+     else if(on&&tops[i]>vh){it.el.classList.remove('sr-in');if(it.live)it.el.classList.remove('is-live')}
+   })
+   depth.forEach((d,i)=>{if(centres[i]!==null)d.style.translate='0 '+(centres[i]*-22).toFixed(1)+'px'})
+   // Hand-off: the envelope drifts up and settles back as the walkthrough slides over the hero.
+   const h=clamp(scrollY/Math.max(1,hero.offsetHeight))
+   heroDemo.style.translate='0 '+(-60*h).toFixed(1)+'px'
+   heroDemo.style.scale=String(1-.05*h)
+ }
+ if(!motion.matches){root.classList.add('sr-on','m-on');layoutDirty=true;queue()}
 })()

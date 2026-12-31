@@ -63,13 +63,14 @@ test('laptop switches opaque faces on the same lid without cross-fading', () => 
   assert.match(read('assets/journey.css'), /\.back-facing \.screen\{visibility:hidden\}/);
 });
 
-test('both locales offer playback control and disable autoplay for reduced motion', () => {
-  assert.match(read('sk/index.html'), /class="demo-toggle" aria-label="Pozastaviť ukážku"/);
-  assert.match(read('index.html'), /class="demo-toggle" aria-label="Pozastavit ukázku"/);
-  assert.match(read('assets/journey.css'), /\.rolling:not\(\.no-editor\) \.demo-toggle/);
+test('the walkthrough follows scroll with no play button, and stays still for reduced motion', () => {
+  for (const page of ['index.html', 'sk/index.html']) assert.doesNotMatch(read(page), /class="demo-toggle"/);
+  assert.doesNotMatch(read('assets/journey.css'), /\.demo-toggle/);
   const journey = read('work/landing/journey.js');
   assert.match(journey, /if\(motion\.matches\)\{\s*playhead=target=/);
   assert.match(journey, /if\(document\.hidden\)return/);
+  assert.match(journey, /target=scrubAt\(y\)/);
+  assert.match(read('assets/journey.css'), /\.sr-on \[data-sr\]:not\(\.sr-in\)\{opacity:0/);
 });
 
 test('envelope and chapter controls stay in normal flow on both landing pages', () => {
@@ -89,7 +90,7 @@ test('landing motion is still under reduced motion and the feature beats wait fo
   assert.match(block, /@media \(prefers-reduced-motion:no-preference\)\{\s*\.hero-copy>\*\{animation:/);
   assert.match(block, /\.m-on :is\(\.tile,\.tool\) :is\(/);
   const journey = read('work/landing/journey.js');
-  assert.match(journey, /if\(!motion\.matches&&'IntersectionObserver' in window\)\{\s*root\.classList\.add\('m-on'\)/);
+  assert.match(journey, /if\(!motion\.matches\)\{root\.classList\.add\('sr-on','m-on'\)/);
 });
 
 test('sign-in sits in a landing-style header and stage with the same controls', () => {
