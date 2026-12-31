@@ -101,3 +101,20 @@ test('sign-in sits in a landing-style header and stage with the same controls', 
   assert.match(auth, /class="auth-back" data-back/);
   assert.match(auth, /<figure class="auth-art" aria-hidden="true">/);
 });
+
+test('privacy and terms pages exist in both languages and the footer links to them', () => {
+  for (const [page, lang] of [['ochrana-udajov/index.html','cs'],['podmienky/index.html','cs'],['sk/ochrana-udajov/index.html','sk'],['sk/podmienky/index.html','sk']]) {
+    const html = read(page);
+    assert.match(html, new RegExp(`<html lang="${lang}" class="legal">`));
+    assert.match(html, /<meta name="color-scheme" content="light dark">/);
+    assert.match(html, /mailto:kamil\.hortik@gmail\.com/);
+  }
+  for (const [page, base] of [['index.html',''],['sk/index.html','/sk']]) {
+    const html = read(page);
+    assert.ok(html.includes(`href="${base}/ochrana-udajov/"`) && html.includes(`href="${base}/podmienky/"`), page);
+    assert.match(html, /<details class="privacy" id="ochrana-udajov">/);
+    assert.match(html, /<meta name="color-scheme" content="light">/);
+  }
+  const keep = read('work/build.js');
+  assert.match(keep, /'ochrana-udajov','podmienky'/);
+});
