@@ -14,7 +14,7 @@ module.exports = {
     },
     demo: {
       invoice: "Faktúra", number: "20260142", client: "Ateliér Lipa s.r.o.", item: "Návrh vizuálnej identity",
-      due: "Splatnosť", dueDate: "14. 12. 2026", total: "Na úhradu", amount: "1 240,00 €", vs: "VS 20260142",
+      due: "Splatnosť", dueDate: "14. 1. 2027", total: "Na úhradu", amount: "1 240,00 €", vs: "VS 20260142",
       waiting: "Čaká na úhradu", paid: "Uhradená", qr: "PAY by square",
       issued: "Vystavená", issuedDate: "1. 12.", sent: "Odoslaná e-mailom", sentDate: "1. 12.", paidLabel: "Uhradená", paidDate: "9. 12.",
       aria: "Ukážka: faktúra vystavená 1. decembra a uhradená 9. decembra, pred dátumom splatnosti."
@@ -83,7 +83,7 @@ module.exports = {
     },
     demo: {
       invoice: "Faktura", number: "20260142", client: "Ateliér Lípa s.r.o.", item: "Návrh vizuální identity",
-      due: "Splatnost", dueDate: "14. 12. 2026", total: "K úhradě", amount: "31 000,00 Kč", vs: "VS 20260142",
+      due: "Splatnost", dueDate: "14. 1. 2027", total: "K úhradě", amount: "31 000,00 Kč", vs: "VS 20260142",
       waiting: "Čeká na úhradu", paid: "Uhrazená", qr: "QR Platba",
       issued: "Vystavená", issuedDate: "1. 12.", sent: "Odeslaná e-mailem", sentDate: "1. 12.", paidLabel: "Uhrazená", paidDate: "9. 12.",
       aria: "Ukázka: faktura vystavená 1. prosince a uhrazená 9. prosince, před datem splatnosti."

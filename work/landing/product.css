@@ -4,10 +4,10 @@
 
 /* Navigácia: tenký sklenený pás (výnimka v DESIGN.md), s fallbackom bez priehľadnosti. */
 @supports ((-webkit-backdrop-filter:blur(1px)) or (backdrop-filter:blur(1px))){
- .nav{background:rgb(246 245 241 / 78%);-webkit-backdrop-filter:saturate(180%) blur(20px);backdrop-filter:saturate(180%) blur(20px)}
+ .nav{background:rgb(255 255 255 / 80%);-webkit-backdrop-filter:saturate(180%) blur(20px);backdrop-filter:saturate(180%) blur(20px)}
 }
 @media (prefers-reduced-transparency:reduce),(prefers-contrast:more){
- .nav{background:var(--warm);-webkit-backdrop-filter:none;backdrop-filter:none}
+ .nav{background:white;-webkit-backdrop-filter:none;backdrop-filter:none}
 }
 .nav.is-scrolled{border-bottom-color:rgb(23 32 51 / 8%)}
 .nav-links a,.nav-login{font-size:14px}
