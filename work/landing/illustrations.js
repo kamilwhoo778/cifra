@@ -29,15 +29,15 @@ module.exports = function illustrations(t, esc) {
     line(36, 114, 150) + line(36, 130, 118) + line(36, 146, 136) +
     tx(36, 222, esc(d.total), "tm") + tx(36, 246, esc(d.amount), "tb tl") +
     qr(160, 192, 62) +
-    `<path class="bs" d="M152 200v-10h10M222 190h10v10M232 254v10h-10M162 264h-10v-10"/>` +
-    `<path class="bs dash" d="M238 214c14-6 20-22 26-40"/>` +
+    `<path class="bs m-scan" d="M152 200v-10h10M222 190h10v10M232 254v10h-10M162 264h-10v-10"/>` +
+    `<path class="bs dash m-link" d="M238 214c14-6 20-22 26-40"/>` + `<g class="m-phone">` +
     sheet(266, 34, 152, 250, 22) +
     r(276, 50, 132, 218, "wa", 12) + r(322, 41, 40, 5, "ink", 2.5) +
     tx(290, 80, esc(L.pay), "tb") +
     tx(290, 106, esc(L.amount), "tm") + tx(290, 122, esc(d.amount), "tb") +
     tx(290, 146, "VS", "tm") + tx(290, 162, esc(d.number), "t") +
     tx(290, 186, esc(L.account), "tm") + tx(290, 202, esc(L.acc), "t") +
-    r(290, 222, 104, 30, "bl", 7) + tx(342, 242, esc(L.payBtn), "tw", "middle"));
+    r(290, 222, 104, 30, "bl", 7) + tx(342, 242, esc(L.payBtn), "tw", "middle") + `</g>`);
 
   /* 2 · Stav: termínová čiara (motív značky). Bodka je splatnosť faktúry, čiarkovaná čiara je dnešok:
      po splatnosti leží vľavo od dneška, čakajúca vpravo, uhradená má fajku. */
@@ -52,10 +52,10 @@ module.exports = function illustrations(t, esc) {
     `<path class="ln2" d="M6 182h300"/>` +
     Array.from({ length: 13 }, (_, i) => `<path class="tick" d="M${12 + i * 24} 178v8"/>`).join("") +
     `<path class="s dash" d="M178 12v176"/>` + tx(178, 206, esc(L.today), "tm", "middle") +
-    rows.map(([, who, st, label]) => {
+    rows.map(([, who, st, label], i) => {
       const [x, y, dx] = place[st];
-      return `<path class="s" d="M${dx} ${y + 44}V182"/><circle cx="${dx}" cy="182" r="4" class="${dot[st]}"/>` +
-        sheet(x, y, 116, 44, 6) + tx(x + 12, y + 19, esc(who), "tb ts") + tx(x + 12, y + 34, esc(label), "tm ts2") + icon[st](x + 100, y + 16);
+      return `<g class="m-row" style="--i:${i}"><path class="s" d="M${dx} ${y + 44}V182"/><circle cx="${dx}" cy="182" r="4" class="${dot[st]}"/>` +
+        sheet(x, y, 116, 44, 6) + tx(x + 12, y + 19, esc(who), "tb ts") + tx(x + 12, y + 34, esc(label), "tm ts2") + icon[st](x + 100, y + 16) + `</g>`;
     }).join(""));
 
   /* 3 · Odberatelia: kartotéka s indexovou záložkou. */
@@ -67,30 +67,30 @@ module.exports = function illustrations(t, esc) {
     tx(80, 76, esc(L.client), "tb") + tx(80, 94, esc(L.clientId), "tm") +
     `<path class="ln3" d="M36 116h200"/>` +
     tx(36, 140, "studio@example.com", "t") + line(36, 160, 120) +
-    `<path class="cur" d="M222 150l0 26 7-6 5 11 5-2-5-11 9-1z"/>`);
+    `<path class="cur m-cur" d="M222 150l0 26 7-6 5 11 5-2-5-11 9-1z"/>`);
 
   /* 4 · PDF: dvojstrana faktúra s logom dodávateľa a zahnutým rohom. */
   const pdf = svg(300, 216,
     r(80, 10, 172, 194, "wa st", 5) +
-    `<path class="sh" d="M57 25h132l28 28v160H57z"/><path class="pa" d="M52 20h132l28 28v160H52z"/><path class="fold" d="M184 20v28h28"/>` +
+    `<g class="m-page"><path class="sh" d="M57 25h132l28 28v160H57z"/><path class="pa" d="M52 20h132l28 28v160H52z"/><path class="fold" d="M184 20v28h28"/>` +
     mark(74, 46) + tx(90, 50, esc(h.logoName), "tb ts") +
     line(66, 72, 96) + line(66, 84, 64) +
     `<path class="ln3" d="M66 102h132"/>` +
     tx(66, 120, esc(d.item), "t ts2") + tx(198, 136, esc(d.amount), "tb ts", "end") +
     `<path class="ln3" d="M66 148h132"/>` +
     tx(66, 170, esc(d.total), "tm ts2") + tx(66, 190, esc(d.amount), "tb tmd") +
-    qr(170, 160, 32));
+    qr(170, 160, 32) + `</g>`);
 
   /* 5 · IČO: osem políčok ako na úradnom tlačive, výsledok na vizitke. */
   const digits = "12345678".split("");
   const co = h.company;
   const ico = svg(300, 214,
     tx(14, 18, "IČO", "tb ts") +
-    digits.map((n, i) => r(14 + i * 34, 28, 30, 40, "pa", 5) + tx(29 + i * 34, 54, n, "tb tl", "middle")).join("") +
-    `<path class="bs" d="M150 78v22m-6-6 6 6 6-6"/>` +
+    digits.map((n, i) => r(14 + i * 34, 28, 30, 40, "pa", 5) + `<g class="m-digit" style="--i:${i}">` + tx(29 + i * 34, 54, n, "tb tl", "middle") + `</g>`).join("") +
+    `<g class="m-result"><path class="bs" d="M150 78v22m-6-6 6 6 6-6"/>` +
     sheet(14, 110, 268, 92, 8) +
     tx(32, 140, esc(co.name), "tb") + tx(32, 160, esc(co.address), "t") +
-    `<path class="bs" d="M32 180l3.5 3.5 6.5-7"/>` + tx(48, 184, esc(co.source), "tbl ts2"));
+    `<path class="bs" d="M32 180l3.5 3.5 6.5-7"/>` + tx(48, 184, esc(co.source), "tbl ts2") + `</g>`);
 
   /* 6 · Súkromie: zapečatená obálka, pečať je ciferník zo značky. */
   const seal = svg(220, 150,
