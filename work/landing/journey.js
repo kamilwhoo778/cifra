@@ -184,6 +184,14 @@
  }
  function pose(open){
    const closed=1-open,tilt=(8+8*closed)*Math.PI/180
+   if(phone.matches){
+     // Phone: the flat screen card swings up like a lid from its bottom edge.
+     const lift=1-ease(open)
+     lid.style.transform='translateY('+(18*lift)+'px) rotateX('+(-62*lift)+'deg) scale('+(1-.06*lift)+')'
+     laptop.classList.remove('back-facing')
+     screen.style.opacity=clamp((open-.2)/.5)
+     return
+   }
    // Perspective origin is the hinge. Project the base towards the viewer
    // and pivot the two sides of the very same lid around its back edge.
    const depth=.65*Math.sin(tilt)/(1-.65*Math.cos(tilt)/5)
@@ -201,10 +209,11 @@
  }
  function chapter(y,dt){
    const distance=y-origin
-   const opening=clamp(1+(distance+height*.31)/(height*.48))
+   // Opens while the laptop rises through the lower part of the viewport, so the lid move is seen.
+   const opening=clamp(1+(distance+height*.12)/(height*.62))
    const closing=clamp(1-(distance-span-.25*height)/(.52*height))
-   const goal=motion.matches||phone.matches||task!==-1?1:opening*closing
-   if(motion.matches||phone.matches||openness<0||distance<-.95*height||distance>span+.78*height){
+   const goal=motion.matches||task!==-1?1:opening*closing
+   if(motion.matches||openness<0||distance<-.95*height||distance>span+.78*height){
      openness=goal
    }else{
      openness=approach(openness,goal,dt,55)
@@ -308,4 +317,10 @@
  document.fonts.ready.then(measure)
  if('ResizeObserver' in window){const layout=new ResizeObserver(measure);layout.observe(hero);layout.observe(pin)}
  measure()
+ // Feature illustrations play their one product beat when they come into view.
+ if(!motion.matches&&'IntersectionObserver' in window){
+   root.classList.add('m-on')
+   const live=new IntersectionObserver(entries=>entries.forEach(e=>{if(e.isIntersecting){e.target.classList.add('is-live');live.unobserve(e.target)}}),{threshold:.35})
+   all('.tile,.tool').forEach(t=>live.observe(t))
+ }
 })()

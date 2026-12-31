@@ -207,7 +207,7 @@
  .rolling:not(.no-editor) .pin .keyboard,.rolling:not(.no-editor) .deck,.rolling:not(.no-editor) .notebook:before{display:none}
  .rolling:not(.no-editor) .notebook{width:100%;transform:none!important}
  .rolling:not(.no-editor) .hinge{transform:none!important}
- .rolling:not(.no-editor) .lid{transform:none!important;padding:0;background:white;box-shadow:none;border:1px solid var(--rule-2);border-radius:12px;overflow:hidden}
+ .rolling:not(.no-editor) .lid{transform-origin:50% 100%;padding:0;background:white;box-shadow:none;border:1px solid var(--rule-2);border-radius:12px;overflow:hidden}
  .hero .demo{max-width:342px}
  .demo .doc-line{font-size:3.25cqw}
  .hero .lead{text-wrap:pretty}
@@ -239,6 +239,49 @@
 @media(prefers-reduced-motion:reduce){
  .nav,.hero .btn,.nav .sheet,.hero .arrow,.menu-btn span{transition:none}
 }
+
+/* Motion pass (M3 emphasized decelerate for arrivals, Apple-like calm depth). Each beat shows the product:
+   the invoice slides out of the envelope and its lines are written, the stamp lands, the feature drawings
+   play one step of the real flow when they come into view. Transform and opacity only; reduced motion = still. */
+:root{--m-emph:cubic-bezier(.05,.7,.1,1);--m-std:cubic-bezier(.2,0,0,1)}
+@media (prefers-reduced-motion:no-preference){
+ .hero-copy>*{animation:m-rise .6s var(--m-emph) both}
+ .hero-copy>:nth-child(2){animation-delay:.06s}.hero-copy>:nth-child(3){animation-delay:.14s}.hero-copy>:nth-child(4){animation-delay:.2s}.hero-copy>:nth-child(5){animation-delay:.26s}
+ .stop svg{animation:m-wipe .7s var(--m-std) .55s both}
+ .hero .mail{animation:m-arrive .9s var(--m-emph) both}
+ .hero .paper-stack{animation:m-slide-out 1.1s var(--m-emph) .35s both}
+ .demo :is(.doc-head,.bill-client,.doc-line,.doc-foot){animation:m-write .45s var(--m-emph) both}
+ .demo .doc-head{animation-delay:.75s}.demo .bill-client{animation-delay:.87s}.demo .doc-line{animation-delay:.99s}.demo .doc-foot{animation-delay:1.11s}
+ .demo .doc-line strong{animation:m-type .5s steps(8,end) 1.15s both}
+ .mail-front .stamp{animation:m-stamp .5s var(--m-emph) 1.45s both}
+ .postmark{animation:m-ink .6s var(--m-std) 1.75s both}
+ /* Feature drawings: hidden only once JS confirmed it can play them (html.m-on). */
+ .m-on :is(.tile,.tool) :is(.m-phone,.m-row,.m-page,.m-digit,.m-result,.m-cur,.m-scan,.m-link){opacity:0}
+ .ill :is(.m-phone,.m-row,.m-page,.m-result,.m-cur,.m-scan){transform-box:fill-box;transform-origin:50% 50%}
+ .is-live .m-scan{animation:m-focus .7s var(--m-emph) .1s both}
+ .is-live .m-link{animation:m-fade .4s var(--m-std) .55s both}
+ .is-live .m-phone{animation:m-from-right .7s var(--m-emph) .7s both}
+ .is-live .m-row{animation:m-drop .55s var(--m-emph) calc(.15s + var(--i) * .16s) both}
+ .is-live .m-cur{animation:m-point 1.1s var(--m-emph) .2s both}
+ .is-live .m-page{animation:m-page .8s var(--m-emph) .15s both}
+ .is-live .m-digit{animation:m-fade .12s linear calc(.1s + var(--i) * .09s) both}
+ .is-live .m-result{animation:m-rise-in .55s var(--m-emph) .95s both}
+}
+@keyframes m-rise{from{opacity:0;translate:0 14px}}
+@keyframes m-rise-in{from{opacity:0;translate:0 14px}to{opacity:1;translate:0 0}}
+@keyframes m-arrive{from{opacity:0;translate:0 40px;scale:.96}}
+@keyframes m-slide-out{from{translate:0 11%}}
+@keyframes m-write{from{opacity:0;translate:0 1.4cqw}}
+@keyframes m-type{from{clip-path:inset(0 100% 0 0)}to{clip-path:inset(0)}}
+@keyframes m-wipe{from{clip-path:inset(0 100% 0 0)}to{clip-path:inset(0 -2% 0 0)}}
+@keyframes m-stamp{0%{opacity:0;scale:1.6}60%{opacity:1}100%{scale:1}}
+@keyframes m-ink{from{opacity:0;scale:1.08}}
+@keyframes m-fade{from{opacity:0}to{opacity:1}}
+@keyframes m-focus{from{opacity:0;scale:1.25}to{opacity:1;scale:1}}
+@keyframes m-from-right{from{opacity:0;translate:28px 6px}to{opacity:1;translate:0 0}}
+@keyframes m-drop{from{opacity:0;translate:0 -12px}to{opacity:1;translate:0 0}}
+@keyframes m-point{0%{opacity:0;translate:46px 34px}70%{opacity:1;translate:0 0;scale:1}85%{scale:.86}100%{opacity:1;scale:1}}
+@keyframes m-page{from{opacity:0;translate:26px -8px;rotate:4deg}to{opacity:1;translate:0 0;rotate:0deg}}
 
 /* Načas · produktová stránka v duchu Apple/Google.
    Veľké nadpisy, dlaždice so skutočnými prvkami rozhrania a jedna výzva na plochu.

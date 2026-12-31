@@ -83,6 +83,15 @@ test('envelope and chapter controls stay in normal flow on both landing pages', 
   }
 });
 
+test('landing motion is still under reduced motion and the feature beats wait for JS', () => {
+  const css = read('assets/journey.css');
+  const block = css.slice(css.indexOf('/* Motion pass'));
+  assert.match(block, /@media \(prefers-reduced-motion:no-preference\)\{\s*\.hero-copy>\*\{animation:/);
+  assert.match(block, /\.m-on :is\(\.tile,\.tool\) :is\(/);
+  const journey = read('work/landing/journey.js');
+  assert.match(journey, /if\(!motion\.matches&&'IntersectionObserver' in window\)\{\s*root\.classList\.add\('m-on'\)/);
+});
+
 test('sign-in sits in a landing-style header and stage with the same controls', () => {
   const html = read('app.html');
   const auth = html.slice(html.indexOf('id="auth"'), html.indexOf('</section>', html.indexOf('id="auth"')));
